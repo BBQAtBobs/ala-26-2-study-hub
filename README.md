@@ -19,8 +19,9 @@ materials — verify anything that matters against official sources.
   (engines, trucks, rescues, USAR, haz mat, breathing support, Type 3 and Type 6
   wildland engines, water tenders, chiefs, OES, utility). Matching units are tagged
   on the map (e.g. R73). Overlapping stations group into tap-to-zoom bubbles.
-  11 hospitals (shown when zoomed in, with designation filters) and 42 landmarks. Full-color street map (Esri World Street Map), with Satellite
-  and Gray options in the layers menu. If tiles can't load, it falls back to county,
+  11 hospitals (shown when zoomed in, with designation filters) and 42 landmarks. Street map (Esri World Street Map) tinted to match the theme:
+  Night in dark mode, Muted in light mode, with Vivid, Satellite and Gray options in
+  the layers menu. If tiles can't load, it falls back to county,
   city, highway and water outlines drawn from Census TIGER data.
 - **Phone layout** — a drag-anywhere bottom sheet with Stations, Apparatus and
   Hospitals tabs. Tapping a station opens it at half height with the map above.
