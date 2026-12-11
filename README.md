@@ -4,7 +4,7 @@ An interactive map and study tool for Santa Clara County Fire Department station
 apparatus, hospitals and landmarks, built for academy class ALA 26-2.
 (Formerly the SCCFD Field Atlas.)
 
-**Live site:** https://bbqatbobs.github.io/sccfd-field-atlas/
+**Live site:** https://bbqatbobs.github.io/ala-26-2-study-hub/
 
 ## Disclaimer
 
