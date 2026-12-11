@@ -476,6 +476,11 @@ body[data-mode=study] .rg.nb{display:none}
  #zin,#zout{display:none}
  .rg.nb{order:-1}
  .src{display:none}
+ .attr .lg{display:none}
+ .attr{font-size:9.5px;right:6px}
+ .brand b{display:block!important;font-size:13.5px;line-height:1.02;width:4.6em;white-space:normal}
+ .brand{gap:8px}
+ .tabs{margin-left:4px}
  h1{font-size:24px}
  .num{font-size:46px;padding-bottom:2px;border-bottom-width:2.5px}
  .hero{gap:12px}
@@ -518,6 +523,20 @@ body[data-mode=study] .rg.nb{display:none}
  .photo{margin:14px -18px 4px}
  .rig{min-width:68px;padding:6px 10px}.rig b{font-size:19px}
 }
+/* street map */
+#tiles image{pointer-events:none}
+.tiles-on .home,.tiles-on .water,.tiles-on .city{fill:none}
+.tiles-on .land{fill:var(--water);fill-opacity:.5;stroke:none}
+body[data-bm=street].tiles-on .land,body[data-bm=satellite].tiles-on .land{fill:#0b0d10;fill-opacity:.28}
+body[data-bm=street].tiles-on .homeedge{stroke:#5b636c;opacity:.9}
+body[data-bm=satellite].tiles-on .homeedge{stroke:#fff;opacity:.7}
+.tiles-on .cityedge,.tiles-on .hwy,.tiles-on .fwy{display:none}
+.tiles-on .city{stroke:none}
+.tiles-on .homeedge{stroke:var(--mkline);stroke-width:1.6;stroke-dasharray:7 5;opacity:.8}
+.attr{position:absolute;right:8px;bottom:6px;z-index:2;display:none;font:500 10.5px "Barlow",sans-serif;padding:2px 7px;border-radius:5px;background:color-mix(in srgb,var(--panel) 78%,transparent);color:var(--muted)}
+.attr a{color:inherit;text-decoration:none}
+.tiles-on .attr{display:block}
+.tiles-on .scale{bottom:24px}
 /* quiet hospitals */
 :root[data-theme] .pl.h rect{fill:var(--mkline);stroke:none;opacity:.75}
 :root[data-theme] .pl.h .hx{fill:none;stroke:var(--panel);stroke-width:2.2}
@@ -626,7 +645,7 @@ details.bat[open] summary{border-bottom:1px solid var(--rule);margin-bottom:4px}
 <symbol id="g-tech" viewBox="0 0 12 12"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.3" fill="currentColor"/><path d="M4.2.8v1.6M7.8.8v1.6M4.2 9.6v1.6M7.8 9.6v1.6M.8 4.2h1.6M.8 7.8h1.6M9.6 4.2h1.6M9.6 7.8h1.6" stroke="currentColor" stroke-width="1.1"/></symbol>
 <symbol id="g-ems" viewBox="0 0 12 12"><circle cx="6" cy="6" r="1.7" fill="currentColor"/><path d="M3.5 3.5a3.6 3.6 0 0 0 0 5M8.5 3.5a3.6 3.6 0 0 1 0 5M1.7 1.7a6.1 6.1 0 0 0 0 8.6M10.3 1.7a6.1 6.1 0 0 1 0 8.6" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/></symbol>
 <symbol id="g-flame" viewBox="0 0 12 12"><path d="M6.3.6c.9 2.6 3.6 3.6 3.6 6.8a3.9 3.9 0 0 1-7.8 0c0-2.2 1.5-3 2.1-4.6.7 1.2 1.2 1.6 1.4 2.3.5-1.3.9-2.6.7-4.5z" fill="currentColor"/></symbol>
-</defs><g id="world"></g><g id="links"></g><g id="labels"></g><g id="marks"></g></svg>
+</defs><g id="tiles"></g><g id="world"></g><g id="links"></g><g id="labels"></g><g id="marks"></g></svg>
   <div class="ctl">
    <button id="lay" aria-label="Map layers: hospitals and landmarks" aria-haspopup="true" data-tip="Hospitals & landmarks"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 2l7 3.8-7 3.8-7-3.8z"/><path d="M2 9.4l7 3.8 7-3.8M2 12.8l7 3.8 7-3.8"/></svg></button>
    <button id="zin" aria-label="Zoom in" data-tip="Zoom in"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
@@ -638,6 +657,7 @@ details.bat[open] summary{border-bottom:1px solid var(--rule);margin-bottom:4px}
   <div class="scale" id="scale"></div>
   <div class="tip" id="tip" role="tooltip"></div>
   <div class="mlegend" id="mlegend" hidden></div>
+  <div class="attr" id="attr"><span class="lg">Map tiles </span>© Esri<span class="lg"> · Esri, HERE, Garmin, Maxar, USGS</span>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><span class="lg"> contributors</span></div>
  </section>
  <aside id="panel" aria-label="Station details">
   <button class="grab" id="grab" aria-label="Resize panel"><i></i></button>
@@ -665,7 +685,7 @@ let theme='dark';try{theme=localStorage.getItem('fa-theme')||'dark'}catch(e){}
 const LOOKS={console:['Console','linear-gradient(135deg,#191d22 50%,#5b9cf5 50%)'],midnight:['Midnight','linear-gradient(135deg,#0f1a2c 50%,#ffb547 50%)'],reflective:['Reflective','linear-gradient(135deg,#181816 50%,#c8f03c 50%)']};
 let look='console';try{look=localStorage.getItem('fa-look')||'console'}catch(e){}
 let pop=null;
-const setTheme=t=>{theme=t;root.dataset.theme=t;try{localStorage.setItem('fa-theme',t)}catch(e){}if(pop)renderPop()};
+const setTheme=t=>{theme=t;root.dataset.theme=t;if(typeof D!=='undefined'&&D)sched();try{localStorage.setItem('fa-theme',t)}catch(e){}if(pop)renderPop()};
 const setLook=f=>{if(!LOOKS[f])f='console';look=f;root.dataset.flavor=f;try{localStorage.setItem('fa-look',f)}catch(e){}if(pop)renderPop()};
 setTheme(theme);setLook(look);
 function renderPop(){pop.innerHTML=`<p>Mode</p><div class="seg2"><button data-th="dark" aria-pressed="${theme==='dark'}"><svg width="15" height="15" viewBox="0 0 18 18"><path d="M14.5 11.2A6.2 6.2 0 016.8 3.5a6.2 6.2 0 107.7 7.7z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Dark</button><button data-th="light" aria-pressed="${theme==='light'}"><svg width="15" height="15" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Light</button></div><p>Color look</p>${Object.entries(LOOKS).map(([k,[n,bg]])=>`<button class="lk" data-lk="${k}" aria-pressed="${look===k}"><i style="background:${bg}"></i>${n}</button>`).join('')}`}
@@ -765,9 +785,43 @@ function placeSVG(p,x,y,sel,dim,wrong,on){
  if(p.des)return`<g class="pl h${sel?' sel':''}${dim?' dim':''}${wrong?' wrong':''}${on?' on':''}" data-p="${p.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="hit" r="15"/>${sel?'<circle class="pulse" r="11"/>':''}<rect x="-7" y="-7" width="14" height="14" rx="3.5"/><g transform="scale(.82)">${HX}</g></g>`;
  if(!sel&&view.k<fitK*1.8)return`<g class="pl l far k-${p.kind}" data-p="${p.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="hit" r="8"/><circle class="d" r="3"/></g>`;
  return`<g class="pl l k-${p.kind}${sel?' sel':''}${dim?' dim':''}" data-p="${p.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="hit" r="13"/>${sel?'<circle class="pulse" r="10"/>':''}<circle class="bg" r="${sel?10.5:9}"/><use href="#g-${p.kind}" x="-5.5" y="-5.5" width="11" height="11"/></g>`}
+/* street map: Esri gray canvas basemap tiles, placed in this map's own projection.
+   If tiles can't load (offline, or a host that blocks images) the drawn county map shows instead. */
+const BMS={
+ street:{label:'Street (color)',max:19,layers:()=>['World_Street_Map']},
+ satellite:{label:'Satellite',max:19,layers:(t,q)=>q?['World_Imagery']:['World_Imagery','Reference/World_Transportation','Reference/World_Boundaries_and_Places']},
+ gray:{label:'Gray',max:16,layers:(t,q)=>q?[`Canvas/World_${t}_Gray_Base`]:[`Canvas/World_${t}_Gray_Base`,`Canvas/World_${t}_Gray_Reference`]}};
+const tilesG=$('#tiles'),TC=new Map();let tilesOK=0,tilesBad=0,tilesOff=false;
+const lon2tx=(lon,z)=>(lon+180)/360*2**z;
+const lat2ty=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
+const tx2lon=(x,z)=>x/2**z*360-180;
+const ty2lat=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))};
+function drawTiles(k,tx,ty,v){
+ tilesG.setAttribute('transform',`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k})`);
+ if(layers.street===false||tilesOff){if(TC.size){tilesG.innerHTML='';TC.clear()}document.body.classList.remove('tiles-on');return}
+ const g=state.game,quiz=g&&g.phase!=='done'&&(g.id==='pin'||g.id==='find');
+ const tone=root.dataset.theme==='light'?'Light':'Dark',bm=BMS[layers.basemap]?layers.basemap:'street',B=BMS[bm];
+ const zf=Math.log2(k*CX*360/256)+(devicePixelRatio>1?.45:0),z=Math.max(8,Math.min(B.max,Math.round(zf)));
+ document.body.dataset.bm=bm;
+ const lonA=(-tx/k)/CX+LON0,lonB=((v.w-tx)/k)/CX+LON0,latA=LAT0-(-ty/k)/1000,latB=LAT0-((v.full-ty)/k)/1000;
+ const want=[];
+ const lyrs=B.layers(tone,quiz);
+ for(const lyr of lyrs)for(const zz of lyr===lyrs[0]?[z-1,z]:[z]){const x0=Math.floor(lon2tx(lonA,zz)),x1=Math.floor(lon2tx(lonB,zz)),y0=Math.floor(lat2ty(latA,zz)),y1=Math.floor(lat2ty(latB,zz));if((x1-x0+1)*(y1-y0+1)>140)continue;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)want.push([lyr,zz,x,y])}
+ const keep=new Set();
+ for(const[lyr,zz,x,y]of want){const id=`${lyr}/${zz}/${x}/${y}`;keep.add(id);if(TC.has(id))continue;
+  const base=lyr===lyrs[0],ord=lyrs.indexOf(lyr)*100+zz;let grp=tilesG.querySelector(`g[data-o="${ord}"]`);
+  if(!grp){grp=document.createElementNS(NS,'g');grp.dataset.o=ord;const after=[...tilesG.children].find(c=>+c.dataset.o>ord);tilesG.insertBefore(grp,after||null)}
+  const[ax,ay]=P(tx2lon(x,zz),ty2lat(y,zz)),[bx,by]=P(tx2lon(x+1,zz),ty2lat(y+1,zz)),w=bx-ax,h=by-ay,im=document.createElementNS(NS,'image');
+  im.setAttribute('x',ax);im.setAttribute('y',ay);im.setAttribute('width',w*(base?1.004:1));im.setAttribute('height',h*(base?1.004:1));im.setAttribute('preserveAspectRatio','none');
+  if(base){im.addEventListener('load',()=>{tilesOK++;if(!document.body.classList.contains('tiles-on')){document.body.classList.add('tiles-on');sched()}});
+   im.addEventListener('error',()=>{tilesBad++;if(tilesBad>=4&&!tilesOK){tilesOff=true;sched()}})}
+  im.setAttribute('href',`https://services.arcgisonline.com/ArcGIS/rest/services/${lyr}/MapServer/tile/${zz}/${y}/${x}`);grp.appendChild(im);TC.set(id,im)}
+ for(const[id,im]of TC)if(!keep.has(id)){im.remove();TC.delete(id)}
+ for(const grp of [...tilesG.children])if(!grp.children.length)grp.remove()}
 function draw(){
  const {k,tx,ty,v}=T(),now=performance.now();
  world.setAttribute('transform',`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k})`);
+ drawTiles(k,tx,ty,v);const tilesOn=document.body.classList.contains('tiles-on');
  const S=s=>[s.x*k+tx,s.y*k+ty];
  const boxes=[],hit=b=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
  const onScreen=(x,y,m=0)=>x>-m&&y>-m&&x<v.w+m&&y<v.full+m;
@@ -848,9 +902,10 @@ function draw(){
  else if(rev&&(!pinG||(now-c.t0)>600)){const t=hospG?(c.kind==='which'?c.t:null):c.t;if(t){const[x,y]=S(t),nm=t.num?t.name:(t.short||t.name),w=nm.length*7;boxes.push([x+15,y-9,x+15+w,y+7]);lb+=`<text class="name" x="${x+15}" y="${y+4.5}">${esc(nm)}</text>`}}
  if(!g)for(const p of places){if(p!==state.place&&!(state.hf&&p.des&&p.des.includes(state.hf))&&view.k<fitK*(p.des?4.5:2.2))continue;const[x,y]=S(p);if(!onScreen(x,y))continue;const nm=p.des?p.short:p.name,w=nm.length*6.1+4,b=[x+11,y-8,x+11+w,y+6];if(p!==state.place&&hit(b))continue;boxes.push(b);lb+=`<text class="plbl${p.des?' h':''}${state.hf&&p.des&&!p.des.includes(state.hf)?' dim':''}" x="${x+11}" y="${y+4}">${esc(nm)}</text>`}
  if(hq&&!g&&view.k>fitK*3){const[x,y]=S(hq);const b=[x+9,y-8,x+82,y+6];if(!hit(b)){boxes.push(b);lb+=`<text class="lbl sc" x="${x+10}" y="${y+4}">Headquarters</text>`}}
- for(const sh of shields){let n=0;for(const cc of sh.c){const x=cc[0]*k+tx,y=cc[1]*k+ty;if(!onScreen(x,y,-20))continue;const w=sh.ref.length*6+10,b=[x-w/2-30,y-9-30,x+w/2+30,y+9+30];if(hit(b))continue;boxes.push([x-w/2-60,y-40,x+w/2+60,y+40]);lb+=`<g class="sh" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="3"/><text dy="3.8">${sh.ref}</text></g>`;if(++n>=2)break}}
- for(const cl of cityLabels){if(!cl.at)continue;const x=cl.at[0]*k+tx,y=cl.at[1]*k+ty;if(!onScreen(x,y,-10))continue;const fs=cl.big?14:12.5,w=cl.name.length*fs*.55,b=[x-w/2,y-fs,x+w/2,y+4];if(hit(b))continue;boxes.push(b);lb+=`<text class="lbl${cl.sc?' sc':''}${cl.big?' big':''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${esc(cl.name)}</text>`}
+ if(!tilesOn)for(const sh of shields){let n=0;for(const cc of sh.c){const x=cc[0]*k+tx,y=cc[1]*k+ty;if(!onScreen(x,y,-20))continue;const w=sh.ref.length*6+10,b=[x-w/2-30,y-9-30,x+w/2+30,y+9+30];if(hit(b))continue;boxes.push([x-w/2-60,y-40,x+w/2+60,y+40]);lb+=`<g class="sh" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="3"/><text dy="3.8">${sh.ref}</text></g>`;if(++n>=2)break}}
+ if(!tilesOn)for(const cl of cityLabels){if(!cl.at)continue;const x=cl.at[0]*k+tx,y=cl.at[1]*k+ty;if(!onScreen(x,y,-10))continue;const fs=cl.big?14:12.5,w=cl.name.length*fs*.55,b=[x-w/2,y-fs,x+w/2,y+4];if(hit(b))continue;boxes.push(b);lb+=`<text class="lbl${cl.sc?' sc':''}${cl.big?' big':''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${esc(cl.name)}</text>`}
  labelsG.innerHTML=lb;
+ {const A=$('#attr');A.style.bottom=(isMob()?Math.round(sheet.getBoundingClientRect().height)+4:6)+'px'}
  {const L=$('#mlegend');if(ufOn()&&!g){const key=state.uf.map(id=>`<span><i style="background:var(--u-${UFI[id].c})"></i>${esc(UFI[id].chip||UFI[id].label)}</span>`).join('');const h=`<div class="lk1">${key}</div><div class="lk2"><span><i class="sol"></i>Staffed daily</span><span><i class="dsh"></i>Cross-staffed / reserve</span></div>`;if(L.dataset.h!==h){L.innerHTML=h;L.dataset.h=h}L.hidden=false;L.style.bottom=(isMob()?Math.round(sheet.getBoundingClientRect().height)-6:40)+'px'}else L.hidden=true}if(tg)marksG.insertAdjacentHTML('beforeend',tg);
  const mpp=MPU/k,opts=[.25,.5,1,2,5,10,20];let mi=opts[0];for(const o of opts){if(o*1609.34/mpp<=130)mi=o}
  $('#scale').innerHTML=`${mi} mi<i style="width:${(mi*1609.34/mpp).toFixed(0)}px"></i>`;
@@ -976,7 +1031,7 @@ function renderFbar(){const fb=$('#fbar');if(!fb||!D)return;
  renderMenu()}
 function renderMenu(){const m=$('#fmenu');if(!openMenu||!D){m.hidden=true;return}let h='';
  const kOn=Object.keys(PL.kinds).filter(k=>layers.kinds[k]!==false).length;
- h=`<label class="mt">${MINIH}<span style="margin-right:auto">Hospitals</span><input type="checkbox" data-mt="hosp"${layers.hosp?' checked':''}></label>`+(layers.hosp?`<button data-mv="hf:" class="${!state.hf?'sel':''}">All hospitals<small>${PL.hospitals.length}</small></button>`+HF.map(([k,l])=>`<button data-mv="hf:${k}" class="${state.hf===k?'sel':''}">${esc(l)}<small>${PL.hospitals.filter(x=>x.des.includes(k)).length}</small></button>`).join('')+`<button class="go" data-mv="table">Hospital table →</button>`:'')+
+ h=`<label class="mt"><svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--muted)"><path d="M1.5 3.5l4-1.5 5 2 4-1.5v10l-4 1.5-5-2-4 1.5z"/><path d="M5.5 2v10M10.5 4v10"/></svg><span style="margin-right:auto">Map</span></label>${[...Object.entries(BMS).map(([id,b])=>[id,b.label]),['off','Simple (no streets)']].map(([id,l])=>`<button data-mv="bm:${id}" class="${(layers.street===false?'off':(BMS[layers.basemap]?layers.basemap:'street'))===id?'sel':''}" style="padding-left:35px">${l}</button>`).join('')}<div class="msep"></div><label class="mt">${MINIH}<span style="margin-right:auto">Hospitals</span><input type="checkbox" data-mt="hosp"${layers.hosp?' checked':''}></label>`+(layers.hosp?`<button data-mv="hf:" class="${!state.hf?'sel':''}">All hospitals<small>${PL.hospitals.length}</small></button>`+HF.map(([k,l])=>`<button data-mv="hf:${k}" class="${state.hf===k?'sel':''}">${esc(l)}<small>${PL.hospitals.filter(x=>x.des.includes(k)).length}</small></button>`).join('')+`<button class="go" data-mv="table">Hospital table →</button>`:'')+
  `<div class="msep"></div><label class="mt"><svg class="ico" width="15" height="15" style="color:var(--muted)"><use href="#g-peak"/></svg><span style="margin-right:auto">Landmarks${layers.lm&&kOn<6?` <small style="margin:0">${kOn}/6</small>`:''}</span><input type="checkbox" data-mt="lm"${layers.lm?' checked':''}></label>`+(layers.lm?Object.entries(PL.kinds).map(([k,v])=>`<label class="kr k-${k}"><input type="checkbox" data-mk="${k}"${layers.kinds[k]!==false?' checked':''}><svg width="15" height="15"><use href="#g-${k}"/></svg><span>${esc(v.label)}</span></label>`).join(''):'');
  m.innerHTML=h;m.hidden=false;m.classList.add('right');const b=$('#lay'),mr=$('#map').getBoundingClientRect(),r=b.getBoundingClientRect();
  m.style.top=(r.top-mr.top)+'px';m.style.left=Math.max(10,r.left-mr.left-m.offsetWidth-8)+'px';if(isMob()){m.style.top=(r.bottom-mr.top+8)+'px';m.style.left=Math.max(10,mr.width-m.offsetWidth-10)+'px'}}
@@ -988,9 +1043,10 @@ function initFbar(){
   if(b.dataset.uf!=null){const id=b.dataset.uf;return id?toggleUF(id):setUF(null)}});
  $('#lay').addEventListener('click',()=>{openMenu=openMenu?null:'layers';renderFbar()});
  $('#fmenu').addEventListener('click',e=>{const b=e.target.closest('button[data-mv]');if(!b)return;const[kind,val]=b.dataset.mv.split(':');openMenu=null;
+  if(kind==='bm'){if(val==='off')layers.street=false;else{layers.street=true;layers.basemap=val;tilesOff=false;tilesBad=0}syncLayers();return}
   if(kind==='hf'){layers.hosp=true;state.hf=val||null;syncLayers();return openHospitals()}
   if(kind==='table'){layers.hosp=true;syncLayers();return openHospitals()}});
- $('#fmenu').addEventListener('change',e=>{const i=e.target;if(i.dataset.mt==='hosp'){layers.hosp=i.checked;if(!i.checked)state.hf=null}else if(i.dataset.mt==='lm')layers.lm=i.checked;else if(i.dataset.mk)layers.kinds[i.dataset.mk]=i.checked;syncLayers()});
+ $('#fmenu').addEventListener('change',e=>{const i=e.target;if(i.dataset.mt==='street'){layers.street=i.checked;tilesOff=false;tilesBad=0}else if(i.dataset.mt==='hosp'){layers.hosp=i.checked;if(!i.checked)state.hf=null}else if(i.dataset.mt==='lm')layers.lm=i.checked;else if(i.dataset.mk)layers.kinds[i.dataset.mk]=i.checked;syncLayers()});
  document.addEventListener('pointerdown',e=>{if(openMenu&&!e.target.closest('#fmenu,#lay'))closeMenu()},true);
  addEventListener('resize',()=>openMenu&&renderMenu())}
 /* back navigation */
