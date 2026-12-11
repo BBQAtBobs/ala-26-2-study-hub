@@ -1,7 +1,7 @@
 {
  "meta": {
-  "title": "SCCFD Field Atlas",
-  "dataVersion": "2026-11-22",
+  "title": "SCCFD ALA 26-2 Study Hub",
+  "dataVersion": "2026-12-10",
   "notes": "Single source of truth. Edit this file and every screen updates. precision: 'building' = pin confirmed by two sources within ~40 m; 'address' = Google address pin only. streetView.view: good / partial / none.",
   "sources": {
    "facilities": {
@@ -86,7 +86,7 @@
     79
    ],
    "area": "Cupertino foothills, Saratoga, Quito",
-   "note": "Safety 72 is SCCFD's on-duty Safety Officer. On the 2025 org chart, Stations 72, 73, 78 and 79 are grouped under Safety 72, alongside Battalions 68, 74 and 83.",
+   "note": "Safety 72 is SCCFD's on-duty Safety Officer. Stations 72, 73, 78 and 79 are grouped under Safety 72.",
    "short": "S stands for Safety. Safety 72 is the Safety Officer, not a battalion chief."
   },
   {
@@ -374,7 +374,7 @@
    "bays": null,
    "owner": "Private",
    "southCounty": true,
-   "landmark": "In the Casa de Fruta complex on Pacheco Pass (Hwy 152). Mailing city is Hollister, but it sits in Santa Clara County. SCCFD's photo shows modular buildings.",
+   "landmark": "In the Casa de Fruta complex on Pacheco Pass (Hwy 152). Mailing city is Hollister, but it sits in Santa Clara County.",
    "units": [
     {
      "type": "engine",
@@ -394,7 +394,7 @@
     "lon": -121.384315,
     "heading": 104,
     "view": "none",
-    "note": "Only a distant view from Hwy 152; the station's exact spot in the Casa de Fruta complex isn't confirmed."
+    "note": "Only a distant view from Hwy 152."
    },
    "photo": {
     "src": "images/stations/70.jpg",
@@ -1327,5 +1327,19 @@
    "atStation": 80,
    "note": "4-story concrete tower and classroom"
   }
- ]
+ ],
+ "engineSeries": {
+  "3": {
+   "id": "type3",
+   "label": "Type 3",
+   "long": "Type 3 wildland engines",
+   "def": "Numbered 3 + the station number. E371 runs out of Station 71."
+  },
+  "6": {
+   "id": "type6",
+   "label": "Type 6",
+   "long": "Type 6 wildland engines",
+   "def": "Numbered 6 + the station number. E675 runs out of Station 75."
+  }
+ }
 }

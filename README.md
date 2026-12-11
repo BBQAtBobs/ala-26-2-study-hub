@@ -1,7 +1,8 @@
-# SCCFD Field Atlas
+# SCCFD ALA 26-2 Study Hub
 
 An interactive map and study tool for Santa Clara County Fire Department stations,
-apparatus, hospitals and landmarks. Built by a recruit, for recruits.
+apparatus, hospitals and landmarks, built for academy class ALA 26-2.
+(Formerly the SCCFD Field Atlas.)
 
 **Live site:** https://bbqatbobs.github.io/sccfd-field-atlas/
 
@@ -14,9 +15,14 @@ materials — verify anything that matters against official sources.
 
 ## What's in it
 
-- **Map** — 19 stations with battalion colors, apparatus filters, 11 hospitals with
-  SCC EMS Policy 602 designations, and 42 landmarks. County, city, highway and water
+- **Map** — 19 stations with battalion colors and toggles for every apparatus type
+  (engines, trucks, rescues, USAR, haz mat, breathing support, Type 3 and Type 6
+  wildland engines, water tenders, chiefs, OES, utility). Matching units are tagged
+  on the map (e.g. R73). Overlapping stations group into tap-to-zoom bubbles.
+  11 hospitals (shown when zoomed in, with designation filters) and 42 landmarks. County, city, highway and water
   outlines drawn from Census TIGER data, so it works with no map tiles.
+- **Phone layout** — a drag-anywhere bottom sheet with Stations, Apparatus and
+  Hospitals tabs. Tapping a station opens it at half height with the map above.
 - **Station cards** — address, on-duty staffing, every unit, nearest stations,
   building details, photo, and links out to Street View and Google Maps.
 - **Study** — six games: Drop the pin, Name that station, Numbers & names,
