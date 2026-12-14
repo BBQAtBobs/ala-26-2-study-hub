@@ -7,6 +7,16 @@
 <meta name="description" content="Unofficial study hub for SCCFD academy class ALA 26-2: map of Santa Clara County Fire Department stations, apparatus and hospitals, study games, and the Fire Fighter 1 skill sheets.">
 <title>SCCFD ALA 26-2 Study Hub</title>
 <meta name="claude:search" content="A study hub for SCCFD academy class ALA 26-2: an interactive map of the 19 Santa Clara County Fire Department stations. Toggle apparatus types like engines, Type 3 and Type 6 wildland engines, trucks, rescues, haz mat and water tenders to see every matching unit labeled on the map, open a station card, play geography quiz games, or practice the Fire Fighter 1 skill sheets as tap-to-check checklists beside the official PDFs. Dark dispatch-console look with a light mode.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Study Hub">
+<meta name="theme-color" content="#101317" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="preload" href="data/stations.json" as="fetch" crossorigin>
+<link rel="preload" href="data/geo.json" as="fetch" crossorigin>
+<link rel="preload" href="data/places.json" as="fetch" crossorigin>
+<link rel="preconnect" href="https://services.arcgisonline.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -72,7 +82,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 /* layout */
 main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0;position:relative}
 #map{position:relative;overflow:hidden;background:var(--water)}
-#svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform}
+#svgw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform}
+/* street tiles: plain images on a GPU layer, moved with one CSS transform, so panning never repaints them */
+#tiles{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+#tilesIn{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;will-change:transform}
+#tilesIn img{position:absolute;max-width:none;display:block;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+#tiles[data-f=night] #tilesIn{filter:invert(1) hue-rotate(180deg) saturate(.38) brightness(.85)}
+#tiles[data-f=night]::after{content:"";position:absolute;inset:0;background:rgb(83 132 240/.09)}
+#tiles[data-f=muted] #tilesIn{filter:saturate(.42) brightness(1.02) contrast(.94)}
+#tiles[data-f=dim] #tilesIn{filter:saturate(.8) brightness(.73)}
 #svg.drag{cursor:grabbing}
 .land{fill:var(--land);stroke:var(--border);stroke-width:1}
 .home{fill:var(--home);stroke:none}
@@ -546,7 +565,6 @@ button,a,.chipb,.tile{touch-action:manipulation}
  .photo{aspect-ratio:21/9}
 }
 /* street map */
-#tiles image{pointer-events:none}
 .tiles-on .home,.tiles-on .water,.tiles-on .city{fill:none}
 .tiles-on .land{fill:var(--water);fill-opacity:.5;stroke:none}
 body[data-bm=street].tiles-on .land,body[data-bm=satellite].tiles-on .land{fill:#0b0d10;fill-opacity:.28}
@@ -778,6 +796,8 @@ function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
 </header>
 <main>
  <section id="map" aria-label="Map of SCCFD stations">
+  <div id="tiles" aria-hidden="true"><div id="tilesIn"></div></div>
+  <svg id="svgw" aria-hidden="true"><g id="world"></g></svg>
   <svg id="svg"><defs>
 <symbol id="g-school" viewBox="0 0 12 12"><path d="M.8 5L6 2.3 11.2 5 6 7.7z" fill="currentColor"/><path d="M3.1 6.3v2.5c1.6 1.2 4.2 1.2 5.8 0V6.3" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
 <symbol id="g-park" viewBox="0 0 12 12"><path d="M6 .6l3.7 5.1H7.7l2.7 3.7H1.6l2.7-3.7H2.3z" fill="currentColor"/><rect x="5.3" y="9.3" width="1.4" height="2.1" fill="currentColor"/></symbol>
@@ -785,11 +805,8 @@ function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
 <symbol id="g-venue" viewBox="0 0 12 12"><path d="M6 .8l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 9 2.8 10.7l.6-3.6L.8 4.6l3.6-.5z" fill="currentColor"/></symbol>
 <symbol id="g-tech" viewBox="0 0 12 12"><rect x="2.6" y="2.6" width="6.8" height="6.8" rx="1.3" fill="currentColor"/><path d="M4.2.8v1.6M7.8.8v1.6M4.2 9.6v1.6M7.8 9.6v1.6M.8 4.2h1.6M.8 7.8h1.6M9.6 4.2h1.6M9.6 7.8h1.6" stroke="currentColor" stroke-width="1.1"/></symbol>
 <symbol id="g-ems" viewBox="0 0 12 12"><circle cx="6" cy="6" r="1.7" fill="currentColor"/><path d="M3.5 3.5a3.6 3.6 0 0 0 0 5M8.5 3.5a3.6 3.6 0 0 1 0 5M1.7 1.7a6.1 6.1 0 0 0 0 8.6M10.3 1.7a6.1 6.1 0 0 1 0 8.6" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/></symbol>
-<filter id="f-night" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 1 0"/><feColorMatrix type="hueRotate" values="180"/><feColorMatrix type="saturate" values=".38"/><feComponentTransfer><feFuncR type="linear" slope=".78" intercept=".03"/><feFuncG type="linear" slope=".82" intercept=".045"/><feFuncB type="linear" slope=".9" intercept=".07"/></feComponentTransfer></filter>
-<filter id="f-muted" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".42"/><feComponentTransfer><feFuncR type="linear" slope=".96" intercept=".03"/><feFuncG type="linear" slope=".96" intercept=".03"/><feFuncB type="linear" slope=".96" intercept=".04"/></feComponentTransfer></filter>
-<filter id="f-dim" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".8"/><feComponentTransfer><feFuncR type="linear" slope=".72"/><feFuncG type="linear" slope=".72"/><feFuncB type="linear" slope=".76"/></feComponentTransfer></filter>
 <symbol id="g-flame" viewBox="0 0 12 12"><path d="M6.3.6c.9 2.6 3.6 3.6 3.6 6.8a3.9 3.9 0 0 1-7.8 0c0-2.2 1.5-3 2.1-4.6.7 1.2 1.2 1.6 1.4 2.3.5-1.3.9-2.6.7-4.5z" fill="currentColor"/></symbol>
-</defs><g id="tiles"></g><g id="world"></g><g id="links"></g><g id="labels"></g><g id="marks"></g></svg>
+</defs><g id="links"></g><g id="labels"></g><g id="marks"></g></svg>
   <div class="ctl">
    <button id="lay" aria-label="Map layers: hospitals and landmarks" aria-haspopup="true" data-tip="Hospitals & landmarks"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 2l7 3.8-7 3.8-7-3.8z"/><path d="M2 9.4l7 3.8 7-3.8M2 12.8l7 3.8 7-3.8"/></svg></button>
    <button id="zin" aria-label="Zoom in" data-tip="Zoom in"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
@@ -881,17 +898,19 @@ function buildMap(){
 }
 
 /* view */
-function vp(){const r=svg.getBoundingClientRect(),mob=innerWidth<=760,sh=mob?(sheetTgt??sheet.getBoundingClientRect().height):0,h=Math.max(120,r.height-sh+ (mob?14:0));return{w:r.width,h,ox:r.width/2,oy:h/2,left:r.left,top:r.top,full:r.height}}
+function vp(){const r=svg.getBoundingClientRect(),mob=innerWidth<=760,shR=mob?sheet.getBoundingClientRect().height:0,sh=mob?(sheetTgt??shR):0,h=Math.max(120,r.height-sh+ (mob?14:0));return{w:r.width,h,ox:r.width/2,oy:h/2,left:r.left,top:r.top,full:r.height,mob,sh:shR}}
 function T(){const v=vp();return{k:view.k,tx:v.ox-view.cx*view.k,ty:v.oy-view.cy*view.k,v}}
 const kMin=()=>fitK*.55,kMax=()=>fitK*40;
 const clampK=k=>Math.min(kMax(),Math.max(kMin(),k));
 function boundsView(pts,pad=56){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),v=vp();const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const fbr=document.getElementById('fbar'),rh=fbr?fbr.offsetTop+fbr.offsetHeight:0,pl=pad,pr=pad+(v.w>500?70:40),pt=Math.max(pad,rh+(v.w>500?34:26)),pb=ufOn()?Math.max(pad,v.w>500?96:84):pad;const k=Math.min(Math.max(60,v.w-pl-pr)/Math.max(x1-x0,8),Math.max(60,v.h-pt-pb)/Math.max(y1-y0,8));const ox=(pr-pl)/2/k,oy=(pb-pt)/2/k;return{cx:(x0+x1)/2+ox,cy:(y0+y1)/2+oy,k}}
 function flyTo(t,animate=true){cancelAnimationFrame(anim);t.k=clampK(t.k);if(!animate||reduce){Object.assign(view,t);sched();return}
  const f={...view},dur=720,t0=performance.now();
- const step=now=>{const p=Math.min(1,(now-t0)/dur),e=p<.5?4*p*p*p:1-(-2*p+2)**3/2;view.k=Math.exp(Math.log(f.k)+(Math.log(t.k)-Math.log(f.k))*e);view.cx=f.cx+(t.cx-f.cx)*e;view.cy=f.cy+(t.cy-f.cy)*e;draw();if(p<1)anim=requestAnimationFrame(step)};
+ const step=now=>{const p=Math.min(1,(now-t0)/dur),e=p<.5?4*p*p*p:1-(-2*p+2)**3/2;view.k=Math.exp(Math.log(f.k)+(Math.log(t.k)-Math.log(f.k))*e);view.cx=f.cx+(t.cx-f.cx)*e;view.cy=f.cy+(t.cy-f.cy)*e;draw(p<1);if(p<1)anim=requestAnimationFrame(step)};
  anim=requestAnimationFrame(step)}
-function zoomAt(px,py,f){const t=T(),wx=(px-t.tx)/t.k,wy=(py-t.ty)/t.k,k2=clampK(view.k*f);view.k=k2;view.cx=wx-(px-t.v.ox)/k2;view.cy=wy-(py-t.v.oy)/k2;sched()}
-const sched=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}};
+function zoomAt(px,py,f){const t=T(),wx=(px-t.tx)/t.k,wy=(py-t.ty)/t.k,k2=clampK(view.k*f);view.k=k2;view.cx=wx-(px-t.v.ox)/k2;view.cy=wy-(py-t.v.oy)/k2;sched(true)}
+/* sched(true) = a frame in the middle of a pan, pinch or glide: cheap path. A full redraw follows once motion stops. */
+let qLive=true,settleT=0;
+const sched=live=>{qLive=qLive&&!!live;if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;const l=qLive;qLive=true;draw(l)})}};
 const inBat=s=>!state.bat||s.battalion===state.bat;
 const COMPANY=['engine','truck','rescue','hazmat'];
 const companies=s=>s.units.filter(u=>COMPANY.includes(u.type)&&u.status==='frontline');
@@ -930,7 +949,7 @@ function placeSVG(p,x,y,sel,dim,wrong,on){
  if(p.des)return`<g class="pl h${sel?' sel':''}${dim?' dim':''}${wrong?' wrong':''}${on?' on':''}" data-p="${p.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="hit" r="15"/>${sel?'<circle class="pulse" r="11"/>':''}<rect x="-7" y="-7" width="14" height="14" rx="3.5"/><g transform="scale(.82)">${HX}</g></g>`;
  if(!sel&&view.k<fitK*1.8)return`<g class="pl l far k-${p.kind}" data-p="${p.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="hit" r="8"/><circle class="d" r="3"/></g>`;
  return`<g class="pl l k-${p.kind}${sel?' sel':''}${dim?' dim':''}" data-p="${p.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="hit" r="13"/>${sel?'<circle class="pulse" r="10"/>':''}<circle class="bg" r="${sel?10.5:9}"/><use href="#g-${p.kind}" x="-5.5" y="-5.5" width="11" height="11"/></g>`}
-/* street map: Esri gray canvas basemap tiles, placed in this map's own projection.
+/* street map: Esri basemap tiles, placed in this map's own projection.
    If tiles can't load (offline, or a host that blocks images) the drawn county map shows instead. */
 const ST_L=()=>['World_Street_Map'];
 const BMS={
@@ -940,41 +959,50 @@ const BMS={
  street:{label:'Vivid',kind:'street',max:19,layers:ST_L,f:()=>null},
  satellite:{label:'Satellite',kind:'satellite',max:19,layers:(t,q)=>q?['World_Imagery']:['World_Imagery','Reference/World_Transportation','Reference/World_Boundaries_and_Places'],f:t=>t==='Dark'?'dim':null},
  gray:{label:'Gray',kind:'gray',f:()=>null,max:16,layers:(t,q)=>q?[`Canvas/World_${t}_Gray_Base`]:[`Canvas/World_${t}_Gray_Base`,`Canvas/World_${t}_Gray_Reference`]}};
-const tilesG=$('#tiles'),TC=new Map();let tilesOK=0,tilesBad=0,tilesOff=false;
+const tilesBox=$('#tiles'),tilesG=$('#tilesIn'),TC=new Map();let tilesOK=0,tilesBad=0,tilesOff=false,tRef=null;
+/* Tiles sit at screen-pixel positions for a reference view (tRef). Moving the map only changes one CSS
+   transform on the layer, which the GPU handles without repainting. The tiles get re-laid out at the new
+   scale when the zoom level changes, or once a pinch or zoom settles, so they stay sharp. */
 const lon2tx=(lon,z)=>(lon+180)/360*2**z;
 const lat2ty=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
 const tx2lon=(x,z)=>x/2**z*360-180;
 const ty2lat=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))};
-function drawTiles(k,tx,ty,v){
- tilesG.setAttribute('transform',`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k})`);
- if(layers.street===false||tilesOff){if(TC.size){tilesG.innerHTML='';TC.clear()}document.body.classList.remove('tiles-on');return}
+function placeTile(im){const r=im._r,k=tRef.k;im.style.cssText=`left:${(r[0]*k+tRef.tx).toFixed(2)}px;top:${(r[1]*k+tRef.ty).toFixed(2)}px;width:${(r[2]*k+.6).toFixed(2)}px;height:${(r[3]*k+.6).toFixed(2)}px;z-index:${im._o}`}
+function drawTiles(k,tx,ty,v,live){
+ if(layers.street===false||tilesOff){if(TC.size){tilesG.textContent='';TC.clear()}tRef=null;tilesBox.hidden=true;document.body.classList.remove('tiles-on');return}
+ tilesBox.hidden=false;
  const g=state.game,quiz=g&&g.phase!=='done'&&(g.id==='pin'||g.id==='find');
  const tone=root.dataset.theme==='light'?'Light':'Dark',bm=BMS[layers.basemap]?layers.basemap:'auto',B=BMS[bm],flt=B.f(tone);
  const zf=Math.log2(k*CX*360/256)+(devicePixelRatio>1?.45:0),z=Math.max(8,Math.min(B.max,Math.round(zf)));
- document.body.dataset.bm=B.kind;if(flt)tilesG.setAttribute('filter',`url(#f-${flt})`);else tilesG.removeAttribute('filter');
+ document.body.dataset.bm=B.kind;if((tilesBox.dataset.f||'')!==(flt||''))tilesBox.dataset.f=flt||'';
+ if(!tRef||tRef.z!==z||(!live&&Math.abs(k/tRef.k-1)>.001)){tRef={k,tx,ty,z};for(const im of TC.values())placeTile(im)}
+ const r=k/tRef.k;tilesG.style.transform=`translate3d(${(tx-tRef.tx*r).toFixed(2)}px,${(ty-tRef.ty*r).toFixed(2)}px,0) scale(${r.toFixed(5)})`;
  const lonA=(-tx/k)/CX+LON0,lonB=((v.w-tx)/k)/CX+LON0,latA=LAT0-(-ty/k)/1000,latB=LAT0-((v.full-ty)/k)/1000;
  const want=[];
  const lyrs=B.layers(tone,quiz);
  for(const lyr of lyrs)for(const zz of lyr===lyrs[0]?[z-1,z]:[z]){const x0=Math.floor(lon2tx(lonA,zz)),x1=Math.floor(lon2tx(lonB,zz)),y0=Math.floor(lat2ty(latA,zz)),y1=Math.floor(lat2ty(latB,zz));if((x1-x0+1)*(y1-y0+1)>140)continue;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)want.push([lyr,zz,x,y])}
  const keep=new Set();
  for(const[lyr,zz,x,y]of want){const id=`${lyr}/${zz}/${x}/${y}`;keep.add(id);if(TC.has(id))continue;
-  const base=lyr===lyrs[0],ord=lyrs.indexOf(lyr)*100+zz;let grp=tilesG.querySelector(`g[data-o="${ord}"]`);
-  if(!grp){grp=document.createElementNS(NS,'g');grp.dataset.o=ord;const after=[...tilesG.children].find(c=>+c.dataset.o>ord);tilesG.insertBefore(grp,after||null)}
-  const[ax,ay]=P(tx2lon(x,zz),ty2lat(y,zz)),[bx,by]=P(tx2lon(x+1,zz),ty2lat(y+1,zz)),w=bx-ax,h=by-ay,im=document.createElementNS(NS,'image');
-  im.setAttribute('x',ax);im.setAttribute('y',ay);im.setAttribute('width',w*(base?1.004:1));im.setAttribute('height',h*(base?1.004:1));im.setAttribute('preserveAspectRatio','none');
+  const base=lyr===lyrs[0],[ax,ay]=P(tx2lon(x,zz),ty2lat(y,zz)),[bx,by]=P(tx2lon(x+1,zz),ty2lat(y+1,zz)),w=bx-ax,h=by-ay,im=new Image();
+  im._r=[ax,ay,w*(base?1.004:1),h*(base?1.004:1)];im._o=lyrs.indexOf(lyr)*100+zz;im.alt='';im.draggable=false;im.decoding='async';im.crossOrigin='anonymous';placeTile(im);
   if(base){im.addEventListener('load',()=>{tilesOK++;if(!document.body.classList.contains('tiles-on')){document.body.classList.add('tiles-on');sched()}});
    im.addEventListener('error',()=>{tilesBad++;if(tilesBad>=4&&!tilesOK){tilesOff=true;sched()}})}
-  im.setAttribute('href',`https://services.arcgisonline.com/ArcGIS/rest/services/${lyr}/MapServer/tile/${zz}/${y}/${x}`);grp.appendChild(im);TC.set(id,im)}
- for(const[id,im]of TC)if(!keep.has(id)){im.remove();TC.delete(id)}
- for(const grp of [...tilesG.children])if(!grp.children.length)grp.remove()}
-function draw(){
- const {k,tx,ty,v}=T(),now=performance.now();
+  im.src=`https://services.arcgisonline.com/ArcGIS/rest/services/${lyr}/MapServer/tile/${zz}/${y}/${x}`;tilesG.appendChild(im);TC.set(id,im)}
+ for(const[id,im]of TC)if(!keep.has(id)){im.remove();TC.delete(id)}}
+let lastFull=null;const OVL=[linksG,labelsG,marksG];
+function draw(live){
+ clearTimeout(settleT);if(live)settleT=setTimeout(()=>sched(),140);
+ const {k,tx,ty,v}=T(),now=performance.now(),mob=v.mob,sheetH=v.sh;
+ const dx=lastFull?tx-lastFull.tx:0,dy=lastFull?ty-lastFull.ty:0,fast=live&&lastFull&&lastFull.k===k&&Math.abs(dx)<90&&Math.abs(dy)<90;
+ const ctlBoxes=[];if(!fast)for(const el of document.querySelectorAll('#fbar .rg,.ctl')){const r=el.getBoundingClientRect();if(r.width)ctlBoxes.push([r.left-v.left-4,r.top-v.top-4,r.right-v.left+4,r.bottom-v.top+4])}
  world.setAttribute('transform',`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k})`);
- drawTiles(k,tx,ty,v);const tilesOn=document.body.classList.contains('tiles-on');
+ drawTiles(k,tx,ty,v,live);
+ if(fast){const tr=`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`;for(const el of OVL)el.setAttribute('transform',tr);return}
+ for(const el of OVL)el.removeAttribute('transform');lastFull={k,tx,ty};
+ const tilesOn=document.body.classList.contains('tiles-on');
  const S=s=>[s.x*k+tx,s.y*k+ty];
- const boxes=[],hit=b=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+ const boxes=ctlBoxes,hit=b=>boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
  const onScreen=(x,y,m=0)=>x>-m&&y>-m&&x<v.w+m&&y<v.full+m;
- {const mr=svg.getBoundingClientRect();for(const el of document.querySelectorAll('#fbar .rg,.ctl')){const r=el.getBoundingClientRect();if(r.width)boxes.push([r.left-mr.left-4,r.top-mr.top-4,r.right-mr.left+4,r.bottom-mr.top+4])}}
  const g=state.game,gs=g&&g.phase!=='done'?g:null,c=gs&&gs.cur,rev=!!(gs&&gs.phase==='reveal');
  const pinG=gs&&(gs.id==='pin'||gs.id==='find'),hospG=gs&&gs.id==='hosp',showSt=!gs||(!pinG&&!hospG);
  let lk='',mk='',lb='',tg='';
@@ -1054,10 +1082,10 @@ function draw(){
  if(!tilesOn)for(const sh of shields){let n=0;for(const cc of sh.c){const x=cc[0]*k+tx,y=cc[1]*k+ty;if(!onScreen(x,y,-20))continue;const w=sh.ref.length*6+10,b=[x-w/2-30,y-9-30,x+w/2+30,y+9+30];if(hit(b))continue;boxes.push([x-w/2-60,y-40,x+w/2+60,y+40]);lb+=`<g class="sh" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="3"/><text dy="3.8">${sh.ref}</text></g>`;if(++n>=2)break}}
  if(!tilesOn)for(const cl of cityLabels){if(!cl.at)continue;const x=cl.at[0]*k+tx,y=cl.at[1]*k+ty;if(!onScreen(x,y,-10))continue;const fs=cl.big?14:12.5,w=cl.name.length*fs*.55,b=[x-w/2,y-fs,x+w/2,y+4];if(hit(b))continue;boxes.push(b);lb+=`<text class="lbl${cl.sc?' sc':''}${cl.big?' big':''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${esc(cl.name)}</text>`}
  labelsG.innerHTML=lb;
- {const A=$('#attr');A.style.bottom=(isMob()?Math.round(sheet.getBoundingClientRect().height)+4:6)+'px'}
- {const L=$('#mlegend');if(ufOn()&&!g){const key=state.uf.map(id=>`<span><i style="background:var(--u-${UFI[id].c})"></i>${esc(UFI[id].chip||UFI[id].label)}</span>`).join('');const h=`<div class="lk1">${key}</div><div class="lk2"><span><i class="sol"></i>Staffed daily</span><span><i class="dsh"></i>Cross-staffed / reserve</span></div>`;if(L.dataset.h!==h){L.innerHTML=h;L.dataset.h=h}L.hidden=false;L.style.bottom=(isMob()?Math.round(sheet.getBoundingClientRect().height)-6:40)+'px'}else L.hidden=true}if(tg)marksG.insertAdjacentHTML('beforeend',tg);
+ {const A=$('#attr'),ab=(mob?Math.round(sheetH)+4:6)+'px';if(A.style.bottom!==ab)A.style.bottom=ab}
+ {const L=$('#mlegend');if(ufOn()&&!g){const key=state.uf.map(id=>`<span><i style="background:var(--u-${UFI[id].c})"></i>${esc(UFI[id].chip||UFI[id].label)}</span>`).join('');const h=`<div class="lk1">${key}</div><div class="lk2"><span><i class="sol"></i>Staffed daily</span><span><i class="dsh"></i>Cross-staffed / reserve</span></div>`;if(L.dataset.h!==h){L.innerHTML=h;L.dataset.h=h}L.hidden=false;L.style.bottom=(mob?Math.round(sheetH)-6:40)+'px'}else L.hidden=true}if(tg)marksG.insertAdjacentHTML('beforeend',tg);
  const mpp=MPU/k,opts=[.25,.5,1,2,5,10,20];let mi=opts[0];for(const o of opts){if(o*1609.34/mpp<=130)mi=o}
- $('#scale').innerHTML=`${mi} mi<i style="width:${(mi*1609.34/mpp).toFixed(0)}px"></i>`;
+ {const sc=$('#scale'),h=`${mi} mi<i style="width:${(mi*1609.34/mpp).toFixed(0)}px"></i>`;if(sc.dataset.h!==h){sc.innerHTML=h;sc.dataset.h=h}}
 }
 
 /* panel */
@@ -1428,10 +1456,10 @@ svg.addEventListener('pointerdown',e=>{stopMotion();const now=performance.now();
  else if(ptrs.size===1&&e.pointerType!=='mouse'&&!state.game&&lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.cx,e.clientY-lastTap.cy)<40){const[px,py]=svgXY(e);qz={y0:e.clientY,k0:view.k,px,py,on:false};clearTimeout(tapTimer)}});
 svg.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y,now=performance.now();p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
  if(qz&&ptrs.size===1){if(moved>6)qz.on=true;if(qz.on){const k2=clampK(qz.k0*Math.exp((e.clientY-qz.y0)*.012));zoomAt(qz.px,qz.py,k2/view.k)}return}
- if(ptrs.size===1&&moved>4){view.cx-=dx/view.k;view.cy-=dy/view.k;svg.classList.add('drag');const dt=Math.max(1,now-vel.t);vel={x:.75*(dx/dt)+.25*vel.x,y:.75*(dy/dt)+.25*vel.y,t:now};sched()}
+ if(ptrs.size===1&&moved>4){view.cx-=dx/view.k;view.cy-=dy/view.k;svg.classList.add('drag');const dt=Math.max(1,now-vel.t);vel={x:.75*(dx/dt)+.25*vel.x,y:.75*(dy/dt)+.25*vel.y,t:now};sched(true)}
  else if(ptrs.size===2&&pinch){const n=pinfo();zoomAt(n.mx,n.my,n.d/Math.max(pinch.d,1));view.cx-=(n.mx-pinch.mx)/view.k;view.cy-=(n.my-pinch.my)/view.k;pinch=n}});
 function fling(){let vx=vel.x,vy=vel.y,last=performance.now();if(Math.hypot(vx,vy)<.25||reduce||performance.now()-vel.t>80)return;
- const stepF=now=>{const dt=Math.min(40,now-last);last=now;view.cx-=vx*dt/view.k;view.cy-=vy*dt/view.k;const fr=Math.pow(.993,dt);vx*=fr;vy*=fr;draw();if(Math.hypot(vx,vy)>.02)glide=requestAnimationFrame(stepF)};glide=requestAnimationFrame(stepF)}
+ const stepF=now=>{const dt=Math.min(40,now-last);last=now;view.cx-=vx*dt/view.k;view.cy-=vy*dt/view.k;const fr=Math.pow(.993,dt);vx*=fr;vy*=fr;draw(true);if(Math.hypot(vx,vy)>.02)glide=requestAnimationFrame(stepF)};glide=requestAnimationFrame(stepF)}
 function tapAction(){if(downCl){const ms=downCl.dataset.cl.split(',').map(n=>byNum[n]),t=boundsView(ms.map(z=>[z.x,z.y]),isMob()?70:110);t.k=Math.max(t.k,view.k*1.8);flyTo(t);return true}
  if(downEgg){showEgg(downEgg.dataset.egg==='st0'?'st0':'pp1',false);return true}if(downMk){select(+downMk.dataset.n);return true}if(downPl){selectPlace(downPl.dataset.p);return true}return false}
 function emptyTap(){if(state.sel||state.place||state.egg){state.sel=null;state.place=null;state.hf=null;renderOverview();setHash(state.bat?state.bat.toLowerCase():'');sched()}}
@@ -1581,6 +1609,8 @@ Promise.all(['data/stations.json','data/geo.json','data/places.json'].map(u=>fet
  .then(([d,g,pl])=>{D=d;G=g;PL=pl;for(const p of [...PL.hospitals,...PL.landmarks]){[p.x,p.y]=P(p.lon,p.lat);PI[p.id]=p}for(const f of D.facilities)if(f.atStation==null&&!f.lat)f.skip=1;init()})
  .catch(err=>{pbody.innerHTML=`<p class="err">Couldn't load the atlas data (${esc(err.message)}).</p>`});
 }
+/* saves a copy of the app in the background for fast repeat visits and weak signal (see sw.js) */
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>

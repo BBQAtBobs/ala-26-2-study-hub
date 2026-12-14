@@ -35,11 +35,18 @@ materials — verify anything that matters against official sources.
   highlighted and a method picker where the sheet has alternate methods, plus
   an Official PDF view. Progress is saved on your device.
 
+- **Fast on phones** — map tiles ride on their own GPU layer and slide with one CSS transform, so
+  panning doesn't repaint them; markers only rebuild when the view really changes. The first visit
+  quietly saves a copy of the app and its data (`sw.js`), so repeat visits open fast and still work on
+  weak or no signal. Nobody has to install anything, though "Add to Home Screen" now gives a proper app icon.
+
 ## Structure
 
 | Path | What it is |
 |---|---|
 | `index.html` | The entire app. One file, no build step, no framework. |
+| `sw.js` | Service worker: saves the app, data and photos for fast repeat visits and offline use. Pages and data always load fresh when online. |
+| `manifest.webmanifest`, `icons/` | Home-screen name and icons. |
 | `data/stations.json` | Source of truth: stations, battalions, apparatus, staffing, photos. |
 | `data/places.json` | Hospitals with EMS designations, plus landmarks. |
 | `data/geo.json` | County, city, highway and water geometry (Census TIGER). |
