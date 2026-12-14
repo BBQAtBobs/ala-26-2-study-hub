@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Unofficial study hub for SCCFD academy class ALA 26-2: map of Santa Clara County Fire Department stations, apparatus and hospitals, plus study games.">
+<meta name="description" content="Unofficial study hub for SCCFD academy class ALA 26-2: map of Santa Clara County Fire Department stations, apparatus and hospitals, study games, and the Fire Fighter 1 skill sheets.">
 <title>SCCFD ALA 26-2 Study Hub</title>
-<meta name="claude:search" content="A study hub for SCCFD academy class ALA 26-2: an interactive map of the 19 Santa Clara County Fire Department stations. Toggle apparatus types like engines, Type 3 and Type 6 wildland engines, trucks, rescues, haz mat and water tenders to see every matching unit labeled on the map, open a station card, or play geography quiz games. Dark dispatch-console look with a light mode.">
+<meta name="claude:search" content="A study hub for SCCFD academy class ALA 26-2: an interactive map of the 19 Santa Clara County Fire Department stations. Toggle apparatus types like engines, Type 3 and Type 6 wildland engines, trucks, rescues, haz mat and water tenders to see every matching unit labeled on the map, open a station card, play geography quiz games, or practice the Fire Fighter 1 skill sheets as tap-to-check checklists beside the official PDFs. Dark dispatch-console look with a light mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -636,6 +636,117 @@ details.bat[open] summary{border-bottom:1px solid var(--rule);margin-bottom:4px}
 .eggnote{font-size:13px;color:var(--faint);margin-top:18px}
 @media (max-width:760px){.cad{bottom:auto;top:62px;left:10px}}
 @media (prefers-reduced-motion:reduce){.pulse{display:none}.enter{animation:none}#panel,.mk{transition:none}}
+/* skill sheets */
+#skills{display:none}
+body[data-mode=skills] main{grid-template-columns:minmax(0,1fr)}
+body[data-mode=skills] #map,body[data-mode=skills] #panel{display:none}
+body[data-mode=skills] #skills{display:block;min-height:0;height:100%;overflow:hidden;background:var(--panel)}
+body[data-mode=skills] .bar .search{visibility:hidden}
+.skwrap{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);height:100%;min-height:0}
+.sklist{border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.skhead{padding:18px 18px 10px;border-bottom:1px solid var(--rule)}
+.skhead h1{font:700 28px/1.05 "Barlow Semi Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+.skhead p{margin:3px 0 12px;color:var(--muted);font-size:14px}
+.sksearch{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:1px solid var(--rule2);border-radius:9px;background:var(--panel2);color:var(--muted);margin-bottom:10px}
+.sksearch input{flex:1;border:0;background:none;color:var(--ink);font:16px Barlow,sans-serif;outline:0;min-width:0}
+.sktests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sktests button{justify-content:center}
+.skitems{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}
+.skgrp{display:flex;justify-content:space-between;gap:14px;align-items:baseline;white-space:nowrap;padding:14px 18px 6px;font:700 13px "Barlow Semi Condensed",sans-serif;color:var(--muted)}
+.skgrp small{font:500 12.5px Barlow,sans-serif;text-align:right;white-space:normal}
+.skit{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 18px;text-align:left;border-bottom:1px solid var(--rule)}
+.skit:hover{background:var(--hover)}
+.skit[aria-current=true]{background:color-mix(in srgb,var(--red) 9%,var(--panel));box-shadow:inset 3px 0 0 var(--red)}
+.skit .n{font:700 14px "Barlow Semi Condensed",sans-serif;color:var(--muted);min-width:46px}
+.skit .t{flex:1;font-size:15px;line-height:1.25}
+.skit .t small{display:block;color:var(--muted);font-size:12.5px}
+.skreq{font:700 10.5px Barlow,sans-serif;color:var(--s72);border:1px solid currentColor;padding:1px 5px;border-radius:4px;flex:none}
+.skdot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--rule2);flex:none}
+.skdot.part{border-color:var(--ok);background:linear-gradient(90deg,var(--ok) 50%,transparent 50%)}
+.skdot.done{background:var(--ok);border-color:var(--ok)}
+.skempty{padding:24px 18px;color:var(--muted)}
+.sksheet{overflow-y:auto;overscroll-behavior:contain;min-height:0;position:relative}
+.skin{max-width:780px;margin:0 auto;padding:0 28px 48px}
+.sktop{position:sticky;top:0;z-index:3;background:var(--panel);display:flex;align-items:center;gap:12px;padding:10px 28px;border-bottom:1px solid var(--rule);margin:0 -28px}
+.sktop .back{display:none;font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--red);white-space:nowrap}
+.skprog{flex:1;display:flex;align-items:center;gap:10px;font:600 14px "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+.skprog .bar2{flex:1;height:6px;border-radius:6px;background:var(--panel2);overflow:hidden;min-width:40px}
+.skprog .bar2 i{display:block;height:100%;background:var(--ok);transition:width .2s}
+.skprog.all{color:var(--ok)}
+.sktop .lnk{font:600 14px Barlow,sans-serif;color:var(--muted);white-space:nowrap}
+.sktop .lnk:hover{color:var(--ink)}
+.skh{padding:20px 0 4px}
+.skh .id{font:700 15px "Barlow Semi Condensed",sans-serif;color:var(--muted)}
+.skh h2{font:700 clamp(26px,3.2vw,36px)/1.05 "Barlow Semi Condensed",sans-serif;letter-spacing:-.015em;margin:2px 0 10px}
+.skmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.skmeta span{font:600 12.5px Barlow,sans-serif;padding:3px 9px;border-radius:20px;border:1px solid var(--rule2);background:var(--panel2);color:var(--muted)}
+.skmeta .r{color:var(--s72);border-color:var(--s72);background:none}
+.skout{font-size:17px;line-height:1.45;margin:0 0 10px}
+.skdir{border:1px solid var(--rule2);border-radius:10px;padding:0 14px;margin:0 0 14px;background:var(--panel2)}
+.skdir summary{cursor:pointer;padding:10px 0;font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--muted);list-style:none}
+.skdir summary::-webkit-details-marker{display:none}
+.skdir summary::before{content:'▸';display:inline-block;margin-right:7px;transition:transform .15s}
+.skdir[open] summary::before{transform:rotate(90deg)}
+.skdir p{margin:0 0 12px;font-size:15px}
+.skdir .sm{color:var(--muted);font-size:13.5px}
+.skview{margin:4px 0 14px;display:inline-flex}
+.skvars{margin:0 0 12px;display:grid;gap:8px}
+.skvar b{display:block;font:600 13px Barlow,sans-serif;color:var(--muted);margin-bottom:4px}
+.skchips{display:flex;flex-wrap:wrap;gap:6px}
+.skchips span,.skchips button{font:600 13.5px Barlow,sans-serif;padding:5px 11px;border-radius:20px;border:1px solid var(--rule2);background:var(--panel2)}
+.skchips button{min-height:38px;padding:0 14px}
+.skchips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.sksec{font:700 13px "Barlow Semi Condensed",sans-serif;color:var(--muted);padding:16px 0 6px;border-bottom:1px solid var(--rule)}
+.sksteps{list-style:none;margin:0;padding:0}
+.skst{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--rule);cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}
+.skst:hover{background:var(--hover)}
+.skck{width:24px;height:24px;flex:none;border-radius:7px;border:2px solid var(--rule2);display:grid;place-items:center;margin-top:1px;transition:background .15s,border-color .15s}
+.skck svg{opacity:0}
+.skst[aria-checked=true] .skck{background:var(--ok);border-color:var(--ok)}
+.skst[aria-checked=true] .skck svg{opacity:1}
+.skst[aria-checked=true] .sktx{color:var(--muted)}
+.skst .nn{font:700 15px "Barlow Semi Condensed",sans-serif;color:var(--muted);min-width:20px;text-align:right;margin-top:1px}
+.sktx{flex:1;font-size:16px;line-height:1.42}
+.skp{color:var(--muted);font-size:.93em}
+.sksay{background:color-mix(in srgb,var(--s72) 16%,transparent);color:inherit;border-radius:3px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.skblank{display:inline-block;width:72px;border-bottom:1.5px solid var(--rule2);vertical-align:-2px}
+.skul{margin:6px 0 0;padding-left:18px}
+.skul li{margin:3px 0;font-size:15px}
+.skul li::marker{color:var(--muted)}
+.skul li.l2{margin-left:18px;list-style-type:circle}
+.skul li.q{list-style:none;margin-left:-18px;padding:4px 9px;border-left:3px solid var(--s72);background:color-mix(in srgb,var(--s72) 12%,transparent);border-radius:0 6px 6px 0;margin-top:4px}
+.skb0{font-weight:600;margin:8px 0 0;font-size:15px}
+.skref{margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 24px}
+.skref h4{font:700 15px "Barlow Semi Condensed",sans-serif;margin:0 0 4px}
+.skref ul{margin:0;padding-left:18px;font-size:15px}
+.skscript{margin:22px 0 0;border:1px solid var(--rule2);border-radius:12px;padding:14px 16px;background:var(--panel2)}
+.skscript h3{font:700 18px "Barlow Semi Condensed",sans-serif;margin:0 0 6px}
+.skscript p{margin:0 0 8px;font-size:15.5px}
+.skfoot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.skfoot button,.skfoot a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:9px;border:1px solid var(--rule2);font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--ink);text-decoration:none;max-width:48%}
+.skfoot button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skfoot button:hover,.skfoot a:hover{background:var(--hover)}
+.sksrc{margin-top:16px;font-size:13px;color:var(--muted)}
+.sksrc a{color:inherit}
+.skpdf{display:grid;gap:12px;background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:12px}
+.skpdf a{display:block}
+.skpdf img{display:block;width:100%;height:auto;background:#fff;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+@media (max-width:760px){
+ body[data-mode=skills] .bar{grid-template-areas:'brand tools'}
+ body[data-mode=skills] .bar .search{display:none}
+ .skwrap{grid-template-columns:minmax(0,1fr)}
+ .skwrap[data-v=list] .sksheet,.skwrap[data-v=sheet] .sklist{display:none}
+ .sklist{border-right:0}
+ .skhead{padding:14px 14px 10px}.skhead h1{font-size:24px}
+ .skit{padding:8px 14px}.skgrp{padding:14px 14px 6px}
+ .skin{padding:0 16px 40px}
+ .sktop{margin:0 -16px;padding:8px 16px}
+ .sktop .back{display:block}
+ .skh{padding-top:14px}
+ .sktx{font-size:15.5px}
+ .skpdf{margin:0 -16px 12px;border-radius:0;padding:8px}
+ .skfoot button{max-width:none;flex:1}
+}
 </style>
 </head>
 <body>
@@ -643,7 +754,7 @@ details.bat[open] summary{border-bottom:1px solid var(--rule);margin-bottom:4px}
  <div class="brand">
   <svg class="logo" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="var(--red)"><path id="lgarm" d="M12 12L6.3 1.4L12 4.6L17.7 1.4Z"/><use href="#lgarm" transform="rotate(90 12 12)"/><use href="#lgarm" transform="rotate(180 12 12)"/><use href="#lgarm" transform="rotate(270 12 12)"/></g><circle cx="12" cy="12" r="2.6" fill="var(--panel)"/></svg>
   <b>ALA 26-2 Study Hub</b><span>SCCFD</span>
-  <nav class="tabs" id="tabs" aria-label="Sections"><button data-mode="map" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 3.5l4-1.5 5 2 4-1.5v10l-4 1.5-5-2-4 1.5z"/><path d="M5.5 2v10M10.5 4v10"/></svg>Map</button><button data-mode="study" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><circle cx="8" cy="8" r="2.8"/></svg>Study</button></nav>
+  <nav class="tabs" id="tabs" aria-label="Sections"><button data-mode="map" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 3.5l4-1.5 5 2 4-1.5v10l-4 1.5-5-2-4 1.5z"/><path d="M5.5 2v10M10.5 4v10"/></svg>Map</button><button data-mode="study" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><circle cx="8" cy="8" r="2.8"/></svg>Study</button><button data-mode="skills" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="2.5" width="10" height="12" rx="1.6"/><path d="M6 1.5h4v2H6zM5.6 8.4l1.6 1.6 3.2-3.4"/></svg>Skills</button></nav>
  </div>
  <div class="search" role="search">
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.6 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -688,6 +799,7 @@ details.bat[open] summary{border-bottom:1px solid var(--rule);margin-bottom:4px}
   <button class="grab" id="grab" aria-label="Resize panel"><i></i></button>
   <div id="pbody"><p class="err">Loading the atlas…</p></div>
  </aside>
+ <section id="skills" aria-label="Skill sheets"></section>
 </main>
 <script>
 {
@@ -1108,7 +1220,7 @@ function ufSync(){renderFbar()}
 function fitTo(ss,animate=true){flyTo(boundsView(ss.map(s=>[s.x,s.y]),innerWidth<=760?40:70),animate)}
 function segSync(){renderFbar()}
 function step(d){const l=navList();if(!l.length)return;const i=state.sel?l.indexOf(state.sel):-1;select(l[(i+d+l.length)%l.length].num)}
-function route(){const h=location.hash.slice(1).toLowerCase(),m=h.match(/^station-(\d+)$/);if(m&&byNum[m[1]])return select(+m[1]);const u=h.match(/^units-([a-z0-9+]+)$/);if(u){const ids=u[1].split('+').filter(i=>UFI[i]);if(ids.length)return setUF(ids)}if(h==='study')return setMode('study');if(h==='hospitals')return openHospitals();const pm=h.match(/^place-(.+)$/);if(pm){const id=Object.keys(PI).find(k=>k.toLowerCase()===pm[1]);if(id)return selectPlace(id)}const b=D.battalions.find(b=>b.id.toLowerCase()===h);if(b)return setBat(b.id);state.sel=null;renderOverview();sched()}
+function route(){const h0=location.hash.slice(1).toLowerCase();if(h0==='skills'||h0.startsWith('skills/'))return skOpen(h0.slice(7)||null);if(state.mode==='skills'){state.mode='map';document.body.dataset.mode='map';tabSync()}const h=h0,m=h.match(/^station-(\d+)$/);if(m&&byNum[m[1]])return select(+m[1]);const u=h.match(/^units-([a-z0-9+]+)$/);if(u){const ids=u[1].split('+').filter(i=>UFI[i]);if(ids.length)return setUF(ids)}if(h==='study')return setMode('study');if(h==='hospitals')return openHospitals();const pm=h.match(/^place-(.+)$/);if(pm){const id=Object.keys(PI).find(k=>k.toLowerCase()===pm[1]);if(id)return selectPlace(id)}const b=D.battalions.find(b=>b.id.toLowerCase()===h);if(b)return setBat(b.id);state.sel=null;renderOverview();sched()}
 
 /* study */
 const isMob=()=>innerWidth<=760;
@@ -1145,7 +1257,7 @@ const tier=d=>d<0.05?'Bullseye!':d<0.25?'Right on top of it':d<0.75?'Close. Real
 const headline=p=>p>=90?'Dispatch-ready.':p>=75?'First-due material.':p>=50?'Getting your bearings.':p>=25?'Keep the map book handy.':'Rookie run. Go again.';
 const FLAME='<svg width="13" height="13"><use href="#g-flame"/></svg>';
 function tabSync(){if(state.mode==='study')try{localStorage.setItem('fa-seen-study','1')}catch(e){}let seen=false;try{seen=!!localStorage.getItem('fa-seen-study')}catch(e){}$('#tabs [data-mode=study]').classList.toggle('new',!seen);for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode))}
-function setMode(m){state.mode=m;document.body.dataset.mode=m;tabSync();state.sel=null;state.place=null;state.hf=null;state.game=null;setup.id=null;
+function setMode(m){if(m==='skills')return skOpen(SK.key);state.mode=m;document.body.dataset.mode=m;tabSync();state.sel=null;state.place=null;state.hf=null;state.game=null;setup.id=null;
  if(m==='study'){state.uf=null;ufSync();renderStudy();setHash('study');fitShown();if(isMob())setSheet(snaps()[1])}else{renderOverview();setHash(state.bat?state.bat.toLowerCase():'');fitShown()}}
 function renderStudy(){setup.id=null;
  enter(`<p class="dept">Study</p><h1>Learn the county</h1><p class="area">Quick games on the real map. Pick one, choose how many, go.</p>
@@ -1332,7 +1444,7 @@ svg.addEventListener('dblclick',e=>e.preventDefault());
 /* Safari trackpad pinch on Mac (iOS pinch is handled by the pointer code above) */
 let gsc=1;svg.addEventListener('gesturestart',e=>{e.preventDefault();gsc=1});
 svg.addEventListener('gesturechange',e=>{e.preventDefault();if(ptrs.size)return;const[px,py]=svgXY(e);zoomAt(px,py,e.scale/gsc);gsc=e.scale});
-document.addEventListener('gesturestart',e=>{if(!e.target.closest||!e.target.closest('#svg'))e.preventDefault()});
+document.addEventListener('gesturestart',e=>{if(!e.target.closest||!e.target.closest('#svg,#skills'))e.preventDefault()});
 const tipEl=$('#tip'),canHover=matchMedia('(hover:hover)').matches;let tipN=null;
 const hideTip=()=>{tipN=null;tipEl.classList.remove('on')};
 svg.addEventListener('pointermove',e=>{if(!canHover||ptrs.size||state.game){if(tipN)hideTip();return}const m=e.target.closest('.mk');if(!m){if(tipN)hideTip();return}if(m.dataset.cl){if(tipN!==m.dataset.cl){tipN=m.dataset.cl;tipEl.innerHTML=`<b>${m.dataset.cl.split(',').length} stations here</b><span>${m.dataset.cl.split(',').map(n=>n+' '+esc(byNum[n].name)).join('<br>')}</span><em><i style="--c:var(--muted)">Click to zoom in</i></em>`}}else{const s=byNum[m.dataset.n];if(!s)return;
@@ -1385,6 +1497,78 @@ function init(){
  initFbar();syncLayers();tabSync();maybeCoach();
  lastW=innerWidth;fitK=boundsView(ST.map(s=>[s.x,s.y])).k;fitTo(ST,false);
  if(location.hash)route();else{renderOverview();sched()}}
+/* skill sheets */
+const SK={d:null,p:null,test:'A',key:null,q:'',view:'list',prog:{}};
+try{SK.prog=JSON.parse(localStorage.getItem('fa-sk')||'{}')||{}}catch(e){SK.prog={}}
+try{const t=localStorage.getItem('fa-sk-test');if(/^[ABC]$/.test(t))SK.test=t}catch(e){}
+const skEl=$('#skills');
+const SKCK='<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.4l2.6 2.6L11 4.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function skSave(){try{localStorage.setItem('fa-sk',JSON.stringify(SK.prog))}catch(e){}}
+function skLoad(){if(SK.d)return Promise.resolve(SK.d);if(!SK.p)SK.p=fetch('data/skills.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{d.by={};for(const s of d.sheets)d.by[s.k]=s;SK.d=d;return d}).catch(e=>{SK.p=null;throw e});return SK.p}
+function skFmt(t){const s=esc(t).replace(/_{3,}/g,'<span class="skblank"></span>');let o='',d=0;for(const ch of s){if(ch==='('){if(!d)o+='<span class="skp">';d++;o+=ch}else if(ch===')'&&d){o+=ch;d--;if(!d)o+='</span>'}else o+=ch}if(d)o+='</span>';return o.replace(/“([^”]+)”/g,'<mark class="sksay">“$1”</mark>')}
+function skBul(b){let h='',open=false;for(const[lv,t]of b){if(lv===0){if(open){h+='</ul>';open=false}h+=`<div class="skb0">${skFmt(t)}</div>`;continue}if(!open){h+='<ul class="skul">';open=true}const q=/^“[^”]+”[.,]?$/.test(t);h+=`<li class="${lv===2?'l2':''}${q?' q':''}">${q?esc(t):skFmt(t)}</li>`}if(open)h+='</ul>';return h}
+const skOptName=h=>h.replace(/\s+method$/i,'');
+function skOpts(s){return s.alt?s.items.filter(i=>i.h&&!/applies to all/i.test(i.h)).map(i=>i.h):[]}
+function skRec(k){return SK.prog[k]||(SK.prog[k]={c:[],m:''})}
+function skRows(s){const opts=skOpts(s),rec=SK.prog[s.k],m=s.alt?(rec&&opts.includes(rec.m)?rec.m:opts[0]):null;let cur=null;const rows=[];
+ s.items.forEach((it,i)=>{if(it.h){if(s.alt)cur=/applies to all/i.test(it.h)?null:it.h;rows.push({i,it,sec:cur});return}rows.push({i,it,sec:cur})});
+ if(!s.alt)return{rows,opts,m};
+ const mo=skOptName(m).toLowerCase();
+ return{opts,m,rows:rows.filter(r=>{if(r.it.h)return /applies to all/i.test(r.it.h)||r.it.h===m;if(r.sec!==null&&r.sec!==m)return false;const t=r.it.t.toLowerCase();for(const o of opts){const on=skOptName(o).toLowerCase();if(on!==mo&&t.includes(on+' method only'))return false}return true})}}
+function skStat(s){const rec=SK.prog[s.k];if(!rec||!rec.c.length)return'';const st=skRows(s).rows.filter(r=>!r.it.h),n=st.filter(r=>rec.c.includes(r.i)).length;return n>=st.length?'done':n?'part':''}
+function skOrder(test){const ss=SK.d.sheets.filter(s=>s.test===test);return[...ss.filter(s=>s.req),...ss.filter(s=>!s.req)]}
+const skItem=(s,showTest)=>`<button class="skit" data-skk="${esc(s.k)}" aria-current="${s.k===SK.key}"><span class="n">${esc(s.id)}</span><span class="t">${esc(s.title)}${showTest?`<small>${esc(SK.d.tests[s.test].name)}</small>`:''}</span>${s.req?'<span class="skreq">REQ</span>':''}<span class="skdot ${skStat(s)}" aria-hidden="true"></span></button>`;
+function skListHTML(){const D2=SK.d,q=SK.q.trim().toLowerCase();
+ if(q){const ws=q.split(/\s+/),hits=D2.sheets.filter(s=>{const hay=(s.id+' '+s.title+' '+D2.tests[s.test].name).toLowerCase();return ws.every(w=>hay.includes(w))});return hits.length?`<div class="skgrp"><span>${hits.length} match${hits.length===1?'':'es'}</span></div>`+hits.map(s=>skItem(s,true)).join(''):`<p class="skempty">No sheet matches “${esc(SK.q)}”.</p>`}
+ const ss=D2.sheets.filter(s=>s.test===SK.test),rq=ss.filter(s=>s.req),rn=ss.filter(s=>!s.req),T=D2.tests[SK.test];
+ return `<div class="skgrp"><span>REQUIRED · ${rq.length}</span><small>${esc(T.rule)}</small></div>`+rq.map(s=>skItem(s)).join('')+`<div class="skgrp"><span>RANDOM POOL · ${rn.length}</span></div>`+rn.map(s=>skItem(s)).join('')}
+function skSheetHTML(s){const T=SK.d.tests[s.test],{rows,opts,m}=skRows(s),rec=SK.prog[s.k]||{c:[]},steps=rows.filter(r=>!r.it.h),done=steps.filter(r=>rec.c.includes(r.i)).length,all=done===steps.length,pdf=SK.view==='pdf';
+ const ord=skOrder(s.test),ix=ord.indexOf(s),prev=ord[ix-1],next=ord[ix+1];
+ let h=`<div class="skin"><div class="sktop"><button class="back" data-sk="back">‹ ${esc(T.name)}</button>`;
+ h+=pdf?`<span class="skprog"></span><a class="lnk" href="${esc(s.pdf)}" target="_blank" rel="noopener">Open PDF ↗</a>`:`<span class="skprog${all?' all':''}"><span>${all?`All ${done} ✓`:`${done}/${steps.length}`}</span><span class="bar2"><i style="width:${steps.length?done/steps.length*100:0}%"></i></span></span><button class="lnk" data-sk="reset">Reset</button>`;
+ h+=`</div><div class="skh"><div class="id">${esc(s.id)} · ${esc(T.long)}</div><h2>${esc(s.title)}</h2><div class="skmeta">${s.req?'<span class="r">Required</span>':'<span>Random pool</span>'}<span>Sheet dated ${esc(s.date)}</span><span>100% to pass</span></div>`;
+ if(s.outcome)h+=`<p class="skout">${skFmt(s.outcome)}</p>`;
+ h+=`<details class="skdir"><summary>Candidate directions</summary>${s.dir?`<p>${skFmt(s.dir)}</p>`:''}<p class="sm">${esc(s.std)}${s.method?`<br>Methodology: ${esc(s.method)}`:''}</p></details></div>`;
+ h+=`<div class="seg skview" role="group" aria-label="View"><button data-skv="list" aria-pressed="${!pdf}">Checklist</button><button data-skv="pdf" aria-pressed="${pdf}">Official PDF</button></div>`;
+ if(pdf){h+=`<div class="skpdf">${s.img.map((u,i)=>`<a href="${esc(s.pdf)}" target="_blank" rel="noopener" aria-label="Open page ${i+1} as PDF"><img src="${esc(u)}" alt="${esc(s.id)} official sheet, page ${i+1}" width="850" height="1100" loading="${i?'lazy':'eager'}"></a>`).join('')}</div><a class="lnk" href="${esc(s.pdf)}" download>Download PDF</a>`}
+ else{
+  if(s.alt)h+=`<div class="skvars"><div class="skvar"><b>Method</b><div class="skchips">${opts.map(o=>`<button data-skm="${esc(o)}" aria-pressed="${o===m}">${esc(skOptName(o))}</button>`).join('')}</div></div></div>`;
+  else if(s.vars.length)h+=`<div class="skvars">${s.vars.map(v=>{const lab=v.l||(v.o.length?v.v:'Variables'),vals=[...(v.l||!v.o.length?(v.v?v.v.split(' / '):[]):[]),...v.o];return`<div class="skvar"><b>${esc(lab)}</b><div class="skchips">${vals.map(x=>`<span>${skFmt(x)}</span>`).join('')}</div></div>`}).join('')}</div>`;
+  h+='<ol class="sksteps">';
+  for(const r of rows){if(r.it.h){h+=`<li class="sksec">${skFmt(r.it.h)}</li>`;continue}const on=rec.c.includes(r.i);h+=`<li class="skst" role="checkbox" tabindex="0" aria-checked="${on}" data-sks="${r.i}"><span class="skck">${SKCK}</span><span class="nn">${r.it.n}</span><div class="sktx">${skFmt(r.it.t)}${r.it.b?skBul(r.it.b):''}</div></li>`}
+  h+='</ol>';
+  if(s.ref)h+=`<div class="skref">${s.ref.map(g=>`<div><h4>${esc(g.h)}</h4><ul>${g.li.map(x=>`<li>${skFmt(x)}</li>`).join('')}</ul></div>`).join('')}</div>`;
+  const sc=SK.d.scripts&&SK.d.scripts[s.k];if(sc)h+=`<div class="skscript"><h3>Class script</h3>${(Array.isArray(sc)?sc:[sc]).map(p=>`<p>${skFmt(p)}</p>`).join('')}</div>`;
+ }
+ h+=`<div class="skfoot">${prev?`<button data-skk="${esc(prev.k)}" data-nav="1">‹ <span>${esc(prev.id)} ${esc(prev.title)}</span></button>`:'<span></span>'}${next?`<button data-skk="${esc(next.k)}" data-nav="1"><span>${esc(next.id)} ${esc(next.title)}</span> ›</button>`:''}</div>`;
+ h+=`<p class="sksrc">Official sheet: CAL FIRE Office of State Fire Marshal, State Fire Training. <a href="${esc(SK.d.source)}" target="_blank" rel="noopener">Source</a></p></div>`;
+ return h}
+function skRender(scrollTop){const D2=SK.d;if(!skEl.querySelector('.skwrap')){skEl.innerHTML=`<div class="skwrap"><div class="sklist"><div class="skhead"><h1>Skill sheets</h1><p>Fire Fighter 1 · ${D2.sheets.length} official sheets</p><label class="sksearch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.6 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="skq" type="search" autocomplete="off" spellcheck="false" placeholder="Search, e.g. “shelter” or “1-7”" aria-label="Search skill sheets"></label><div class="seg sktests" role="group" aria-label="Test">${['A','B','C'].map(t=>`<button data-skt="${t}">${esc(D2.tests[t].name)} ${D2.sheets.filter(s=>s.test===t).length}</button>`).join('')}</div></div><div class="skitems" id="skitems"></div></div><div class="sksheet" id="sksheet"></div></div>`;$('#skq').addEventListener('input',e=>{SK.q=e.target.value;skList()})}
+ skEl.querySelector('.skwrap').dataset.v=SK.key?'sheet':'list';
+ for(const b of skEl.querySelectorAll('[data-skt]'))b.setAttribute('aria-pressed',String(b.dataset.skt===SK.test&&!SK.q.trim()));
+ skList();
+ const s=SK.key&&D2.by[SK.key]||(!isMob()&&skOrder(SK.test)[0]),sh=$('#sksheet');
+ if(s){const y=sh.scrollTop;sh.innerHTML=skSheetHTML(s);sh.scrollTop=scrollTop?0:y}else sh.innerHTML='';
+ const cur=skEl.querySelector('.skit[aria-current=true]');if(cur&&scrollTop&&!isMob()){const L=$('#skitems'),r=cur.getBoundingClientRect(),lr=L.getBoundingClientRect();if(r.top<lr.top||r.bottom>lr.bottom)cur.scrollIntoView({block:'nearest'})}}
+function skList(){const L=$('#skitems'),y=L.scrollTop;L.innerHTML=skListHTML();L.scrollTop=y;for(const b of skEl.querySelectorAll('[data-skt]'))b.setAttribute('aria-pressed',String(b.dataset.skt===SK.test&&!SK.q.trim()))}
+function skOpen(key){state.mode='skills';document.body.dataset.mode='skills';tabSync();closeMenu&&closeMenu();
+ if(!SK.d){if(!skEl.firstChild||!SK.p)skEl.innerHTML='<p class="skempty">Loading skill sheets…</p>';skLoad().then(()=>{if(state.mode==='skills')skOpen(key)}).catch(()=>{skEl.innerHTML='<p class="skempty">Couldn’t load the skill sheets. Check your connection and reload.</p>'});return}
+ const prev=SK.key;SK.key=key&&SK.d.by[key]?key:null;if(SK.key)SK.test=SK.d.by[SK.key].test;if(SK.key!==prev)SK.view='list';
+ skRender(SK.key!==prev);setHash(SK.key?'skills/'+SK.key:'skills')}
+function skGo(k){if(location.hash.slice(1).toLowerCase()===(k?'skills/'+k:'skills'))return skOpen(k);location.hash=k?'skills/'+k:'skills'}
+skEl.addEventListener('click',e=>{const t=e.target.closest('[data-skk],[data-skt],[data-skv],[data-skm],[data-sks],[data-sk]');if(!t||!SK.d)return;
+ if(t.dataset.skk)return skGo(t.dataset.skk);
+ if(t.dataset.skt){SK.test=t.dataset.skt;SK.q='';const qi=$('#skq');if(qi)qi.value='';try{localStorage.setItem('fa-sk-test',SK.test)}catch(e){}if(!isMob()&&SK.key&&SK.d.by[SK.key].test!==SK.test){const f=skOrder(SK.test)[0];return skGo(f.k)}skList();if(!isMob())skRender();$('#skitems').scrollTop=0;return}
+ const s=SK.key&&SK.d.by[SK.key]||(!isMob()&&skOrder(SK.test)[0]);if(!s&&t.dataset.sk!=='back')return;
+ if(t.dataset.skv){SK.view=t.dataset.skv;skRender();return}
+ if(t.dataset.skm){const r=skRec(s.k);if(r.m!==t.dataset.skm){r.m=t.dataset.skm;r.c=[]}skSave();skRender();return}
+ if(t.dataset.sks!=null){const r=skRec(s.k),i=+t.dataset.sks,j=r.c.indexOf(i);j<0?r.c.push(i):r.c.splice(j,1);skSave();skRender();if(navigator.vibrate&&j<0)try{navigator.vibrate(8)}catch(e){}return}
+ if(t.dataset.sk==='reset'){const r=skRec(s.k);r.c=[];skSave();skRender();return}
+ if(t.dataset.sk==='back')return skGo(null);
+});
+matchMedia('(max-width:760px)').addEventListener('change',()=>{if(state.mode==='skills'&&SK.d)skRender()});
+skEl.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.matches('.skst')){e.preventDefault();e.target.click();const n=skEl.querySelector(`.skst[data-sks="${e.target.dataset.sks}"]`);if(n)n.focus()}});
+
 Promise.all(['data/stations.json','data/geo.json','data/places.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})))
  .then(([d,g,pl])=>{D=d;G=g;PL=pl;for(const p of [...PL.hospitals,...PL.landmarks]){[p.x,p.y]=P(p.lon,p.lat);PI[p.id]=p}for(const f of D.facilities)if(f.atStation==null&&!f.lat)f.skip=1;init()})
  .catch(err=>{pbody.innerHTML=`<p class="err">Couldn't load the atlas data (${esc(err.message)}).</p>`});

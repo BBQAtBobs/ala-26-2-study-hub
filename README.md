@@ -29,6 +29,11 @@ materials — verify anything that matters against official sources.
   building details, photo, and links out to Street View and Google Maps.
 - **Study** — six games: Drop the pin, Name that station, Numbers & names,
   Where's the rig?, Find it on the map, and Hospital designations.
+- **Skills** — all 76 Fire Fighter 1 skill sheets (1A Structure 48, 1B HazMat 10,
+  1C Wildland 18), word for word from the official CAL FIRE OSFM State Fire
+  Training sheets. Each one is a tap-to-check checklist with spoken lines
+  highlighted and a method picker where the sheet has alternate methods, plus
+  an Official PDF view. Progress is saved on your device.
 
 ## Structure
 
@@ -39,6 +44,8 @@ materials — verify anything that matters against official sources.
 | `data/places.json` | Hospitals with EMS designations, plus landmarks. |
 | `data/geo.json` | County, city, highway and water geometry (Census TIGER). |
 | `images/stations/` | Station photos from the SCCFD facilities page. |
+| `data/skills.json` | Skill sheet text, required/random flags, and the `scripts` slot for class verbalization scripts (keyed by sheet, e.g. `"8-3"`). |
+| `skills/pdf/`, `skills/img/` | Official skill sheet PDFs and page images for the Official PDF view. |
 | `build/` | One-off scripts used to geocode, fetch geometry and test. Not needed to run the site. |
 
 Edit `data/stations.json` and every screen updates.
@@ -60,3 +67,4 @@ Then visit http://localhost:8000
 - SCCFD Fire Suppression & Rescue page (apparatus)
 - Santa Clara County EMS Policy 602, Table B, eff. Sept 1 2025 (hospital designations)
 - US Census TIGER (geometry)
+- CAL FIRE OSFM State Fire Training, Fire Fighter 1 skill sheets (1A May 2025–Mar 2026, 1B and 1C June 2025)
