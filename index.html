@@ -748,6 +748,14 @@ body[data-mode=skills] .bar .search{visibility:hidden}
  .skfoot button{max-width:none;flex:1}
 }
 </style>
+<script>
+/* PostHog analytics: same project as OFDHandbook.com. Filter by the "site" property (or $host) to see this site alone.
+   Counts visits and which sections, games and sheets get used. No session recordings, no cookies (localStorage only). */
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset identify setPersonProperties group".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_rJRe5aUBDs16l6YmjXOkd6CbVRTwrrx5l0n4yvHe7Yc',{api_host:'https://us.i.posthog.com',ui_host:'https://us.posthog.com',defaults:'2026-01-30',capture_pageview:true,capture_pageleave:true,persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:true,autocapture:true,enable_heatmaps:false});
+posthog.register({site:'ALA 26-2 Study Hub'});
+function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
+</script>
 </head>
 <body>
 <header class="bar">
@@ -1208,7 +1216,7 @@ function setHF(k){state.hf=state.hf===k?null:k;renderHospitals();fitHosp();sched
 
 /* state changes */
 const navList=()=>ST.filter(shown).sort((a,b)=>a.num-b.num);
-function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
+function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}if(h&&h!==setHash.last){setHash.last=h;track('section_view',{section:h.split(/[-/]/)[0],page:h})}}
 function select(n,fly=true){const s=byNum[n];if(!s)return;state.place=null;state.hf=null;if(state.mode==='study'){state.mode='map';state.game=null;document.body.dataset.mode='map';tabSync()}if(state.bat&&s.battalion!==state.bat)state.bat=null;if(state.uf&&!ufLevel(s)){state.uf=null;ufSync()}state.sel=s;segSync();renderStation(s);setHash('station-'+n);
  midSheet();
  if(fly)flyTo({cx:s.x,cy:s.y,k:Math.min(Math.max(view.k,fitK*4.5),fitK*14)});else sched()}
@@ -1271,7 +1279,7 @@ function renderSetup(){const G=GI[setup.id],n=G.pool().length,opts=[5,10].filter
  ${G.opt==='names'?`<label class="tog"><input type="checkbox" id="names"${showNames?' checked':''}> Show the station name with the number</label>`:''}
  ${G.area?`<p class="sub" style="margin-top:14px">Area: ${state.bat?esc(BAT[state.bat].name):'all 19 stations'}. Change it with the battalion buttons at the top.</p>`:''}
  <button class="next" data-act="start">Start</button>${b?`<p class="sub" style="text-align:center;margin-top:10px">Your best here: ${b}%</p>`:''}`)}
-function startGame(){const G=GI[setup.id],pool=G.pool(),n=setup.count==='all'?pool.length:Math.min(setup.count,pool.length);if(!n)return;
+function startGame(){const G=GI[setup.id],pool=G.pool(),n=setup.count==='all'?pool.length:Math.min(setup.count,pool.length);if(!n)return;track('game_started',{game:G.id,game_title:G.title,questions:n});
  const picked=shuffle([...pool]).slice(0,n);let rounds;
  if(G.id==='pin'||G.id==='find')rounds=picked.map(t=>({t}));
  else if(G.id==='name')rounds=picked.map(t=>({t,choices:shuffle([t,...near3(t,ST)])}));
@@ -1289,7 +1297,7 @@ function reveal(){const g=state.game,c=g.cur;g.phase='reveal';c.t0=performance.n
  else{c.ok=c.kind==='count'?c.pick===c.n:c.pick===c.t;if(c.ok)g.score++;g.streak=c.ok?g.streak+1:0;g.log.push({c,ok:c.ok})}
  renderGame();if(isMob())setSheet(c.choices?440:330);sched()}
 function nextRound(){const g=state.game;if(!g)return;g.i++;if(g.i<g.rounds.length)return askRound();
- g.phase='done';const n=g.rounds.length,G=GI[g.id];g.pct=Math.round(100*(G.pts?g.score/(5000*n):g.score/n));const b=best(bestKey());g.newBest=b>0&&g.pct>b&&n>=5;if(g.pct>b&&n>=5)try{localStorage.setItem(bestKey(),g.pct)}catch(e){}
+ g.phase='done';const n=g.rounds.length,G=GI[g.id];g.pct=Math.round(100*(G.pts?g.score/(5000*n):g.score/n));track('game_finished',{game:G.id,game_title:G.title,questions:n,score_pct:g.pct});const b=best(bestKey());g.newBest=b>0&&g.pct>b&&n>=5;if(g.pct>b&&n>=5)try{localStorage.setItem(bestKey(),g.pct)}catch(e){}
  renderGame();fitShown();if(isMob())setSheet(snaps()[1]);sched()}
 const isRight=(c,o)=>c.kind==='count'?o===c.n:o===c.t;
 function choicesHTML(c,ask,f){return`<div class="choices">${c.choices.map((o,i)=>{const r=isRight(c,o),cls=ask?'':r?'ok':o===c.pick?'bad':'fade';return`<button data-ch="${i}"${ask?'':' disabled'} class="${cls}"><span class="k">${i+1}</span>${f(o)}${!ask&&r?'<i class="ck">✓</i>':''}</button>`}).join('')}</div>`}
