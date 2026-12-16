@@ -27,8 +27,10 @@ materials — verify anything that matters against official sources.
   Hospitals tabs. Tapping a station opens it at half height with the map above.
 - **Station cards** — address, on-duty staffing, every unit, nearest stations,
   building details, photo, and links out to Street View and Google Maps.
-- **Study** — six games: Drop the pin, Name that station, Numbers & names,
-  Where's the rig?, Find it on the map, and Hospital designations.
+- **Study** — seven games: Drop the pin, Name that station, Numbers & names,
+  Where's the fleet? (tap every station that houses a truck, rescue, Type 3, tender…),
+  Closest station (a call drops on the map; pick the closest station),
+  Find it on the map, and Hospital designations.
 - **Skills** — all 76 Fire Fighter 1 skill sheets (1A Structure 48, 1B HazMat 10,
   1C Wildland 18), word for word from the official CAL FIRE OSFM State Fire
   Training sheets. Each one is a tap-to-check checklist with spoken lines
