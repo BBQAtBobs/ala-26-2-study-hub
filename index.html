@@ -399,8 +399,8 @@ body[data-mode=study] #svg{cursor:crosshair}
 }
 @media (max-width:420px){.stats b{font-size:22px}}
 /* ===== v8 refinement ===== */
-:root{--u-wild3:#62c46b;--u-wild6:#b4cf3f;--u-usar:#a98bf5;--u-breathing:#f27cb0;--u-oes:#5fd3b3;--u-utility:#9aa3ad}
-:root[data-theme=light]{--u-wild3:#1f8a3a;--u-wild6:#6f8a00;--u-usar:#6f4fd6;--u-breathing:#c2316f;--u-oes:#0f8a70;--u-utility:#5b636c}
+:root{--u-wild3:#62c46b;--u-wild6:#b4cf3f;--u-usar:#a98bf5;--u-breathing:#f27cb0;--u-oes:#5fd3b3;--u-utility:#9aa3ad;--u-sotf:#ff8f6b}
+:root[data-theme=light]{--u-wild3:#1f8a3a;--u-wild6:#6f8a00;--u-usar:#6f4fd6;--u-breathing:#c2316f;--u-oes:#0f8a70;--u-utility:#5b636c;--u-sotf:#c2410c}
 .lbl{fill:var(--muted)}.lbl.sc{fill:var(--ink);opacity:.78}
 .name{font-size:13.5px;stroke-width:4px}
 /* rail */
@@ -863,12 +863,12 @@ function maybeCoach(){let seen=false;try{seen=!!localStorage.getItem('fa-tip-app
  setTimeout(()=>{if(coach||pop)return;coach=document.createElement('div');coach.className='coach';coach.setAttribute('role','status');coach.innerHTML='<b>Prefer light mode?</b>Switch modes and color looks here.<br><button>Got it</button>';document.body.appendChild(coach);placeNear(coach,$('#appear'));coach.querySelector('button').onclick=dismissCoach;setTimeout(()=>{if(coach){coach.style.transition='opacity .4s';coach.style.opacity='0';setTimeout(()=>{if(coach){coach.remove();coach=null}},400)}},9000)},2200)}
 
 /* units */
-const uCode=u=>u.type==='antique'?'Antique':u.type==='trailer'?(u.note||'').split(' ')[0].toUpperCase()+' '+u.num:(UT[u.type].code+u.num);
+const uCode=u=>u.type==='antique'?'Antique':u.type==='trailer'?(u.note||'').split(' ')[0].toUpperCase()+' '+u.num:u.num?(UT[u.type].code+u.num):(UT[u.type].short||UT[u.type].label);
 const uKind=u=>{const e=eSeries(u);if(e)return UFI[e].label+' engine';if(u.type==='trailer')return(u.note||'Trailer').replace(/ \d+ trailer/,' trailer');return UT[u.type].label};
 const uName=u=>u.type==='antique'||u.type==='trailer'?u.note:UT[u.type].label+(u.num?' '+u.num:'');
 const isHQ=s=>D.battalions.some(b=>b.hq===s.num);
 const bc=id=>`var(--${id.toLowerCase()})`;
-const UC={engine:'engine',truck:'truck',rescue:'rescue',usar:'usar',hazmat:'hazmat',breathing:'breathing',battalion:'command',safety:'command',tender:'tender',oes:'oes',utility:'utility',trailer:'utility'};
+const UC={engine:'engine',truck:'truck',rescue:'rescue',usar:'usar',hazmat:'hazmat',breathing:'breathing',battalion:'command',safety:'command',tender:'tender',oes:'oes',utility:'utility',trailer:'utility',utv:'utility',primemover:'utility'};
 const uColor=u=>{const e=u.type==='engine'&&D&&eSeries(u);return`var(--u-${e==='type3'?'wild3':e==='type6'?'wild6':UC[u.type]||'other'})`};
 const miles=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 3958.8*2*Math.asin(Math.sqrt(h))};
 
@@ -916,18 +916,19 @@ const COMPANY=['engine','truck','rescue','hazmat'];
 const companies=s=>s.units.filter(u=>COMPANY.includes(u.type)&&u.status==='frontline');
 const eSeries=u=>{if(u.type!=='engine'||String(u.num).length!==3)return null;const e=(D.engineSeries||{})[String(u.num)[0]];return e&&e.id?e.id:null};
 const UFS=[
- {id:'engine',g:'co',label:'Engines',c:'engine',def:'Engines that share their station\'s number, plus reserves (1xx, 8xx).',unit:u=>u.type==='engine'&&!eSeries(u)},
+ {id:'engine',g:'co',label:'Engines',c:'engine',def:'Engines that share their station\'s number, plus reserve engines.',unit:u=>u.type==='engine'&&!eSeries(u)},
  {id:'truck',g:'co',label:'Trucks',c:'truck',unit:u=>u.type==='truck'},
  {id:'rescue',g:'sp',label:'Rescues',c:'rescue',unit:u=>u.type==='rescue'},
  {id:'usar',g:'sp',label:'USAR',long:'Urban Search & Rescue',c:'usar',unit:u=>u.type==='usar'},
  {id:'hazmat',g:'sp',label:'Haz Mat',c:'hazmat',unit:u=>u.type==='hazmat'},
  {id:'breathing',g:'sp',label:'Breathing support',chip:'Breathing',c:'breathing',unit:u=>u.type==='breathing'},
+ {id:'sotf',g:'sp',label:'Special Ops',long:'Special Operations Task Force',chip:'Special Ops',c:'sotf',def:'Truck 85, Rescue 83, Engine 72 and Haz Mat 72 make up the Special Operations Task Force. Haz Mat 72 is also an OES Type 1 resource.',unit:u=>!!u.sotf},
  {id:'type3',g:'wl',label:'Type 3',long:'Type 3 wildland engines',c:'wild3',wild:1,unit:u=>eSeries(u)==='type3'},
  {id:'type6',g:'wl',label:'Type 6',long:'Type 6 wildland engines',c:'wild6',wild:1,unit:u=>eSeries(u)==='type6'},
  {id:'tender',g:'wl',label:'Water tenders',chip:'Tenders',c:'tender',unit:u=>u.type==='tender'},
  {id:'chief',g:'cs',label:'Chiefs & Safety',chip:'Chiefs',c:'command',unit:u=>u.type==='battalion'||u.type==='safety'},
  {id:'oes',g:'cs',label:'OES',long:'OES units',c:'oes',unit:u=>u.type==='oes'},
- {id:'utility',g:'cs',label:'Utility & trailers',chip:'Utility',c:'utility',def:'Utility vehicles plus the Decon and Wood trailers at Station 82.',unit:u=>u.type==='utility'||u.type==='trailer'},
+ {id:'utility',g:'cs',label:'Utility & support',chip:'Utility',c:'utility',def:'Utility vehicles, UTVs and prime movers, plus the Decon and Wood trailers at Station 82.',unit:u=>['utility','trailer','utv','primemover'].includes(u.type)},
  {id:'double',g:'cs',label:'Double houses',c:'command',sq:1,def:'Two or more companies staffed daily (engine, truck, rescue or haz mat). Chief officers don\'t count.'}];
 const UFG={co:'Companies',sp:'Specialty',wl:'Wildland',cs:'Command & support'};
 const UFI=Object.fromEntries(UFS.map(f=>[f.id,f]));
@@ -1090,7 +1091,8 @@ function draw(live){
 
 /* panel */
 function enter(html){const cur=hist[hist.length-1],bb=state.mode==='map'&&cur&&!isRoot(cur)?`<button class="backbar" data-act="back"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M8.5 2.5L4 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(viewLabel(hist[hist.length-2]))}</button>`:'';pbody.innerHTML=bb+html;pbody.classList.remove('enter');void pbody.offsetWidth;pbody.classList.add('enter');pbody.scrollTop=0}
-const srcHTML=ids=>'<p class="src">Source: '+ids.map(i=>D.meta.sources[i]).filter(Boolean).map(s=>`<a href="${esc(s.url)}">${esc(s.title)}</a>`).join(' · ')+`. Data as of ${esc(D.meta.dataVersion)}. Unofficial study tool.</p>`;
+const fmtDate=s=>{const[y,m,d]=String(s).split('-').map(Number);return y&&m&&d?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+' '+d+', '+y:s};
+const srcHTML=ids=>'<p class="src">Source: '+ids.map(i=>D.meta.sources[i]).filter(Boolean).map(s=>`<a href="${esc(s.url)}">${esc(s.title)}</a>`).join(' · ')+`. Last updated ${esc(fmtDate(D.meta.dataVersion))}. Unofficial study tool.</p>`;
 const front=s=>s.units.filter(u=>u.status==='frontline');
 function stationRow(s,extra){return`<button class="row" data-n="${s.num}"><span class="badge${isHQ(s)?' hq':''}" style="border-color:${bc(s.battalion)};--bc:${bc(s.battalion)}">${s.num}</span><span><strong>${esc(s.name)}</strong><em>${esc(extra??s.jurisdiction)}</em></span><span class="codes">${front(s).map(uCode).join(' · ')}</span></button>`}
 const STAT={select:'cross-staffed',reserve:'reserve',tandem:'tandem',unlisted:''};
@@ -1106,7 +1108,8 @@ function renderUnits(){const ss=ST.filter(shown).sort((a,b)=>ufLevel(b)-ufLevel(
  for(const f of fs){const e=f.wild&&Object.values(D.engineSeries||{}).find(e=>e.id===f.id);if(e&&e.def)h+=`<p class="note">${state.uf.length>1?`<b>${esc(f.label)}:</b> `:''}${esc(e.def)}</p>`}
  h+=`<div class="key"><span><i></i>Staffed daily</span><span><i class="xs"></i>Cross-staffed or reserve</span></div>`;
  h+=ss.length?ss.map(urow).join(''):`<p class="area">None${state.bat?' in this battalion':''}.</p>`;
- h+=`<div class="acts"><button data-act="clearuf">Clear filter</button></div>`+srcHTML(['facilities']);
+ if(D.meta.movesNote)h+=`<p class="note">${esc(D.meta.movesNote)}</p>`;
+ h+=`<div class="acts"><button data-act="clearuf">Clear filter</button></div>`+srcHTML(state.uf.includes('sotf')?['facilities','sotf']:['facilities']);
  enter(h)}
 let ptab='stations';try{ptab=localStorage.getItem('fa-ptab')||'stations'}catch(e){}
 function renderOverview(){
@@ -1122,7 +1125,7 @@ const b=BAT[state.bat],ss=b.stations.map(n=>byNum[n]);
   return enter(h)}
  const tab=(id,l)=>`<button role="tab" data-pt="${id}" aria-selected="${ptab===id}">${l}</button>`;
  let hh,hs;
- if(ptab==='apparatus'){const all=ST.flatMap(s=>s.units).filter(u=>u.type!=='antique'),live=all.filter(isLive).length,res=all.filter(u=>u.status==='reserve').length,xs=all.length-live-res;hh=`${all.length} apparatus`;hs=`<b>${live}</b> staffed daily · <b>${xs}</b> cross-staffed · <b>${res}</b> reserve`}
+ if(ptab==='apparatus'){const all=ST.flatMap(s=>s.units).filter(u=>u.type!=='antique'),live=all.filter(isLive).length,res=all.filter(u=>u.status==='reserve').length,xs=all.filter(u=>u.status==='select').length,ot=all.length-live-res-xs;hh=`${all.length} apparatus`;hs=`<b>${live}</b> staffed daily · <b>${xs}</b> cross-staffed · <b>${res}</b> reserve${ot?` · <b>${ot}</b> other`:''}`}
  else if(ptab==='hospitals'){const H=PL.hospitals,n=k=>H.filter(x=>x.des.includes(k)).length;hh=`${H.length} hospitals`;hs=`<b>${n('trauma')}</b> trauma · <b>${n('burn')}</b> burn · <b>${n('stemi')}</b> STEMI · <b>${n('stroke')}</b> stroke`}
  else{hh=`${dep.stations} stations`;hs=`<b>${dep.dailyStaffing}</b> on duty daily · <b>${D.battalions.length}</b> battalions & groups`}
  h+=`<p class="dept ovd">${esc(dep.name)}</p><div class="ovh"><h1>${hh}</h1><p class="ovs">${hs}</p></div>
@@ -1133,14 +1136,17 @@ const b=BAT[state.bat],ss=b.stations.map(n=>byNum[n]);
    ${ss.map(s=>stationRow(s)).join('')}<button class="onmap" data-bat="${b.id}">Show ${esc(b.id)} on the map →</button></details>`}
   h+=`<div class="legend"><span><span class="badge hq" style="width:20px;height:20px;font-size:0"></span>Double ring: battalion chief or Safety 72 runs from here</span></div>`;
  }else if(ptab==='apparatus'){
-  h+=`<p class="area" style="margin-top:4px">Tap one or more to light them up on the map.</p><div class="tiles">${UFS.map((f,i)=>{const hd=i===0||UFS[i-1].g!==f.g?`<p class="tg">${UFG[f.g]}</p>`:'';let live=0,other=0;for(const s of ST)for(const u of unitsFor(s,f.id))isLive(u)?live++:u.status!=='reserve'&&other++;if(f.id==='double')live=ufCount('double');if(!live&&!other)return hd;return`${hd}<button class="tile" data-uf="${f.id}" style="--c:var(--u-${f.c})"><i></i><b>${esc(ufL(f))}</b><small>${f.id==='double'?live+' stations':`${live} staffed daily${other?` · ${other} cross-staffed`:''}`}</small></button>`}).join('')}</div>`;
+  h+=`<p class="area" style="margin-top:4px">Tap one or more to light them up on the map.</p><div class="tiles">${UFS.map((f,i)=>{const hd=i===0||UFS[i-1].g!==f.g?`<p class="tg">${UFG[f.g]}</p>`:'';let live=0,other=0,more=0;for(const s of ST)for(const u of unitsFor(s,f.id))isLive(u)?live++:u.status==='select'?other++:u.status!=='reserve'&&more++;if(f.id==='double')live=ufCount('double');if(!live&&!other&&!more)return hd;return`${hd}<button class="tile" data-uf="${f.id}" style="--c:var(--u-${f.c})"><i></i><b>${esc(ufL(f))}</b><small>${f.id==='double'?live+' stations':`${live} staffed daily${other?` · ${other} cross-staffed`:''}${more?` · ${more} other`:''}`}</small></button>`}).join('')}</div>`;
+  const ohq=D.facilities.find(f=>f.id==='oldhq');
+  if(D.meta.movesNote)h+=`<p class="note">${esc(D.meta.movesNote)}</p>`;
+  if(ohq)h+=`<p class="note"><b>E${esc(ohq.rig)}</b> is the training rig at ${esc(ohq.name)}, ${esc(ohq.address)}, ${esc(ohq.city)}. It is not assigned to a station.</p>`;
  }else{
   const H=[...PL.hospitals].sort((a,c)=>(state.hf?(c.des.includes(state.hf)-a.des.includes(state.hf)):0)||a.short.localeCompare(c.short)),cnt=k=>PL.hospitals.filter(x=>x.des.includes(k)).length;
   const HG=[['Trauma & burn',[['trauma','Adult trauma'],['trauma-peds','Pediatric trauma'],['burn','Burn center']]],['Heart & stroke',[['stemi','STEMI'],['stroke-comp','Comprehensive stroke'],['stroke','Any stroke center']]],['Pediatrics',[['peds-adv','Advanced pediatric'],['peds','Any pediatric center']]]];
   h+=`<div class="tiles">${HG.map(([g,ks])=>`<p class="tg">${g}</p>`+ks.map(([k,l])=>`<button class="tile ht" data-thf="${k}" aria-pressed="${state.hf===k}"><b>${l}</b><small>${cnt(k)} of ${PL.hospitals.length} hospitals</small></button>`).join('')).join('')}</div>
   <p class="tg" style="margin:18px 0 2px">${state.hf?`${esc(HFL[state.hf]||'Matching')} first`:'All hospitals'}</p>`;
   h+=`<div class="hl">${H.map(x=>{const t=[x.des.includes('trauma')?'Trauma '+(x.trauma||'').replace('Level ',''):'',x.des.includes('burn')?'Burn':'',x.des.includes('stroke-comp')?'Comp. stroke':x.des.includes('stroke')?'Stroke':'',x.des.includes('stemi')?'STEMI':'',x.des.includes('peds-adv')?'Adv. peds':''].filter(Boolean);return`<button class="row${state.hf&&!x.des.includes(state.hf)?' dim':''}" data-place="${x.id}"><span class="badge hb">H</span><span><strong>${esc(x.short)}</strong><em>${esc(t.join(' · ')||x.city)}</em></span><span></span></button>`}).join('')}</div><div class="acts"><button data-act="hosps">Full designation table →</button></div>`}
- h+=`</div><button class="promo sec" data-act="study"><span class="pi"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3.5"/><circle cx="10" cy="10" r=".6" fill="currentColor"/></svg></span><span><b>Study mode</b><small>Drop the pin, name that station, where's the rig.</small></span><span class="arr">→</span></button>`+srcHTML(['facilities','ar2025','suppression']);
+ h+=`</div><button class="promo sec" data-act="study"><span class="pi"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3.5"/><circle cx="10" cy="10" r=".6" fill="currentColor"/></svg></span><span><b>Study mode</b><small>Drop the pin, name that station, where's the rig.</small></span><span class="arr">→</span></button>`+srcHTML(ptab==='apparatus'?['facilities','ar2025','suppression','sotf']:['facilities','ar2025','suppression']);
  enter(h)}
 const openBats=new Set();
 pbody.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('bat')){d.open?openBats.add(d.dataset.bid):openBats.delete(d.dataset.bid)}},true);
@@ -1148,14 +1154,14 @@ const TAG={select:'Cross-staffed',tandem:'Tandem',reserve:'Reserve',unlisted:''}
 function renderStation(s){
  pushView({v:'station',n:s.num});
  const b=BAT[s.battalion],list=navList(),i=list.indexOf(s);
- const unitRow=u=>`<div class="unit"><span class="chip" style="--c:${uColor(u)}">${esc(uCode(u))}</span><span>${esc(uName(u))}${u.type==='oes'||u.status==='tandem'?`<small>${esc(u.note)}</small>`:''}</span><span class="staff">${u.status==='frontline'?(u.staff?u.staff+' on':''):esc(TAG[u.status]||'')}</span></div>`;
+ const unitRow=u=>`<div class="unit"><span class="chip" style="--c:${uColor(u)}">${esc(uCode(u))}</span><span>${u.num||['antique','trailer'].includes(u.type)?esc(uName(u)):''}${u.note&&!['antique','trailer'].includes(u.type)?`<small>${esc(u.note)}</small>`:''}${u.sotf?`<small>Special Operations Task Force</small>`:''}</span><span class="staff">${u.status==='frontline'?(u.staff?u.staff+' on':''):esc(TAG[u.status]||'')}</span></div>`;
  const staffed=s.units.filter(u=>u.status==='frontline'),other=s.units.filter(u=>!['frontline','antique'].includes(u.status)),ant=s.units.filter(u=>u.status==='antique');
  const near=ST.filter(o=>o!==s).map(o=>[o,miles(s,o)]).sort((a,c)=>a[1]-c[1]).slice(0,3);
  const photo=s.photo?`<figure class="photo"><img src="${esc(s.photo.src)}" alt="${esc(s.name)} Fire Station" loading="lazy"><figcaption>Photo: ${esc(s.photo.credit)}</figcaption></figure>`:'';
  const full=`${s.address}, ${s.city}, CA ${s.zip}`,sv=s.streetView,svURL=sv?`https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${sv.lat},${sv.lon}&amp;heading=${sv.heading}&amp;pitch=5&amp;fov=75`:'';
  enter(`<div class="crumbs st"><button data-bat="${b.id}">${esc(b.name)}</button><span class="nav"><button data-act="prev" aria-label="Previous station">‹</button><button data-act="next" aria-label="Next station">›</button></span></div>
  <div class="hero"><span class="num">${s.num}</span><div><h1>${esc(s.name)}</h1><p class="addr">${esc(s.address)}<br>${esc(s.city)}, CA ${esc(s.zip)}</p></div>${isMob()&&s.photo?`<button class="thumb" data-act="photo" aria-label="Show station photo"><img src="${esc(s.photo.src)}" alt=""></button>`:''}</div>
- <div class="rigs">${staffed.map(u=>`<span class="rig" style="--c:${uColor(u)}"><b>${esc(uCode(u))}</b><small>${esc(uKind(u))}${u.staff?' · '+u.staff+' on':''}</small></span>`).join('')}${other.filter(u=>u.status!=='reserve').map(u=>`<span class="rig xs" style="--c:${uColor(u)}"><b>${esc(uCode(u))}</b><small>${esc(uKind(u))}${TAG[u.status]?' · '+esc(TAG[u.status].toLowerCase()):''}</small></span>`).join('')}</div>
+ <div class="rigs">${staffed.map(u=>`<span class="rig" style="--c:${uColor(u)}"><b>${esc(uCode(u))}</b><small>${esc(uKind(u))}${u.staff?' · '+u.staff+' on':''}</small></span>`).join('')}${other.filter(u=>u.status!=='reserve').map(u=>`<span class="rig xs" style="--c:${uColor(u)}"><b>${esc(uCode(u))}</b><small>${esc([u.num||u.type==='trailer'?uKind(u):'',TAG[u.status]?TAG[u.status].toLowerCase():''].filter(Boolean).join(' · '))}</small></span>`).join('')}</div>
  ${isMob()?'':photo}
  <div class="keyfacts kf2"><div><span>On duty</span><b>${s.onDuty}</b></div><div><span>${b.kind==='group'?'Group':'Battalion'}${b.hq===s.num?(b.kind==='group'?' · home':' · BC here'):''}</span><b><i style="background:${bc(b.id)}"></i>${esc(b.id)}</b></div><div><span>Covers</span><b>${esc(s.jurisdiction)}</b></div></div>
  <div class="acts">${sv&&sv.view!=='none'?`<a class="sv" href="${svURL}" target="_blank" rel="noopener">Street View ↗</a>`:''}<a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}" target="_blank" rel="noopener">Google Maps ↗</a><button class="copy" data-copy="${esc(full)}">Copy address</button></div>
@@ -1265,7 +1271,7 @@ const near3=(s,pool)=>pool.filter(o=>o!==s).sort((a,b)=>miles(s,a)-miles(s,b)).s
 const CATS={all:'Everything',hospital:'Hospitals',school:'Schools',park:'Parks & peaks',place:'Landmarks'};
 const catOf=p=>p.des?'hospital':p.kind==='school'?'school':(p.kind==='park'||p.kind==='peak')?'park':'place';
 const findPool=cat=>[...PL.hospitals,...PL.landmarks].filter(p=>cat==='all'||catOf(p)===cat);
-const rigPool=()=>{const us=[];for(const s of ST.filter(inBat))for(const u of s.units){if(u.type==='antique'||u.status==='reserve'||u.type==='trailer')continue;if(u.type==='engine'&&u.num===String(s.num))continue;us.push({t:s,u})}return us};
+const rigPool=()=>{const us=[];for(const s of ST.filter(inBat))for(const u of s.units){if(u.type==='antique'||u.status==='reserve'||u.type==='trailer'||!u.num)continue;if(u.type==='engine'&&u.num===String(s.num))continue;us.push({t:s,u})}return us};
 const PLURAL={trauma:'adult trauma centers','stroke-comp':'comprehensive stroke centers',stemi:'STEMI centers',stroke:'stroke centers (primary or comprehensive)',burn:'burn centers','trauma-peds':'pediatric trauma centers'};
 const art=l=>{const w=/^[A-Z]{2}/.test(l)?l:l[0].toLowerCase()+l.slice(1);return(/^[aeiou]/i.test(w)?'an ':'a ')+w};
 function hospQs(){const H=PL.hospitals,qs=[];

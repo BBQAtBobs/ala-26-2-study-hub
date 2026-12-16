@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "SCCFD ALA 26-2 Study Hub",
-  "dataVersion": "2026-12-10",
+  "dataVersion": "2026-12-15",
   "notes": "Single source of truth. Edit this file and every screen updates. precision: 'building' = pin confirmed by two sources within ~40 m; 'address' = Google address pin only. streetView.view: good / partial / none.",
   "sources": {
    "facilities": {
@@ -28,8 +28,14 @@
     "title": "Station photos from SCCFD Facilities and Fire Stations page",
     "url": "https://www.sccfd.org/facilities-and-fire-stations/",
     "checked": "2026-11-22"
+   },
+   "sotf": {
+    "title": "SCCFD Special Operations Task Force page",
+    "url": "https://www.sccfd.org/emergency-response-overview/special-operations-task-force/",
+    "checked": "2026-12-15"
    }
-  }
+  },
+  "movesNote": "Reserve engines and some apparatus move between stations, so their locations can change."
  },
  "department": {
   "name": "Santa Clara County Fire Department",
@@ -121,7 +127,8 @@
  "unitTypes": {
   "engine": {
    "label": "Engine",
-   "code": "E"
+   "code": "E",
+   "short": "Engine"
   },
   "truck": {
    "label": "Truck",
@@ -149,11 +156,13 @@
   },
   "tender": {
    "label": "Water Tender",
-   "code": "WT"
+   "code": "WT",
+   "short": "Tender"
   },
   "utility": {
    "label": "Utility",
-   "code": "U"
+   "code": "U",
+   "short": "Utility"
   },
   "usar": {
    "label": "Urban Search & Rescue",
@@ -169,6 +178,14 @@
   },
   "antique": {
    "label": "Antique",
+   "code": ""
+  },
+  "utv": {
+   "label": "UTV",
+   "code": "UTV"
+  },
+  "primemover": {
+   "label": "Prime Mover",
    "code": ""
   }
  },
@@ -276,6 +293,18 @@
      "type": "utility",
      "num": "",
      "status": "unlisted"
+    },
+    {
+     "type": "utv",
+     "status": "unlisted"
+    },
+    {
+     "type": "primemover",
+     "status": "unlisted"
+    },
+    {
+     "type": "engine",
+     "status": "reserve"
     }
    ],
    "sources": [
@@ -381,6 +410,10 @@
      "num": "370",
      "staff": 3,
      "status": "frontline"
+    },
+    {
+     "type": "utility",
+     "status": "unlisted"
     }
    ],
    "sources": [
@@ -488,13 +521,15 @@
      "type": "engine",
      "num": "72",
      "staff": 3,
-     "status": "frontline"
+     "status": "frontline",
+     "sotf": true
     },
     {
      "type": "hazmat",
      "num": "72",
      "staff": 4,
-     "status": "frontline"
+     "status": "frontline",
+     "sotf": true
     },
     {
      "type": "breathing",
@@ -584,6 +619,10 @@
      "num": "",
      "status": "antique",
      "note": "1928 Model A"
+    },
+    {
+     "type": "utility",
+     "status": "unlisted"
     }
    ],
    "sources": [
@@ -755,9 +794,10 @@
      "status": "frontline"
     },
     {
-     "type": "engine",
-     "num": "176",
-     "status": "reserve"
+     "type": "tender",
+     "num": "76",
+     "status": "unlisted",
+     "note": "Tactical water tender"
     }
    ],
    "sources": [
@@ -910,13 +950,12 @@
      "status": "frontline"
     },
     {
-     "type": "engine",
-     "num": "679",
-     "status": "select"
-    },
-    {
      "type": "battalion",
      "num": "179",
+     "status": "reserve"
+    },
+    {
+     "type": "engine",
      "status": "reserve"
     }
    ],
@@ -969,11 +1008,6 @@
      "type": "engine",
      "num": "680",
      "status": "select"
-    },
-    {
-     "type": "engine",
-     "num": "880",
-     "status": "reserve"
     },
     {
      "type": "antique",
@@ -1122,6 +1156,10 @@
      "num": "1",
      "status": "antique",
      "note": "Squad 1, 1962 GMC/Van Pelt"
+    },
+    {
+     "type": "primemover",
+     "status": "unlisted"
     }
    ],
    "sources": [
@@ -1173,7 +1211,8 @@
      "type": "rescue",
      "num": "83",
      "staff": 4,
-     "status": "frontline"
+     "status": "frontline",
+     "sotf": true
     },
     {
      "type": "battalion",
@@ -1228,11 +1267,6 @@
      "status": "frontline"
     },
     {
-     "type": "engine",
-     "num": "684",
-     "status": "select"
-    },
-    {
      "type": "utility",
      "num": "84",
      "status": "reserve"
@@ -1282,12 +1316,17 @@
      "type": "truck",
      "num": "85",
      "staff": 4,
-     "status": "frontline"
+     "status": "frontline",
+     "sotf": true
     },
     {
      "type": "usar",
      "num": "85",
      "status": "select"
+    },
+    {
+     "type": "utility",
+     "status": "unlisted"
     }
    ],
    "sources": [
@@ -1326,6 +1365,14 @@
    "city": "Campbell",
    "atStation": 80,
    "note": "4-story concrete tower and classroom"
+  },
+  {
+   "id": "oldhq",
+   "name": "Old Headquarters",
+   "address": "14700 Winchester Blvd",
+   "city": "Los Gatos",
+   "note": "Training rig E880 is kept here. It is not assigned to a station.",
+   "rig": "880"
   }
  ],
  "engineSeries": {
