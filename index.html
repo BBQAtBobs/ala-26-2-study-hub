@@ -342,6 +342,13 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:14px;padding:12
 .strip{display:flex;gap:4px;align-items:flex-end;height:44px;margin:18px 0 6px}.strip i{flex:1;background:var(--mkline);border-radius:2px;min-height:4px;height:100%}.strip i.ok{background:var(--ok)}.strip i.bad{background:var(--red);opacity:.75}
 .rv{margin:8px 0;font-size:15px}
 .ptabs.pt2{grid-template-columns:1fr 1fr;position:static}
+.qgrp{margin:26px 0 6px}.qgrp h2{font:700 21px/1.1 "Barlow Semi Condensed",sans-serif;margin:0;color:var(--ink)}.qgrp p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.qrow{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:13px;width:100%;text-align:left;padding:8px;margin:6px 0;border:1px solid var(--rule2);border-radius:11px;background:var(--panel2)}
+.qrow:hover{border-color:var(--mkline)}
+.qrow .qt{display:block;width:76px;height:46px;border-radius:7px;overflow:hidden;background:var(--panel)}.qrow .qt svg{width:100%;height:100%;display:block}
+.qrow strong{display:block;font:600 17.5px/1.15 "Barlow Semi Condensed",sans-serif}
+.qrow em{display:block;font-style:normal;font-size:13.5px;line-height:1.3;color:var(--muted);margin-top:2px}
+.qrow .qb{text-align:right;padding-right:4px}.qrow .qb b{display:block;font:700 16px "Barlow Semi Condensed",sans-serif;color:var(--ok)}.qrow .qb small{font-size:11px;color:var(--faint)}.qrow .qb i{font-style:normal;font-size:22px;color:var(--faint)}
 .chap .ill{background:var(--panel)}
 .chap .ill svg{padding:8px 0}
 .sil{fill:var(--red);fill-opacity:.14;stroke:var(--red);stroke-width:1.6;stroke-linejoin:round}
@@ -1362,9 +1369,11 @@ const FLAME='<svg width="13" height="13"><use href="#g-flame"/></svg>';
 function tabSync(){if(state.mode==='study')try{localStorage.setItem('fa-seen-study','1')}catch(e){}let seen=false;try{seen=!!localStorage.getItem('fa-seen-study')}catch(e){}$('#tabs [data-mode=study]').classList.toggle('new',!seen);for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode))}
 function setMode(m){if(m==='skills')return skOpen(SK.key);state.mode=m;document.body.dataset.mode=m;tabSync();state.sel=null;state.place=null;state.hf=null;state.game=null;setup.id=null;
  if(m==='study'){state.uf=null;ufSync();renderStudy();setHash('study');fitShown();if(isMob())setSheet(snaps()[1])}else{renderOverview();setHash(state.bat?state.bat.toLowerCase():'');fitShown()}}
-const QGROUPS=[['Stations',['pin','name','numbers']],['Apparatus',['fleet']],['Towns & areas',['area']],['Places on the map',['find']],['Hospitals',['hosp']]];
+const QGROUPS=[['Stations','Where they are and what they\'re called',['pin','name','numbers']],['Apparatus','Which stations house what',['fleet']],['Towns & areas','What each town is known for',['area']],['Skill sheets','Every step, in order',['skdrill']],['Places on the map','Hospitals, schools, parks and landmarks',['find']],['Hospitals','Trauma, burn, stroke and STEMI',['hosp']]];
 let stab='learn';try{stab=localStorage.getItem('fa-stab')||'learn'}catch(e){}
 const gameCard=G=>{const b=best('fa-best2-'+G.id+(G.id==='find'?'-all':''));return`<button class="game" data-game="${G.id}"><span class="ill">${illus(G.id)}</span><strong>${esc(G.title)}</strong><span class="bl">${esc(G.blurb)}</span>${b?`<small>Best ${b}%</small>`:''}</button>`};
+const qRow=id=>{const G=id==='skdrill'?{id:'skill',title:'Missing step',blurb:'A step is gone from a skill sheet. Which one?'}:GI[id],b=id==='skdrill'?0:best('fa-best2-'+id+(id==='find'?'-all':''));
+ return`<button class="qrow" ${id==='skdrill'?'data-act="skdrill"':`data-game="${id}"`}><span class="qt">${illus(G.id)}</span><span class="qx"><strong>${esc(G.title)}</strong><em>${esc(G.blurb)}</em></span><span class="qb">${b?`<b>${b}%</b><small>best</small>`:'<i>›</i>'}</span></button>`};
 const segHTML=()=>`<div class="ptabs pt2" role="tablist">${[['learn','Learn'],['quiz','Quiz']].map(([k,l])=>`<button role="tab" data-stab="${k}" aria-selected="${stab===k}">${l}</button>`).join('')}</div>`;
 /* town silhouette for the Learn chapter cards, drawn from the town's own outline */
 function townSil(t){const g=geoOf(t);if(!g)return'';const pts=[];for(const pl of g.p)for(const[lon,lat]of pl[0])pts.push(P(lon,lat));for(const n of t.stations)pts.push([byNum[n].x,byNum[n].y]);
@@ -1377,8 +1386,7 @@ function renderStudy(){setup.id=null;state.town=null;
   <h3>Station areas</h3><div class="cards"><button class="game chap" data-act="risk"><span class="ill">${illus('risk')}</span><span class="ch">Reference</span><strong>Risk ratings</strong><span class="bl">Stations 71–85, seven call types</span></button></div>
   <p class="sub" style="margin-top:14px">South County (Stations 67–70) isn't in here yet.</p>`);sched();return}
  enter(`<p class="dept">Study</p><h1>Test yourself</h1><p class="area">Pick what you want to check, choose how many, go.</p>${segHTML()}
- ${QGROUPS.map(([lab,ids])=>`<h3>${esc(lab)}</h3><div class="cards">${ids.map(id=>gameCard(GI[id])).join('')}</div>`).join('')}
- <h3>Skill sheets</h3><div class="cards"><button class="game" data-act="skdrill"><span class="ill">${illus('skill')}</span><strong>Missing step</strong><span class="bl">One step is gone from a skill sheet. Which one?</span></button></div>`);sched()}
+ ${QGROUPS.map(([lab,sub,ids])=>`<div class="qgrp"><h2>${esc(lab)}</h2><p>${esc(sub)}</p></div>${ids.map(qRow).join('')}`).join('')}`);sched()}
 /* Learn: towns and station risk */
 let DI={towns:[],risk:{},riskCats:[],riskLevels:[]},TOWN={},townOf={};
 const RAB={structure:'Str',nonstructure:'Non',ems:'EMS',rescue:'Res',hazmat:'Haz',wildland:'WL',disaster:'Dis'};
@@ -1537,7 +1545,7 @@ qIn.addEventListener('blur',()=>setTimeout(()=>resBox.classList.remove('on'),120
 /* panel clicks */
 pbody.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const g=state.game,a=t.dataset.act;
  if(t.dataset.game)return openSetup(t.dataset.game);
- if(t.dataset.stab){stab=t.dataset.stab;try{localStorage.setItem('fa-stab',stab)}catch(e){}return renderStudy()}
+ if(t.dataset.stab){stab=t.dataset.stab;try{localStorage.setItem('fa-stab',stab)}catch(e){}renderStudy();if(isMob())setSheet(snaps()[stab==='quiz'?2:1]);return}
  if(t.dataset.town){if(state.game)state.game=null;return openTown(t.dataset.town)}
  if(a==='risk')return openRisk();
  if(a==='skdrill'){const go=()=>{const ss=SK.d.sheets.filter(x=>x.test===SK.test);SK.keep=true;skGo(ss[Math.floor(Math.random()*ss.length)].k)};return SK.d?go():skLoad().then(go).catch(()=>skGo(null))}
