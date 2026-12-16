@@ -1356,7 +1356,8 @@
    "city": "Campbell",
    "lat": 37.26754,
    "lon": -121.95388,
-   "note": "Rebuilt 2024. Mon–Fri, 8am–5pm"
+   "note": "Rebuilt 2024. Mon–Fri, 8am–5pm",
+   "label": "Headquarters"
   },
   {
    "id": "mccormack",
@@ -1372,7 +1373,11 @@
    "address": "14700 Winchester Blvd",
    "city": "Los Gatos",
    "note": "Training rig E880 is kept here. It is not assigned to a station.",
-   "rig": "880"
+   "rig": "880",
+   "lat": 37.25465,
+   "lon": -121.96566,
+   "label": "Old HQ",
+   "place": "old-hq"
   }
  ],
  "engineSeries": {

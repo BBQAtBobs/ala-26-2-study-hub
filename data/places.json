@@ -648,6 +648,17 @@
    "lat": 37.10996,
    "lon": -121.63761,
    "note": "CAL FIRE Santa Clara Unit"
+  },
+  {
+   "id": "old-hq",
+   "name": "SCCFD Old Headquarters",
+   "short": "Old HQ",
+   "kind": "ems",
+   "sub": "SCCFD training site",
+   "city": "Los Gatos",
+   "lat": 37.25465,
+   "lon": -121.96566,
+   "note": "14700 Winchester Blvd. Former SCCFD headquarters, where most recruit academy days are held. Training rig E880 is kept here."
   }
  ]
 }
