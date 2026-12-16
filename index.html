@@ -733,6 +733,18 @@ body[data-mode=skills] .bar .search{visibility:hidden}
 .skdir p{margin:0 0 12px;font-size:15px}
 .skdir .sm{color:var(--muted);font-size:13.5px}
 .skview{margin:4px 0 14px;display:inline-flex}
+.skdq{font:600 20px/1.25 "Barlow Semi Condensed",sans-serif;margin:2px 0 8px}
+.skst.ro{cursor:default;font-size:14.5px;color:var(--muted)}
+.skst.gap{cursor:default;border:1.5px dashed var(--red);background:rgba(229,55,45,.06)}
+.skst.gap.ok{border:1.5px solid var(--ok);background:rgba(61,187,122,.1);color:var(--ink)}
+.skst.gap.bad{border:1.5px solid var(--red);color:var(--ink)}
+.sked .sktx{font-style:italic;color:var(--faint)}
+.skgap{font:700 18px "Barlow Semi Condensed",sans-serif;color:var(--red)}
+.skch{display:grid;gap:8px;margin-top:16px}
+.skch button{text-align:left;padding:11px 13px;border:1px solid var(--rule2);border-radius:9px;background:var(--panel2);font-size:15px;line-height:1.35}
+.skch button:not(:disabled):hover{border-color:var(--mkline)}
+.skch .ok{border-color:var(--ok);background:rgba(61,187,122,.12)}.skch .bad{border-color:var(--red);background:rgba(229,55,45,.1)}.skch .fade{opacity:.45}
+.skdacts{display:flex;flex-direction:column;align-items:center;gap:4px;margin:4px 0 18px}
 .skvars{margin:0 0 12px;display:grid;gap:8px}
 .skvar b{display:block;font:600 13px Barlow,sans-serif;color:var(--muted);margin-bottom:4px}
 .skchips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1327,6 +1339,7 @@ const GAMES=[
  {id:'hosp',title:'Hospital designations',blurb:'Trauma, burn, stroke, STEMI. Who has what?',how:['Questions like "Which of these is a burn center?" or "How many STEMI centers are in the county?"'],pool:hospQs}];
 const GI=Object.fromEntries(GAMES.map(g=>[g.id,g]));
 const ILL={"pin": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><path class=\"il-road\" stroke-width=\"3\" d=\"M-5 64C40 50 72 72 165 30\"/><path class=\"il-road\" stroke-width=\"2\" d=\"M28-5L62 90M120-5l-18 95\"/><circle class=\"il-mut\" cx=\"108\" cy=\"58\" r=\"3.2\"/><path class=\"il-dash\" d=\"M108 58Q95 40 80 44\"/><g class=\"pinbob\"><path class=\"il-red\" d=\"M80 46c-6.5-7.5-9.8-11.3-9.8-16a9.8 9.8 0 0 1 19.6 0c0 4.7-3.3 8.5-9.8 16z\"/><circle cx=\"80\" cy=\"30\" r=\"3.6\" fill=\"var(--home)\"/></g>", "name": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><path class=\"il-road\" stroke-width=\"2.5\" d=\"M-5 30C50 40 90 20 165 52\"/><circle class=\"il-mut\" cx=\"30\" cy=\"54\" r=\"5\"/><circle class=\"il-mut\" cx=\"56\" cy=\"24\" r=\"5\"/><circle class=\"il-mut\" cx=\"120\" cy=\"22\" r=\"5\"/><circle class=\"il-mut\" cx=\"132\" cy=\"62\" r=\"5\"/><circle class=\"il-mut\" cx=\"62\" cy=\"64\" r=\"5\"/><circle class=\"il-ring\" cx=\"94\" cy=\"46\" r=\"8\"/><circle class=\"il-red\" cx=\"94\" cy=\"46\" r=\"8\"/><text x=\"94\" y=\"50.5\" text-anchor=\"middle\" style=\"font:700 11px Barlow Semi Condensed;fill:#fff\">?</text>", "numbers": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><rect class=\"il-card\" x=\"18\" y=\"20\" width=\"46\" height=\"44\" rx=\"8\"/><text class=\"il-txt\" x=\"41\" y=\"50\" text-anchor=\"middle\">72</text><path class=\"il-arrow\" d=\"M72 36h18m-5-5 5 5-5 5M90 50H72m5-5-5 5 5 5\"/><rect class=\"il-card\" x=\"98\" y=\"20\" width=\"46\" height=\"44\" rx=\"8\"/><rect class=\"il-mut\" x=\"106\" y=\"32\" width=\"30\" height=\"5\" rx=\"2.5\"/><rect class=\"il-mut\" x=\"106\" y=\"42\" width=\"22\" height=\"5\" rx=\"2.5\" opacity=\".6\"/>", "fleet": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><path class=\"il-road\" stroke-width=\"2\" d=\"M0 71h160\"/><rect class=\"il-truck\" x=\"20\" y=\"36\" width=\"98\" height=\"27\" rx=\"3\"/><path class=\"il-truck\" d=\"M118 63V40h13l11 11v12z\"/><path class=\"il-win\" d=\"M121 43h9l8 8h-17z\"/><rect class=\"il-red\" x=\"20\" y=\"51\" width=\"122\" height=\"4\"/><path d=\"M24 33h86M24 29h86M30 29v4M42 29v4M54 29v4M66 29v4M78 29v4M90 29v4M102 29v4\" stroke=\"var(--mkline)\" stroke-width=\"1.6\"/><rect class=\"il-red\" x=\"121\" y=\"37\" width=\"10\" height=\"3\" rx=\"1\"/><circle class=\"il-wheel\" cx=\"42\" cy=\"64\" r=\"7\"/><circle class=\"il-wheel\" cx=\"100\" cy=\"64\" r=\"7\"/><circle class=\"il-wheel\" cx=\"128\" cy=\"64\" r=\"7\"/>", "find": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><path class=\"il-mut\" d=\"M8 72L48 22l24 30 14-18 40 38z\"/><path d=\"M48 22l-8 10 5-1 3 4 3-4 5 1z\" fill=\"var(--panel2)\"/><g color=\"var(--k-venue)\"><use href=\"#g-venue\" x=\"116\" y=\"12\" width=\"22\" height=\"22\"/></g><g transform=\"translate(136 56)\"><rect x=\"-9\" y=\"-9\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#f4f4f1\"/><path d=\"M-3.6-4.4v8.8M3.6-4.4v8.8M-3.6 0h7.2\" fill=\"none\" stroke=\"#6a737c\" stroke-width=\"2.4\"/></g><g color=\"var(--k-school)\"><use href=\"#g-school\" x=\"96\" y=\"50\" width=\"18\" height=\"18\"/></g>", "hosp": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><g transform=\"translate(80 42)\"><circle class=\"il-ring\" r=\"24\"/><rect x=\"-22\" y=\"-22\" width=\"44\" height=\"44\" rx=\"10\" fill=\"#f4f4f1\"/><path d=\"M-8-10v20M8-10v20M-8 0h16\" fill=\"none\" stroke=\"#6a737c\" stroke-width=\"5\"/></g><g style=\"font:700 12px Barlow Semi Condensed\"><circle cx=\"128\" cy=\"26\" r=\"11\" class=\"il-card\"/><text x=\"128\" y=\"30\" text-anchor=\"middle\" fill=\"var(--ink)\">I</text><circle cx=\"32\" cy=\"58\" r=\"11\" class=\"il-card\"/><text x=\"32\" y=\"62\" text-anchor=\"middle\" fill=\"var(--ink)\">C</text></g>"};
+ILL.skill='<rect class="il-bg" width="160" height="84"/><rect class="il-card" x="42" y="8" width="76" height="70" rx="6"/><g fill="var(--mkline)"><rect x="62" y="18" width="44" height="4" rx="2"/><rect x="62" y="30" width="38" height="4" rx="2"/><rect x="62" y="54" width="42" height="4" rx="2"/><rect x="62" y="66" width="30" height="4" rx="2"/></g><g fill="none" stroke="var(--ok)" stroke-width="2" stroke-linecap="round"><path d="M50 20l3 3 5-6M50 32l3 3 5-6M50 56l3 3 5-6M50 68l3 3 5-6"/></g><rect x="49" y="40" width="62" height="10" rx="3" fill="none" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="3 3"/><text x="80" y="48.5" text-anchor="middle" style="font:700 10px Barlow Semi Condensed;fill:var(--red)">?</text>';
 ILL.area='<rect class="il-bg" width="160" height="84"/><path class="il-road" stroke-width="2" d="M-5 62C40 52 80 70 165 40"/><path d="M34 22l30-8 26 10 18-4 10 22-12 20-30 6-22-8-16 4-8-22z" fill="var(--red)" fill-opacity=".12" stroke="var(--red)" stroke-width="1.8"/><circle class="il-mut" cx="60" cy="38" r="5"/><circle class="il-mut" cx="92" cy="50" r="5"/><rect class="il-card" x="104" y="10" width="44" height="30" rx="6"/><text x="126" y="32" text-anchor="middle" style="font:700 20px Barlow Semi Condensed;fill:var(--ink)">?</text>';
 const illus=id=>`<svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ILL[id]}</svg>`;
 const setup={id:null,count:10,cat:'all'};
@@ -1351,7 +1364,8 @@ function renderStudy(){setup.id=null;state.town=null;
   <h3>Station areas</h3><button class="row" data-act="risk"><span class="badge rkb">!</span><span><strong>Risk ratings by station</strong><em>Low to maximum, for seven kinds of calls</em></span><span class="codes">71–85</span></button>
   <p class="sub" style="margin-top:14px">South County (Stations 67–70) isn't in here yet.</p>`);sched();return}
  enter(`<p class="dept">Study</p><h1>Test yourself</h1><p class="area">Pick what you want to check, choose how many, go.</p>${segHTML()}
- ${QGROUPS.map(([lab,ids])=>`<h3>${esc(lab)}</h3><div class="cards">${ids.map(id=>gameCard(GI[id])).join('')}</div>`).join('')}`);sched()}
+ ${QGROUPS.map(([lab,ids])=>`<h3>${esc(lab)}</h3><div class="cards">${ids.map(id=>gameCard(GI[id])).join('')}</div>`).join('')}
+ <h3>Skill sheets</h3><div class="cards"><button class="game" data-act="skdrill"><span class="ill">${illus('skill')}</span><strong>Missing step</strong><span class="bl">One step is gone from a skill sheet. Which one?</span></button></div>`);sched()}
 /* Learn: towns and station risk */
 let DI={towns:[],risk:{},riskCats:[],riskLevels:[]},TOWN={},townOf={};
 const RAB={structure:'Str',nonstructure:'Non',ems:'EMS',rescue:'Res',hazmat:'Haz',wildland:'WL',disaster:'Dis'};
@@ -1513,6 +1527,7 @@ pbody.addEventListener('click',async e=>{const t=e.target.closest('button');if(!
  if(t.dataset.stab){stab=t.dataset.stab;try{localStorage.setItem('fa-stab',stab)}catch(e){}return renderStudy()}
  if(t.dataset.town){if(state.game)state.game=null;return openTown(t.dataset.town)}
  if(a==='risk')return openRisk();
+ if(a==='skdrill'){const go=()=>{const ss=SK.d.sheets.filter(x=>x.test===SK.test);SK.keep=true;skGo(ss[Math.floor(Math.random()*ss.length)].k)};return SK.d?go():skLoad().then(go).catch(()=>skGo(null))}
  if(a==='learnhome'){stab='learn';renderStudy();fitShown();if(isMob())setSheet(snaps()[1]);return}
  if(t.dataset.count){setup.count=t.dataset.count==='all'?'all':+t.dataset.count;return renderSetup()}
  if(t.dataset.cat){setup.cat=t.dataset.cat;return renderSetup()}
@@ -1631,7 +1646,7 @@ function init(){
  lastW=innerWidth;fitK=boundsView(ST.map(s=>[s.x,s.y])).k;fitTo(ST,false);
  if(location.hash)route();else{renderOverview();sched()}}
 /* skill sheets */
-const SK={d:null,p:null,test:'A',key:null,q:'',view:'list',prog:{}};
+const SK={d:null,p:null,test:'A',key:null,q:'',view:'list',prog:{},drill:null,ds:{n:0,ok:0},keep:false};
 try{SK.prog=JSON.parse(localStorage.getItem('fa-sk')||'{}')||{}}catch(e){SK.prog={}}
 try{const t=localStorage.getItem('fa-sk-test');if(/^[ABC]$/.test(t))SK.test=t}catch(e){}
 const skEl=$('#skills');
@@ -1649,6 +1664,31 @@ function skRows(s){const opts=skOpts(s),rec=SK.prog[s.k],m=s.alt?(rec&&opts.incl
  const mo=skOptName(m).toLowerCase();
  return{opts,m,rows:rows.filter(r=>{if(r.it.h)return /applies to all/i.test(r.it.h)||r.it.h===m;if(r.sec!==null&&r.sec!==m)return false;const t=r.it.t.toLowerCase();for(const o of opts){const on=skOptName(o).toLowerCase();if(on!==mo&&t.includes(on+' method only'))return false}return true})}}
 function skStat(s){const rec=SK.prog[s.k];if(!rec||!rec.c.length)return'';const st=skRows(s).rows.filter(r=>!r.it.h),n=st.filter(r=>rec.c.includes(r.i)).length;return n>=st.length?'done':n?'part':''}
+/* Missing-step drill: one step of the sheet is hidden. You see the steps before and after it and pick the
+   missing one from four. Wrong answers are other steps from the same sheet, so you have to know the order.
+   Short sheets borrow from other sheets in the same test. Steps that appear on lots of sheets (PPE etc.) are never hidden. */
+const skNorm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+let skCommon=null;
+function skDrillNew(s){if(!skCommon){const c={};for(const o of SK.d.sheets)for(const t of new Set(o.items.filter(i=>!i.h).map(i=>skNorm(i.t))))c[t]=(c[t]||0)+1;skCommon=new Set(Object.keys(c).filter(k=>c[k]>=4))}
+ const{rows}=skRows(s),all=rows.filter(r=>!r.it.h),steps=all.filter(r=>!skCommon.has(skNorm(r.it.t)));if(!steps.length){SK.drill=null;return}
+ const prevI=SK.drill&&SK.drill.k===s.k?SK.drill.i:null,cand=steps.length>1?steps.filter(r=>r.i!==prevI):steps,r=cand[Math.floor(Math.random()*cand.length)];
+ const ix=all.indexOf(r),before=all[ix-1]||null,after=all[ix+1]||null,shown=new Set([before,after].filter(Boolean).map(x=>skNorm(x.it.t)));
+ const ak=skNorm(r.it.t),same=[...new Set(steps.map(x=>x.it.t))].filter(t=>{const k=skNorm(t);return k!==ak&&!shown.has(k)});
+ let wrong=shuffle(same).slice(0,3);
+ if(wrong.length<3){const mine=new Set(all.map(x=>skNorm(x.it.t))),seen=new Set(),pool=[];for(const o of SK.d.sheets){if(o===s||o.test!==s.test)continue;for(const i of o.items){if(i.h)continue;const k=skNorm(i.t);if(mine.has(k)||seen.has(k)||skCommon.has(k))continue;seen.add(k);pool.push(i.t)}}
+  const L=r.it.t.length;wrong=wrong.concat(shuffle(pool.sort((a,b)=>Math.abs(a.length-L)-Math.abs(b.length-L)).slice(0,12)).slice(0,3-wrong.length))}
+ SK.drill={k:s.k,i:r.i,ans:r.it.t,before,after,choices:shuffle([r.it.t,...wrong]),pick:null}}
+function skDrillHTML(s){const D=SK.drill,{rows}=skRows(s),done=D.pick!=null,ok=done&&D.choices[D.pick]===D.ans,hid=rows.find(r=>r.i===D.i);
+ const ctx=r=>`<li class="skst ro"><span class="nn">${r.it.n}</span><div class="sktx">${skFmt(r.it.t)}</div></li>`;
+ let h=`<p class="skdq">What's step ${hid.it.n}?</p>`;
+ if(!done){h+=`<ol class="sksteps skdl">${D.before?ctx(D.before):'<li class="skst ro sked"><span class="nn"></span><div class="sktx">Start of the sheet</div></li>'}<li class="skst gap"><span class="nn">${hid.it.n}</span><div class="sktx"><span class="skgap">?</span></div></li>${D.after?ctx(D.after):'<li class="skst ro sked"><span class="nn"></span><div class="sktx">End of the sheet</div></li>'}</ol>`}
+ h+=`<div class="skch">${D.choices.map((c,i)=>`<button data-skd="${i}"${done?' disabled':''} class="${done?(c===D.ans?'ok':i===D.pick?'bad':'fade'):''}">${skFmt(c)}</button>`).join('')}</div>`;
+ if(done){h+=`<div class="fb ${ok?'ok':'bad'}"><span class="ic">${ok?'✓':'✕'}</span><div><b>${ok?'Got it':'Not that one'}</b><span>${ok?'Here it is in the full sheet.':'Here\'s the full sheet, with the right answer in green.'}</span></div></div>`;
+  h+=`<div class="skdacts"><button class="next" data-sk="dnext">Another step, same sheet</button><button class="lnk" data-sk="drand">Random sheet ›</button></div><ol class="sksteps skdl">`;
+  const pk=D.choices[D.pick];for(const r of rows){if(r.it.h){h+=`<li class="sksec">${skFmt(r.it.h)}</li>`;continue}const isA=r.i===D.i,isP=!ok&&r.it.t===pk;h+=`<li class="skst ro${isA?' gap ok':isP?' gap bad':''}"><span class="nn">${r.it.n}</span><div class="sktx">${skFmt(r.it.t)}</div></li>`}
+  h+='</ol>'}
+ else h+=`<div class="skdacts"><button class="lnk" data-sk="drand">Random sheet ›</button></div>`;
+ return h}
 function skOrder(test){const ss=SK.d.sheets.filter(s=>s.test===test);return[...ss.filter(s=>s.req),...ss.filter(s=>!s.req)]}
 const skItem=(s,showTest)=>`<button class="skit" data-skk="${esc(s.k)}" aria-current="${s.k===SK.key}"><span class="n">${esc(s.id)}</span><span class="t">${esc(s.title)}${showTest?`<small>${esc(SK.d.tests[s.test].name)}</small>`:''}</span>${s.req?'<span class="skreq">REQ</span>':''}<span class="skdot ${skStat(s)}" aria-hidden="true"></span></button>`;
 function skListHTML(){const D2=SK.d,q=SK.q.trim().toLowerCase();
@@ -1658,12 +1698,13 @@ function skListHTML(){const D2=SK.d,q=SK.q.trim().toLowerCase();
 function skSheetHTML(s){const T=SK.d.tests[s.test],{rows,opts,m}=skRows(s),rec=SK.prog[s.k]||{c:[]},steps=rows.filter(r=>!r.it.h),done=steps.filter(r=>rec.c.includes(r.i)).length,all=done===steps.length,pdf=SK.view==='pdf';
  const ord=skOrder(s.test),ix=ord.indexOf(s),prev=ord[ix-1],next=ord[ix+1];
  let h=`<div class="skin"><div class="sktop"><button class="back" data-sk="back">‹ ${esc(T.name)}</button>`;
- h+=pdf?`<span class="skprog"></span><a class="lnk" href="${esc(s.pdf)}" target="_blank" rel="noopener">Open PDF ↗</a>`:`<span class="skprog${all?' all':''}"><span>${all?`All ${done} ✓`:`${done}/${steps.length}`}</span><span class="bar2"><i style="width:${steps.length?done/steps.length*100:0}%"></i></span></span><button class="lnk" data-sk="reset">Reset</button>`;
+ h+=SK.view==='drill'?`<span class="skprog"><span>${SK.ds.n?`Drill: ${SK.ds.ok} of ${SK.ds.n}`:'Missing-step drill'}</span></span>`:pdf?`<span class="skprog"></span><a class="lnk" href="${esc(s.pdf)}" target="_blank" rel="noopener">Open PDF ↗</a>`:`<span class="skprog${all?' all':''}"><span>${all?`All ${done} ✓`:`${done}/${steps.length}`}</span><span class="bar2"><i style="width:${steps.length?done/steps.length*100:0}%"></i></span></span><button class="lnk" data-sk="reset">Reset</button>`;
  h+=`</div><div class="skh"><div class="id">${esc(s.id)} · ${esc(T.long)}</div><h2>${esc(s.title)}</h2><div class="skmeta">${s.req?'<span class="r">Required</span>':'<span>Random pool</span>'}<span>Sheet dated ${esc(s.date)}</span><span>100% to pass</span></div>`;
  if(s.outcome)h+=`<p class="skout">${skFmt(s.outcome)}</p>`;
  h+=`<details class="skdir"><summary>Candidate directions</summary>${s.dir?`<p>${skFmt(s.dir)}</p>`:''}<p class="sm">${esc(s.std)}${s.method?`<br>Methodology: ${esc(s.method)}`:''}</p></details></div>`;
- h+=`<div class="seg skview" role="group" aria-label="View"><button data-skv="list" aria-pressed="${!pdf}">Checklist</button><button data-skv="pdf" aria-pressed="${pdf}">Official PDF</button></div>`;
- if(pdf){h+=`<div class="skpdf">${s.img.map((u,i)=>`<a href="${esc(s.pdf)}" target="_blank" rel="noopener" aria-label="Open page ${i+1} as PDF"><img src="${esc(u)}" alt="${esc(s.id)} official sheet, page ${i+1}" width="850" height="1100" loading="${i?'lazy':'eager'}"></a>`).join('')}</div><a class="lnk" href="${esc(s.pdf)}" download>Download PDF</a>`}
+ h+=`<div class="seg skview" role="group" aria-label="View"><button data-skv="list" aria-pressed="${SK.view==='list'}">Checklist</button><button data-skv="drill" aria-pressed="${SK.view==='drill'}">Missing step</button><button data-skv="pdf" aria-pressed="${pdf}">Official PDF</button></div>`;
+ if(SK.view==='drill'){if(!SK.drill||SK.drill.k!==s.k)skDrillNew(s);h+=SK.drill?skDrillHTML(s):'<p class="skempty">No steps to drill on this sheet.</p>'}
+ else if(pdf){h+=`<div class="skpdf">${s.img.map((u,i)=>`<a href="${esc(s.pdf)}" target="_blank" rel="noopener" aria-label="Open page ${i+1} as PDF"><img src="${esc(u)}" alt="${esc(s.id)} official sheet, page ${i+1}" width="850" height="1100" loading="${i?'lazy':'eager'}"></a>`).join('')}</div><a class="lnk" href="${esc(s.pdf)}" download>Download PDF</a>`}
  else{
   if(s.alt)h+=`<div class="skvars"><div class="skvar"><b>Method</b><div class="skchips">${opts.map(o=>`<button data-skm="${esc(o)}" aria-pressed="${o===m}">${esc(skOptName(o))}</button>`).join('')}</div></div></div>`;
   else if(s.vars.length)h+=`<div class="skvars">${s.vars.map(v=>{const lab=v.l||(v.o.length?v.v:'Variables'),vals=[...(v.l||!v.o.length?(v.v?v.v.split(' / '):[]):[]),...v.o];return`<div class="skvar"><b>${esc(lab)}</b><div class="skchips">${vals.map(x=>`<span>${skFmt(x)}</span>`).join('')}</div></div>`}).join('')}</div>`;
@@ -1686,14 +1727,17 @@ function skRender(scrollTop){const D2=SK.d;if(!skEl.querySelector('.skwrap')){sk
 function skList(){const L=$('#skitems'),y=L.scrollTop;L.innerHTML=skListHTML();L.scrollTop=y;for(const b of skEl.querySelectorAll('[data-skt]'))b.setAttribute('aria-pressed',String(b.dataset.skt===SK.test&&!SK.q.trim()))}
 function skOpen(key){state.mode='skills';document.body.dataset.mode='skills';tabSync();closeMenu&&closeMenu();
  if(!SK.d){if(!skEl.firstChild||!SK.p)skEl.innerHTML='<p class="skempty">Loading skill sheets…</p>';skLoad().then(()=>{if(state.mode==='skills')skOpen(key)}).catch(()=>{skEl.innerHTML='<p class="skempty">Couldn’t load the skill sheets. Check your connection and reload.</p>'});return}
- const prev=SK.key;SK.key=key&&SK.d.by[key]?key:null;if(SK.key)SK.test=SK.d.by[SK.key].test;if(SK.key!==prev)SK.view='list';
+ const prev=SK.key;SK.key=key&&SK.d.by[key]?key:null;if(SK.key)SK.test=SK.d.by[SK.key].test;if(SK.key!==prev){SK.view=SK.keep?'drill':'list';SK.drill=null}SK.keep=false;
  skRender(SK.key!==prev);setHash(SK.key?'skills/'+SK.key:'skills')}
 function skGo(k){if(location.hash.slice(1).toLowerCase()===(k?'skills/'+k:'skills'))return skOpen(k);location.hash=k?'skills/'+k:'skills'}
-skEl.addEventListener('click',e=>{const t=e.target.closest('[data-skk],[data-skt],[data-skv],[data-skm],[data-sks],[data-sk]');if(!t||!SK.d)return;
+skEl.addEventListener('click',e=>{const t=e.target.closest('[data-skk],[data-skt],[data-skv],[data-skm],[data-sks],[data-skd],[data-sk]');if(!t||!SK.d)return;
  if(t.dataset.skk)return skGo(t.dataset.skk);
  if(t.dataset.skt){SK.test=t.dataset.skt;SK.q='';const qi=$('#skq');if(qi)qi.value='';try{localStorage.setItem('fa-sk-test',SK.test)}catch(e){}if(!isMob()&&SK.key&&SK.d.by[SK.key].test!==SK.test){const f=skOrder(SK.test)[0];return skGo(f.k)}skList();if(!isMob())skRender();$('#skitems').scrollTop=0;return}
  const s=SK.key&&SK.d.by[SK.key]||(!isMob()&&skOrder(SK.test)[0]);if(!s&&t.dataset.sk!=='back')return;
  if(t.dataset.skv){SK.view=t.dataset.skv;skRender();return}
+ if(t.dataset.skd!=null){const D=SK.drill;if(!D||D.pick!=null)return;D.pick=+t.dataset.skd;SK.ds.n++;if(D.choices[D.pick]===D.ans)SK.ds.ok++;track('skill_drill',{sheet:s.k,correct:D.choices[D.pick]===D.ans});skRender();const g=skEl.querySelector('.fb');if(g)g.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});return}
+ if(t.dataset.sk==='dnext'){skDrillNew(s);skRender();const q=skEl.querySelector('.skdq');if(q)q.scrollIntoView({block:'start'});return}
+ if(t.dataset.sk==='drand'){const o=SK.d.sheets.filter(x=>x.test===s.test&&x!==s);SK.keep=true;return skGo(o[Math.floor(Math.random()*o.length)].k)}
  if(t.dataset.skm){const r=skRec(s.k);if(r.m!==t.dataset.skm){r.m=t.dataset.skm;r.c=[]}skSave();skRender();return}
  if(t.dataset.sks!=null){const r=skRec(s.k),i=+t.dataset.sks,j=r.c.indexOf(i);j<0?r.c.push(i):r.c.splice(j,1);skSave();skRender();if(navigator.vibrate&&j<0)try{navigator.vibrate(8)}catch(e){}return}
  if(t.dataset.sk==='reset'){const r=skRec(s.k);r.c=[];skSave();skRender();return}

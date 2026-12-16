@@ -39,7 +39,8 @@ materials — verify anything that matters against official sources.
   1C Wildland 18), word for word from the official CAL FIRE OSFM State Fire
   Training sheets. Each one is a tap-to-check checklist with spoken lines
   highlighted and a method picker where the sheet has alternate methods, plus
-  an Official PDF view. Progress is saved on your device.
+  an Official PDF view, plus a **Missing step** drill: one step is hidden, you see the steps
+  around it and pick it from four steps on the same sheet. Also reachable from Study → Quiz. Progress is saved on your device.
 
 - **Fast on phones** — map tiles ride on their own GPU layer and slide with one CSS transform, so
   panning doesn't repaint them; markers only rebuild when the view really changes. The first visit
