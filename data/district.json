@@ -1,0 +1,216 @@
+{
+  "meta": {
+    "source": "SCCFD 2025 Community Risk Assessment / Standards of Cover (CRA/SOC)",
+    "url": "https://www.sccfd.org/wp-content/uploads/documents/key_reports_documents/SCCFD%20CRA%20SOC_Digital.v1.pdf",
+    "note": "Covers Stations 71-85. Written before the South Santa Clara County Fire District joined (Stations 67-70), so South County is not in here yet."
+  },
+  "riskCats": [
+    {"id": "structure", "label": "Structure fire", "short": "Structure"},
+    {"id": "nonstructure", "label": "Non-structure fire", "short": "Non-struct."},
+    {"id": "ems", "label": "EMS", "short": "EMS"},
+    {"id": "rescue", "label": "Technical rescue", "short": "Rescue"},
+    {"id": "hazmat", "label": "Haz mat", "short": "Haz mat"},
+    {"id": "wildland", "label": "Wildland fire", "short": "Wildland"},
+    {"id": "disaster", "label": "Natural and human-made disasters", "short": "Disaster"}
+  ],
+  "riskLevels": ["Low", "Moderate", "High", "Maximum"],
+  "risk": {
+    "71": {"structure": "High", "nonstructure": "High", "ems": "High", "rescue": "Low", "hazmat": "Moderate", "wildland": "Low", "disaster": "High"},
+    "72": {"structure": "High", "nonstructure": "Moderate", "ems": "Moderate", "rescue": "High", "hazmat": "Moderate", "wildland": "Low", "disaster": "Low"},
+    "73": {"structure": "Moderate", "nonstructure": "Moderate", "ems": "Moderate", "rescue": "High", "hazmat": "Moderate", "wildland": "High", "disaster": "High"},
+    "74": {"structure": "Low", "nonstructure": "Low", "ems": "Moderate", "rescue": "High", "hazmat": "Moderate", "wildland": "Low", "disaster": "Low"},
+    "75": {"structure": "Moderate", "nonstructure": "Moderate", "ems": "Moderate", "rescue": "Low", "hazmat": "High", "wildland": "Low", "disaster": "Low"},
+    "76": {"structure": "High", "nonstructure": "Moderate", "ems": "Moderate", "rescue": "Low", "hazmat": "High", "wildland": "Low", "disaster": "Moderate"},
+    "77": {"structure": "Low", "nonstructure": "Low", "ems": "Low", "rescue": "Low", "hazmat": "Low", "wildland": "Low", "disaster": "Moderate"},
+    "78": {"structure": "Moderate", "nonstructure": "Moderate", "ems": "Low", "rescue": "Low", "hazmat": "Low", "wildland": "Low", "disaster": "Moderate"},
+    "79": {"structure": "High", "nonstructure": "Low", "ems": "High", "rescue": "Low", "hazmat": "Low", "wildland": "Low", "disaster": "Moderate"},
+    "80": {"structure": "High", "nonstructure": "High", "ems": "Moderate", "rescue": "Low", "hazmat": "Low", "wildland": "Low", "disaster": "Moderate"},
+    "81": {"structure": "High", "nonstructure": "Maximum", "ems": "Maximum", "rescue": "Low", "hazmat": "Low", "wildland": "Low", "disaster": "Low"},
+    "82": {"structure": "Low", "nonstructure": "Low", "ems": "Low", "rescue": "Low", "hazmat": "Low", "wildland": "Moderate", "disaster": "Low"},
+    "83": {"structure": "Low", "nonstructure": "Moderate", "ems": "Low", "rescue": "High", "hazmat": "Moderate", "wildland": "Moderate", "disaster": "Low"},
+    "84": {"structure": "Low", "nonstructure": "Low", "ems": "Low", "rescue": "Low", "hazmat": "Low", "wildland": "Moderate", "disaster": "Low"},
+    "85": {"structure": "Moderate", "nonstructure": "Moderate", "ems": "Low", "rescue": "High", "hazmat": "Low", "wildland": "Low", "disaster": "Low"}
+  },
+  "towns": [
+    {
+      "id": "campbell", "name": "Campbell", "kind": "City", "geo": "Campbell", "stations": [80, 81],
+      "facts": [["Population", "43,959"], ["Incorporated", "1952"], ["SCCFD since", "1993"]],
+      "challenges": [
+        "No wildland-urban interface. Campbell sits in the valley.",
+        "High-density housing",
+        "A significant number of facilities with haz mat",
+        "Highway 17"
+      ],
+      "notes": [
+        "Contracts with SCCFD. The current 10-year contract runs to 2028.",
+        "The most densely populated town in the report, at about 7,200 people per square mile.",
+        "Founded in 1887 by Benjamin Campbell, the same pioneer who built the sawmill in Saratoga.",
+        "The Campbell Volunteer Fire Department started in 1912. In 1920 it bought its first engine, a 1913 Model T American LaFrance.",
+        "Grew up as a fruit canning, drying and shipping hub on the Southern Pacific Railroad. Today it's medical offices, professional services, labs and retail."
+      ],
+      "clues": [
+        "No wildland-urban interface at all. The challenges are high-density housing, lots of facilities with haz mat, and Highway 17.",
+        "The most densely populated town in the report: about 7,200 people per square mile.",
+        "Its volunteer fire department started in 1912. Its first engine, bought in 1920, was a 1913 Model T American LaFrance.",
+        "Contracted with SCCFD since 1993, on a 10-year contract that runs to 2028."
+      ]
+    },
+    {
+      "id": "cupertino", "name": "Cupertino", "kind": "City", "geo": "Cupertino", "stations": [71, 72, 77],
+      "facts": [["Population", "60,381"], ["Size", "11.3 sq mi"], ["Incorporated", "1955"], ["SCCFD since", "1947"]],
+      "challenges": [
+        "Two main freeways: I-280 and SR 85",
+        "An extensive wildland-urban interface",
+        "Wildland areas in the hills: Fremont Older Open Space Preserve, Rancho San Antonio County Park and Open Space Preserve, and Stevens Creek County Park"
+      ],
+      "notes": [
+        "Covered since SCCFD formed in 1947.",
+        "The largest population of the towns in the report.",
+        "Home of Apple's headquarters.",
+        "Incorporated October 10, 1955, as the 13th city in Santa Clara County.",
+        "Named for Stevens Creek, once called Arroyo San José de Cupertino by Spanish explorers.",
+        "Working wineries still sit along Montebello Road in the foothills."
+      ],
+      "clues": [
+        "Two freeways, I-280 and SR 85, plus an extensive wildland-urban interface.",
+        "Hills to watch: Fremont Older, Rancho San Antonio and Stevens Creek County Park.",
+        "Home of Apple's headquarters.",
+        "Incorporated October 10, 1955, as the county's 13th city.",
+        "Covered since SCCFD formed in 1947, with three stations in town.",
+        "The biggest population in the report, about 60,000 people.",
+        "Working wineries along Montebello Road."
+      ]
+    },
+    {
+      "id": "monte-sereno", "name": "Monte Sereno", "kind": "City", "geo": "Monte Sereno", "stations": [78],
+      "facts": [["Population", "3,479"], ["Size", "1.6 sq mi"], ["Incorporated", "1957"]],
+      "challenges": [
+        "Wildland-urban interface",
+        "Large homes",
+        "Narrow roads, which can mean poor access and egress in the mountain areas"
+      ],
+      "notes": [
+        "No commercial zoning and no traffic lights.",
+        "One station: Quito.",
+        "Covered since the area was first brought into the fire district.",
+        "John Steinbeck lived and worked here in the 1930s.",
+        "Residents voted to incorporate in 1957 to avoid being annexed by Los Gatos or Saratoga."
+      ],
+      "clues": [
+        "No commercial zoning and no traffic lights.",
+        "John Steinbeck lived and worked here in the 1930s.",
+        "About 3,500 people on 1.6 square miles.",
+        "WUI, large homes, and narrow roads that make access and egress tough in the hills.",
+        "Incorporated in 1957 so it wouldn't get annexed by Los Gatos or Saratoga."
+      ]
+    },
+    {
+      "id": "los-altos", "name": "Los Altos", "kind": "City", "geo": "Los Altos", "stations": [75, 76],
+      "facts": [["Population", "31,625"], ["Size", "Nearly 7 sq mi"], ["Incorporated", "1952"], ["SCCFD since", "1996"]],
+      "challenges": [],
+      "notes": [
+        "Contracts with SCCFD since 1996. The current 10-year contract runs to December 31, 2026.",
+        "Its name is Spanish for \"the heights.\"",
+        "Started in 1906, when a Southern Pacific Railroad executive's company bought 140 acres between Palo Alto and Mountain View.",
+        "Incorporated in 1952 as the 11th city in Santa Clara County.",
+        "Rail service ended in the 1960s. Foothill Expressway replaced it as the main north-south artery.",
+        "Mostly ranch-style homes on big, low-density lots."
+      ],
+      "clues": [
+        "Its name is Spanish for \"the heights.\"",
+        "Started in 1906 when a railroad executive's company bought 140 acres between Palo Alto and Mountain View.",
+        "Incorporated in 1952 as the county's 11th city.",
+        "When rail service ended in the 1960s, Foothill Expressway replaced it as the main north-south artery.",
+        "Ranch-style homes are the main housing type."
+      ]
+    },
+    {
+      "id": "saratoga", "name": "Saratoga", "kind": "City", "geo": "Saratoga", "stations": [73, 79],
+      "facts": [["Population", "31,051"], ["Size", "12.78 sq mi"], ["Incorporated", "1956"], ["SCCFD since", "2008"]],
+      "challenges": [],
+      "notes": [
+        "Three boundaries: the Saratoga Fire Protection District (1924), the area annexed into the county fire district in 1947, and the city itself (1956).",
+        "The Saratoga Fire District is an independent special district with an elected board. SCCFD has served it by contract since 2008.",
+        "Benjamin Campbell built a sawmill on Saratoga Creek in 1848.",
+        "Named in 1865 after a mineral spring whose water matched Saratoga Springs, New York. Congress Springs Resort opened a year later.",
+        "Villa Montalvo was built in 1912 by U.S. Senator James Phelan."
+      ],
+      "clues": [
+        "Its own fire district dates to 1924: an independent special district with an elected board. SCCFD has served it by contract since 2008.",
+        "Named after a mineral spring whose water matched a famous resort town in New York.",
+        "Home of Villa Montalvo, built in 1912 by U.S. Senator James Phelan.",
+        "Benjamin Campbell built a sawmill on the creek here in 1848, decades before he founded the town next door."
+      ]
+    },
+    {
+      "id": "los-gatos", "name": "Los Gatos", "kind": "Town", "geo": "Los Gatos", "stations": [82, 83, 85],
+      "facts": [["Population", "33,600"], ["Size", "About 14 sq mi"], ["Incorporated", "1887"], ["SCCFD since", "1970"]],
+      "challenges": [
+        "The Highway 17 corridor through the Santa Cruz Mountains",
+        "Significant wildland-urban interface",
+        "Emergency access in and out of the Lexington Basin and Summit communities"
+      ],
+      "notes": [
+        "Three stations inside town limits: Los Gatos, Winchester and Shannon. Quito covers parts of Los Gatos and Monte Sereno.",
+        "Joined SCCFD in 1970, after a county study found SCCFD would be more cost-effective.",
+        "Incorporated in 1887, one of the oldest towns in the county.",
+        "Its name is Spanish for \"the cats,\" after the mountain lions and bobcats in the hills.",
+        "Home of Netflix's headquarters."
+      ],
+      "clues": [
+        "Three stations inside town limits. Challenges: the Highway 17 corridor, a big WUI, and access in and out of the Lexington Basin.",
+        "Joined SCCFD in 1970 after a county study found it more cost-effective.",
+        "Incorporated in 1887, one of the oldest towns in the county.",
+        "Its name is Spanish for \"the cats,\" after the mountain lions and bobcats in the hills.",
+        "Home of Netflix's headquarters."
+      ]
+    },
+    {
+      "id": "los-altos-hills", "name": "Los Altos Hills", "kind": "Town", "geo": "Los Altos Hills", "stations": [74],
+      "facts": [["Size", "About 9 sq mi"], ["Incorporated", "1956"], ["SCCFD since", "1996"]],
+      "challenges": [
+        "The large, divided I-280",
+        "Significant wildland-urban interface",
+        "Foothill College",
+        "Large homes",
+        "Parts of the 3,800-acre Rancho San Antonio Preserve"
+      ],
+      "notes": [
+        "Covered by the Los Altos Hills County Fire District, a dependent special district set up in 1939 and run by an appointed Board of Commissioners.",
+        "Contracts with SCCFD since 1996, alongside Los Altos. The current contract runs to December 31, 2026.",
+        "One station: El Monte.",
+        "Trails instead of sidewalks, and cul-de-sacs to cut through traffic.",
+        "Homes averaged 3,000 square feet in the 1960s. Some now top 20,000.",
+        "Westwind Barn and the 55-acre Byrne Preserve."
+      ],
+      "clues": [
+        "Trails instead of sidewalks, and cul-de-sacs to keep through traffic down.",
+        "Homes averaged 3,000 square feet in the 1960s. Some now top 20,000.",
+        "Challenges: a large, divided I-280, Foothill College, big homes, and part of the 3,800-acre Rancho San Antonio Preserve.",
+        "Its fire district, set up in 1939, is a dependent special district run by an appointed Board of Commissioners.",
+        "Home of Westwind Barn and the 55-acre Byrne Preserve."
+      ]
+    },
+    {
+      "id": "lexington", "name": "Lexington Basin & Summit", "short": "Lexington Basin", "kind": "Unincorporated", "geo": "Lexington Hills", "stations": [84],
+      "facts": [["Highway 17", "66,000+ a day"]],
+      "challenges": [
+        "A high number of vehicle collisions and technical rescues on Highway 17",
+        "Significant wildland-urban interface",
+        "Access and egress problems for residents on mountain roads"
+      ],
+      "notes": [
+        "Runs from the southern edge of Los Gatos to the summit of the Santa Cruz Mountains. One station: Redwood.",
+        "Highway 17 carries more than 66,000 commuters a day \"over the hill\" between the valley and the coast.",
+        "Two lost towns, Lexington and Alma, lie under Lexington Reservoir. Lexington was founded in 1847 and had the county's first sawmill.",
+        "Lexington Dam was finished in 1952, putting both towns and the old Santa Cruz Highway under 130 feet of water."
+      ],
+      "clues": [
+        "Highway 17 carries more than 66,000 commuters a day \"over the hill\" through here.",
+        "Lots of vehicle collisions and technical rescues on Highway 17, plus a big WUI and tough mountain-road access.",
+        "Two 1800s towns lie at the bottom of the reservoir here, under as much as 130 feet of water.",
+        "Site of the county's first sawmill, in a town founded in 1847."
+      ]
+    }
+  ]
+}

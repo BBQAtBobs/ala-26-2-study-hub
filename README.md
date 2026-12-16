@@ -27,10 +27,14 @@ materials — verify anything that matters against official sources.
   Hospitals tabs. Tapping a station opens it at half height with the map above.
 - **Station cards** — address, on-duty staffing, every unit, nearest stations,
   building details, photo, and links out to Street View and Google Maps.
-- **Study** — seven games: Drop the pin, Name that station, Numbers & names,
-  Where's the fleet? (tap every station that houses a truck, rescue, Type 3, tender…),
-  Closest station (a call drops on the map; pick the closest station),
-  Find it on the map, and Hospital designations.
+- **Study** — split into **Learn** and **Quiz**.
+  - *Learn*: a page for each town SCCFD protects (Campbell, Cupertino, Monte Sereno, Los Altos,
+    Saratoga, Los Gatos, Los Altos Hills, Lexington Basin & Summit) with key facts, what makes it
+    hard to protect, and history, plus a station risk-ratings table (low to maximum, seven call
+    types). From the 2025 CRA/SOC; South County isn't in it yet. Data: `data/district.json`.
+  - *Quiz*, grouped by topic: Stations (Drop the pin, Name that station, Numbers & names),
+    Apparatus (Where's the fleet?), Towns & areas (Whose area is this?), Places on the map
+    (Find it on the map), and Hospitals (Hospital designations).
 - **Skills** — all 76 Fire Fighter 1 skill sheets (1A Structure 48, 1B HazMat 10,
   1C Wildland 18), word for word from the official CAL FIRE OSFM State Fire
   Training sheets. Each one is a tap-to-check checklist with spoken lines
@@ -51,6 +55,7 @@ materials — verify anything that matters against official sources.
 | `manifest.webmanifest`, `icons/` | Home-screen name and icons. |
 | `data/stations.json` | Source of truth: stations, battalions, apparatus, staffing, photos. |
 | `data/places.json` | Hospitals with EMS designations, plus landmarks. |
+| `data/district.json` | Town write-ups, quiz clues and station risk ratings from SCCFD's 2025 Community Risk Assessment / Standards of Cover. |
 | `data/geo.json` | County, city, highway and water geometry (Census TIGER). |
 | `images/stations/` | Station photos from the SCCFD facilities page. |
 | `data/skills.json` | Skill sheet text, required/random flags, and the `scripts` slot for class verbalization scripts (keyed by sheet, e.g. `"8-3"`). |

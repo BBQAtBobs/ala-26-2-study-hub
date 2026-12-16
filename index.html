@@ -341,6 +341,27 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:14px;padding:12
 .final{margin:6px 0 2px}.final b{display:block;font:700 60px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}.final span{display:block;color:var(--muted);margin-top:6px}
 .strip{display:flex;gap:4px;align-items:flex-end;height:44px;margin:18px 0 6px}.strip i{flex:1;background:var(--mkline);border-radius:2px;min-height:4px;height:100%}.strip i.ok{background:var(--ok)}.strip i.bad{background:var(--red);opacity:.75}
 .rv{margin:8px 0;font-size:15px}
+.seg{margin-top:14px}
+.facts{margin:4px 0 0;padding-left:18px;font-size:15px;line-height:1.45}.facts li{margin:6px 0}.facts li::marker{color:var(--red)}.facts .mx{color:var(--red)}
+.clue{font-size:18px;line-height:1.4;margin:12px 0 0;padding:12px 14px;border-left:3px solid var(--red);background:var(--panel2);border-radius:0 8px 8px 0}
+.keyfacts.tf{grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+.town-ol{fill:var(--red);fill-opacity:.08;stroke:var(--red);stroke-width:2;stroke-opacity:.9}
+.rk{display:inline-grid;place-items:center;min-width:24px;height:21px;padding:0 4px;border-radius:5px;font:700 12px/1 "Barlow Semi Condensed",sans-serif;font-style:normal;color:var(--muted);border:1px solid var(--rule2);vertical-align:middle}
+.rk1{color:var(--ink);border-color:#d9a83a;background:rgba(217,168,58,.16)}
+.rk2{color:#fff;border-color:#e8692c;background:#e8692c}
+.rk3{color:#fff;border-color:var(--red);background:var(--red)}
+.rtab{width:100%;border-collapse:collapse;margin-top:14px}
+.rtab th{font:600 12px "Barlow Semi Condensed",sans-serif;color:var(--muted);padding:0 0 6px;text-align:center}
+.rtab td{border-top:1px solid var(--rule);text-align:center;height:40px;padding:0 1px}
+.rtab td:first-child{text-align:left}
+.rtab td button{display:flex;align-items:baseline;gap:7px;min-height:40px;align-items:center;text-align:left;font-size:13.5px;color:var(--muted);white-space:nowrap;max-width:132px;overflow:hidden}
+.rtab td button b{color:var(--ink);font:700 15px "Barlow Semi Condensed",sans-serif}
+.rtab td button span{overflow:hidden;text-overflow:ellipsis}
+.rtab tr:hover td{background:var(--hover)}
+.rkrow{display:flex;flex-wrap:wrap;gap:8px 12px;margin:10px 0 4px}.rkc{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
+.lnk{font-size:13.5px;color:var(--muted);padding:6px 0}.lnk:hover{color:var(--ink)}
+.rkb{color:var(--red)!important}
+@media (max-width:430px){.rtab td button span{display:none}}
 .tabs{display:flex;gap:2px;margin-left:10px;padding:3px;border:1px solid var(--rule2);border-radius:9px;background:var(--panel2)}
 .tabs button{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 15px;border-radius:7px;font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--muted)}
 .tabs button:hover{color:var(--ink)}
@@ -893,7 +914,7 @@ function buildMap(){
   path('cityedge',other.map(c=>poly(c.p)).join(''))+
   path('water',G.water.map(w=>poly(w.p)).join(''))+
   path('homeedge',poly(home.p))+
-  path('hwy',roadsOf('hwy'))+path('fwy',roadsOf('fwy'));
+  path('hwy',roadsOf('hwy'))+path('fwy',roadsOf('fwy'))+'<g id="townG"></g>';
  const major=['San Jose','Santa Clara','Sunnyvale','Mountain View','Palo Alto','Milpitas','Morgan Hill','Gilroy','Campbell','Cupertino','Los Altos','Los Altos Hills','Los Gatos','Monte Sereno','Saratoga','San Martin','Lexington Hills','Loyola','Hollister','Watsonville','Santa Cruz'];
  cityLabels=G.places.filter(p=>major.includes(p.name)).map(p=>({name:p.name,sc:p.sccfd,big:p.name==='San Jose',pr:p.sccfd?1:p.name==='San Jose'?0:2,at:centroid(p.p)})).sort((a,b)=>a.pr-b.pr);
  cityLabels.push({name:'Santa Clara County',sc:true,big:true,pr:3,at:P(-121.43,37.24)});
@@ -995,7 +1016,7 @@ function drawTiles(k,tx,ty,v,live){
   im.src=`https://services.arcgisonline.com/ArcGIS/rest/services/${lyr}/MapServer/tile/${zz}/${y}/${x}`;tilesG.appendChild(im);TC.set(id,im)}
  for(const[id,im]of TC)if(!keep.has(id)){im.remove();TC.delete(id)}}
 let lastFull=null;const OVL=[linksG,labelsG,marksG];
-function draw(live){
+function draw(live){townOutline();
  clearTimeout(settleT);if(live)settleT=setTimeout(()=>sched(),140);
  const {k,tx,ty,v}=T(),now=performance.now(),mob=v.mob,sheetH=v.sh;
  const dx=lastFull?tx-lastFull.tx:0,dy=lastFull?ty-lastFull.ty:0,fast=live&&lastFull&&lastFull.k===k&&Math.abs(dx)<90&&Math.abs(dy)<90;
@@ -1030,8 +1051,8 @@ function draw(live){
     if(gs.id==='fleet'){if(!inBat(s))continue;const on=c.sel.has(s.num),isT=c.T.includes(s),neu=rev&&!isT&&fleetRes(s,c.id);
      const cl=!rev?(on?' pick':''):isT&&on?' ok':isT?' sel':on?' wrong':neu?' neu':'',big=on||(rev&&(isT||neu));
      mk+=`<g class="mk game${cl}" data-n="${s.num}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="hit" r="20"/>${rev&&isT&&!on?'<circle class="pulse" r="12"/><circle class="pulse p2" r="12"/>':''}<circle class="dot" r="${big?11.5:7.5}"/>${big?`<text dy="3.9">${s.num}</text>`:''}</g>`;continue}
-    if(gs.id==='due'){if(!rev||!c.choices.includes(s))continue;const isT=s===c.t,wrong=c.pick===s&&!isT;
-     mk+=`<g class="mk game${isT?' sel':''}${wrong?' wrong':''}" data-n="${s.num}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${isT?'<circle class="pulse" r="12"/><circle class="pulse p2" r="12"/>':''}<circle class="dot" r="11.5"/><text dy="3.9">${s.num}</text></g>`;continue}
+    if(gs.id==='area'){const lit=rev&&c.t.stations.includes(s.num);if(!lit&&!inBat(s))continue;
+     mk+=`<g class="mk game${lit?' ok':''}" data-n="${s.num}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="dot" r="${lit?11.5:7.5}"/>${lit?`<text dy="3.9">${s.num}</text>`:''}</g>`;continue}
     {const isT=s===c.t,picked=c.pick===s;if(!inBat(s)&&!isT)continue;
     const lit=isT,wrong=rev&&picked&&!isT,big=rev&&(isT||picked);
     mk+=`<g class="mk game${lit?' sel':''}${wrong?' wrong':''}" data-n="${s.num}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="hit" r="20"/>${lit?'<circle class="pulse" r="12"/><circle class="pulse p2" r="12"/>':''}<circle class="dot" r="${big?11.5:7.5}"/>${big?`<text dy="3.9">${s.num}</text>`:''}</g>`;continue}}}
@@ -1040,7 +1061,7 @@ function draw(live){
    const pr=s=>(s===state.sel?1000:0)+(ufOn()?ufLevel(s)*100:0)+(inBat(s)?50:0)+(isHQ(s)?5:0);
    const order=[...ST].sort((a,b)=>pr(b)-pr(a)||a.num-b.num),cls=[],DC=R*1.8;
    for(const s of order){const[x,y]=S(s);if(!onScreen(x,y,40))continue;const sel=s===state.sel,lv=ufLevel(s);
-    if((!inBat(s)||lv===0)&&!sel){ents.push({s,x,y,sel,lv,mode:'off',R});continue}
+    if((!inBat(s)||lv===0||townOff(s))&&!sel){ents.push({s,x,y,sel,lv,mode:'off',R});continue}
     if(sel){ents.push({s,x,y,sel,lv,mode:'full',R});continue}
     const c=cls.find(c=>Math.hypot(c.x-x,c.y-y)<DC);
     if(c){c.m.push({s,x,y,lv});c.x=c.m.reduce((a,o)=>a+o.x,0)/c.m.length;c.y=c.m.reduce((a,o)=>a+o.y,0)/c.m.length}else cls.push({x,y,m:[{s,x,y,lv}]})}
@@ -1063,8 +1084,6 @@ function draw(live){
   mk+=`<ellipse class="gsh" cx="${gx}" cy="${gy}" rx="${(5+3*p1).toFixed(1)}" ry="2"/><g class="gpin" transform="translate(${gx} ${(gy+dy).toFixed(1)}) scale(${(1+.12*sq*(p1===1?1:0)).toFixed(3)},${(1-.12*sq*(p1===1?1:0)).toFixed(3)})"><path d="M0 0c-6-7-9.5-10.6-9.5-15.2a9.5 9.5 0 0 1 19 0C9.5-10.6 6-7 0 0z"/><circle cy="-15.2" r="3.4"/></g>`;
   if(pr>.85)mk+=t.num?`<g class="mk game sel" transform="translate(${x2} ${y2})"><circle class="pulse" r="12"/><circle class="pulse p2" r="12"/><circle class="dot" r="11.5"/><text dy="3.9">${t.num}</text></g>`:placeSVG(t,x2,y2,true,false,false);
   if(el<1200)sched()}
- if(gs&&gs.id==='due'){const[px,py]=S(c.pt);if(rev){const[x2,y2]=S(c.t);mk=`<line class="miss" x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`+mk}
-  mk+=`<g class="inc" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle class="pulse" r="13"/>${rev?'':'<circle class="pulse p2" r="13"/>'}<circle class="b" r="12"/><use href="#g-flame" x="-7" y="-8" width="14" height="14"/></g>`}
  const facs=D.facilities.filter(f=>f.lat&&!f.skip);if(!g)for(const f of facs){const[x,y]=S(f);mk+=`<g class="fac"${f.place?` data-p="${f.place}" style="cursor:pointer"`:''} transform="translate(${x} ${y}) rotate(45)"><circle class="hit" r="10" fill="transparent"/><rect x="-4" y="-4" width="8" height="8"/></g>`;boxes.push([x-6,y-6,x+6,y+6])}
  if(state.egg&&!g){const[x,y]=S(state.egg);mk+=`<g class="egg-pin" data-egg="${state.egg.k}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="pulse" r="13"/><circle class="pulse p2" r="13"/><circle class="pp" r="13"/><text dy="3.9">${state.egg.k==='st0'?'0':'PP1'}</text></g>`;boxes.push([x-16,y-16,x+16,y+16]);tg+=`<g class="tag" style="--c:#ff4fa3" transform="translate(${(x+19).toFixed(1)} ${(y-11).toFixed(1)})"><rect width="${Math.round(tw(state.egg.k==='st0'?'Station 0':'PP1')+16)}" height="22" rx="6"/><text x="8" y="15.5">${state.egg.k==='st0'?'Station 0':'PP1'}</text><text class="tn" x="${Math.round(tw(state.egg.k==='st0'?'Station 0':'PP1')+22)}" y="15.5">${state.egg.k==='st0'?'Krisman':'Pet Peeve 1'}</text></g>`}
  marksG.innerHTML=mk;
@@ -1088,7 +1107,7 @@ function draw(live){
   if(!ufOn()){const named=full.filter(o=>!o.named&&inBat(o.s)).sort((a,b)=>isHQ(b.s)-isHQ(a.s));
    for(const o of named){const{s,x,y,R}=o,w=tw(s.name,13.5,600)+4;
     for(const [dx,anchor] of [[R+5,'start'],[-R-5,'end']]){const bx=anchor==='start'?[x+dx,y-9,x+dx+w,y+7]:[x+dx-w,y-9,x+dx,y+7];if(hit(bx))continue;boxes.push(bx);lb+=`<text class="name" x="${x+dx}" y="${y+4.5}" text-anchor="${anchor}">${esc(s.name)}</text>`;break}}}}
- else if(rev&&(!pinG||(now-c.t0)>600)){const t=hospG?(c.kind==='which'?c.t:null):c.t;if(t){const[x,y]=S(t),nm=t.num?t.name:(t.short||t.name),w=nm.length*7;boxes.push([x+15,y-9,x+15+w,y+7]);lb+=`<text class="name" x="${x+15}" y="${y+4.5}">${esc(nm)}</text>`}}
+ else if(rev&&(!pinG||(now-c.t0)>600)){const t=hospG?(c.kind==='which'?c.t:null):gs.id==='area'?null:c.t;if(t){const[x,y]=S(t),nm=t.num?t.name:(t.short||t.name),w=nm.length*7;boxes.push([x+15,y-9,x+15+w,y+7]);lb+=`<text class="name" x="${x+15}" y="${y+4.5}">${esc(nm)}</text>`}}
  if(!g)for(const p of places){if(p!==state.place&&!(state.hf&&p.des&&p.des.includes(state.hf))&&view.k<fitK*(p.des?4.5:2.2))continue;const[x,y]=S(p);if(!onScreen(x,y))continue;const nm=p.des?p.short:p.name,w=nm.length*6.1+4,b=[x+11,y-8,x+11+w,y+6];if(p!==state.place&&hit(b))continue;boxes.push(b);lb+=`<text class="plbl${p.des?' h':''}${state.hf&&p.des&&!p.des.includes(state.hf)?' dim':''}" x="${x+11}" y="${y+4}">${esc(nm)}</text>`}
  if(!g&&view.k>fitK*3)for(const f of facs){const[x,y]=S(f),l=f.label||f.name;const b=[x+9,y-8,x+12+tw(l,13.5,600),y+6];if(!hit(b)){boxes.push(b);lb+=`<text class="lbl sc" x="${x+10}" y="${y+4}">${esc(l)}</text>`}}
  if(!tilesOn)for(const sh of shields){let n=0;for(const cc of sh.c){const x=cc[0]*k+tx,y=cc[1]*k+ty;if(!onScreen(x,y,-20))continue;const w=sh.ref.length*6+10,b=[x-w/2-30,y-9-30,x+w/2+30,y+9+30];if(hit(b))continue;boxes.push([x-w/2-60,y-40,x+w/2+60,y+40]);lb+=`<g class="sh" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="3"/><text dy="3.8">${sh.ref}</text></g>`;if(++n>=2)break}}
@@ -1181,6 +1200,7 @@ function renderStation(s){
  <h3>Staffed daily</h3><div class="units">${staffed.map(unitRow).join('')}</div>
  ${other.length?`<h3>Also at this station</h3><div class="units">${other.map(unitRow).join('')}</div>`:''}
  ${ant.length?`<p class="sub">Antiques: ${ant.map(u=>esc(u.note)).join(', ')}</p>`:''}
+ ${townOf[s.num]||DI.risk[s.num]?`<h3>The area</h3>${townOf[s.num]?townRow(townOf[s.num]):''}${DI.risk[s.num]?`<div class="rkrow">${DI.riskCats.map(c=>`<span class="rkc">${rkChip(DI.risk[s.num][c.id])}${esc(c.short)}</span>`).join('')}</div><button class="lnk" data-act="risk">All station risk ratings →</button>`:''}`:''}
  <h3>Nearest stations</h3><div class="near">${near.map(([o,d])=>stationRow(o,d.toFixed(1)+' mi straight-line')).join('')}</div>
  <details class="more"><summary>Building details</summary><dl class="wide"><dt>Built</dt><dd>${esc(s.built)}</dd><dt>Size</dt><dd>${esc(s.size)}</dd>${s.bays?`<dt>Bays</dt><dd>${esc(s.bays)}</dd>`:''}<dt>Owner</dt><dd>${esc(s.owner)}</dd><dt>Assigned</dt><dd>${s.roster.captains} captains, ${s.roster.ffEngineers} FF/Engineers (all shifts)</dd></dl></details>
  ${s.landmark?`<p class="note">${esc(s.landmark)}</p>`:''}
@@ -1273,7 +1293,7 @@ function ufSync(){renderFbar()}
 function fitTo(ss,animate=true){flyTo(boundsView(ss.map(s=>[s.x,s.y]),innerWidth<=760?40:70),animate)}
 function segSync(){renderFbar()}
 function step(d){const l=navList();if(!l.length)return;const i=state.sel?l.indexOf(state.sel):-1;select(l[(i+d+l.length)%l.length].num)}
-function route(){const h0=location.hash.slice(1).toLowerCase();if(h0==='skills'||h0.startsWith('skills/'))return skOpen(h0.slice(7)||null);if(state.mode==='skills'){state.mode='map';document.body.dataset.mode='map';tabSync()}const h=h0,m=h.match(/^station-(\d+)$/);if(m&&byNum[m[1]])return select(+m[1]);const u=h.match(/^units-([a-z0-9+]+)$/);if(u){const ids=u[1].split('+').filter(i=>UFI[i]);if(ids.length)return setUF(ids)}if(h==='study')return setMode('study');if(h==='hospitals')return openHospitals();const pm=h.match(/^place-(.+)$/);if(pm){const id=Object.keys(PI).find(k=>k.toLowerCase()===pm[1]);if(id)return selectPlace(id)}const b=D.battalions.find(b=>b.id.toLowerCase()===h);if(b)return setBat(b.id);state.sel=null;renderOverview();sched()}
+function route(){const h0=location.hash.slice(1).toLowerCase();if(h0==='skills'||h0.startsWith('skills/'))return skOpen(h0.slice(7)||null);if(state.mode==='skills'){state.mode='map';document.body.dataset.mode='map';tabSync()}const h=h0,m=h.match(/^station-(\d+)$/);if(m&&byNum[m[1]])return select(+m[1]);const u=h.match(/^units-([a-z0-9+]+)$/);if(u){const ids=u[1].split('+').filter(i=>UFI[i]);if(ids.length)return setUF(ids)}if(h==='study')return setMode('study');const tm=h.match(/^town-(.+)$/);if(tm&&TOWN[tm[1]])return openTown(tm[1]);if(h==='risk')return openRisk();if(h==='hospitals')return openHospitals();const pm=h.match(/^place-(.+)$/);if(pm){const id=Object.keys(PI).find(k=>k.toLowerCase()===pm[1]);if(id)return selectPlace(id)}const b=D.battalions.find(b=>b.id.toLowerCase()===h);if(b)return setBat(b.id);state.sel=null;renderOverview();sched()}
 
 /* study */
 const isMob=()=>innerWidth<=760;
@@ -1290,17 +1310,6 @@ const fleetRes=(s,id)=>id!=='double'&&!fleetHas(s,id)&&unitsFor(s,id).length>0;
 const fleetPool=()=>{const A=ST.filter(inBat);return Object.keys(FLEET).map(id=>({id,T:A.filter(s=>fleetHas(s,id))})).filter(r=>r.T.length&&r.T.length<A.length)};
 const fleetQ=id=>id==='double'?'Which stations are double houses?':`Which stations have ${FLEET[id][0]}?`;
 const fleetChk=c=>c.sel.size?`Check (${c.sel.size} picked)`:'Check';
-/* Closest station: a random call inside the district. Points inside cities SCCFD doesn't serve are skipped,
-   and so are toss-ups, where the 2nd closest station is nearly as close as the 1st. */
-function pipGeo(lon,lat,mp){let ins=false;for(const poly of mp)for(const r of poly)for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>lat)!==(yj>lat)&&lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)ins=!ins}return ins}
-function dueGen(n){const A=ST.filter(inBat),home=G.counties.find(c=>c.home),NO=G.places.filter(p=>!p.sccfd&&!p.cdp),out=[];
- for(let tries=0;out.length<n&&tries<3000;tries++){const s=A[Math.floor(Math.random()*A.length)],r=.3+Math.random()*2.4,a=Math.random()*Math.PI*2,lat=s.lat+r/69*Math.cos(a),lon=s.lon+r/(69*Math.cos(lat*Math.PI/180))*Math.sin(a);
-  if(home&&!pipGeo(lon,lat,home.p))continue;if(NO.some(p=>pipGeo(lon,lat,p.p)))continue;
-  const pt={lat,lon},ds=ST.map(o=>({s:o,d:miles(pt,o)})).sort((x,y)=>x.d-y.d);
-  if(!A.includes(ds[0].s)||ds[1].d<ds[0].d*1.3||ds[0].d>4)continue;if(out.some(o=>miles(o.pt,pt)<.6))continue;
-  const[x,y]=P(lon,lat),town=G.places.find(p=>(p.sccfd||p.cdp)&&pipGeo(lon,lat,p.p));
-  out.push({pt:{lat,lon,x,y},t:ds[0].s,ds:ds.slice(0,4),town:town?town.name:'unincorporated county',choices:shuffle(ds.slice(0,4).map(o=>o.s))})}
- return out}
 const PLURAL={trauma:'adult trauma centers','stroke-comp':'comprehensive stroke centers',stemi:'STEMI centers',stroke:'stroke centers (primary or comprehensive)',burn:'burn centers','trauma-peds':'pediatric trauma centers'};
 const art=l=>{const w=/^[A-Z]{2}/.test(l)?l:l[0].toLowerCase()+l.slice(1);return(/^[aeiou]/i.test(w)?'an ':'a ')+w};
 function hospQs(){const H=PL.hospitals,qs=[];
@@ -1313,12 +1322,12 @@ const GAMES=[
  {id:'name',title:'Name that station',blurb:'One station is pinging. Which one is it?',how:['One station pulses on the map.','Pick its number and name from four choices.','The wrong answers are its nearest neighbors, so look closely.'],pool:()=>ST.filter(inBat),area:true},
  {id:'numbers',title:'Numbers & names',blurb:'72 is…? Seven Springs is…? Lock in the numbers.',how:['Half the questions give you a number, half give you a name.','Pick the match. The station lights up on the map as you go, so you build the picture while you drill.'],pool:()=>ST.filter(inBat),area:true},
  {id:'fleet',title:"Where's the fleet?",blurb:'Where are all the trucks? Tap every station that has one.',how:['We call a type of rig: trucks, rescues, Type 3s, tenders, chiefs and more.','Tap every station that houses one, then hit Check. Tap a station again to take it back.','We don\'t tell you how many there are. Miss one or tap an extra and you lose credit.','Reserve units don\'t count either way.'],pool:fleetPool,area:true},
- {id:'due',title:'Closest station',blurb:'A call drops on the map. Which station is closest?',how:['A call drops somewhere in the district. The stations are hidden.','Pick the closest station from four choices.','Closest means straight-line distance on the map, not drive time.'],pool:()=>dueGen(15),counts:[5,10,15],area:true},
+ {id:'area',title:'Whose area is this?',blurb:'A hazard, landmark or bit of history. Name the town.',how:['We give you a clue about one of the towns we protect: a hazard, a landmark or a bit of history.','Pick the town from four choices.','Every clue comes from the town pages under Learn.'],pool:()=>DI.towns.flatMap(t=>t.clues.map(clue=>({t,clue})))},
  {id:'find',title:'Find it on the map',blurb:'Hospitals, schools, parks and peaks. Pin it.',how:['We name a place: a hospital, high school, park, peak or landmark.','Tap the map where it is. Scored the same way as Drop the pin.'],pool:()=>findPool(setup.cat),opt:'cat',pts:true},
  {id:'hosp',title:'Hospital designations',blurb:'Trauma, burn, stroke, STEMI. Who has what?',how:['Questions like "Which of these is a burn center?" or "How many STEMI centers are in the county?"'],pool:hospQs}];
 const GI=Object.fromEntries(GAMES.map(g=>[g.id,g]));
 const ILL={"pin": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><path class=\"il-road\" stroke-width=\"3\" d=\"M-5 64C40 50 72 72 165 30\"/><path class=\"il-road\" stroke-width=\"2\" d=\"M28-5L62 90M120-5l-18 95\"/><circle class=\"il-mut\" cx=\"108\" cy=\"58\" r=\"3.2\"/><path class=\"il-dash\" d=\"M108 58Q95 40 80 44\"/><g class=\"pinbob\"><path class=\"il-red\" d=\"M80 46c-6.5-7.5-9.8-11.3-9.8-16a9.8 9.8 0 0 1 19.6 0c0 4.7-3.3 8.5-9.8 16z\"/><circle cx=\"80\" cy=\"30\" r=\"3.6\" fill=\"var(--home)\"/></g>", "name": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><path class=\"il-road\" stroke-width=\"2.5\" d=\"M-5 30C50 40 90 20 165 52\"/><circle class=\"il-mut\" cx=\"30\" cy=\"54\" r=\"5\"/><circle class=\"il-mut\" cx=\"56\" cy=\"24\" r=\"5\"/><circle class=\"il-mut\" cx=\"120\" cy=\"22\" r=\"5\"/><circle class=\"il-mut\" cx=\"132\" cy=\"62\" r=\"5\"/><circle class=\"il-mut\" cx=\"62\" cy=\"64\" r=\"5\"/><circle class=\"il-ring\" cx=\"94\" cy=\"46\" r=\"8\"/><circle class=\"il-red\" cx=\"94\" cy=\"46\" r=\"8\"/><text x=\"94\" y=\"50.5\" text-anchor=\"middle\" style=\"font:700 11px Barlow Semi Condensed;fill:#fff\">?</text>", "numbers": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><rect class=\"il-card\" x=\"18\" y=\"20\" width=\"46\" height=\"44\" rx=\"8\"/><text class=\"il-txt\" x=\"41\" y=\"50\" text-anchor=\"middle\">72</text><path class=\"il-arrow\" d=\"M72 36h18m-5-5 5 5-5 5M90 50H72m5-5-5 5 5 5\"/><rect class=\"il-card\" x=\"98\" y=\"20\" width=\"46\" height=\"44\" rx=\"8\"/><rect class=\"il-mut\" x=\"106\" y=\"32\" width=\"30\" height=\"5\" rx=\"2.5\"/><rect class=\"il-mut\" x=\"106\" y=\"42\" width=\"22\" height=\"5\" rx=\"2.5\" opacity=\".6\"/>", "fleet": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><path class=\"il-road\" stroke-width=\"2\" d=\"M0 71h160\"/><rect class=\"il-truck\" x=\"20\" y=\"36\" width=\"98\" height=\"27\" rx=\"3\"/><path class=\"il-truck\" d=\"M118 63V40h13l11 11v12z\"/><path class=\"il-win\" d=\"M121 43h9l8 8h-17z\"/><rect class=\"il-red\" x=\"20\" y=\"51\" width=\"122\" height=\"4\"/><path d=\"M24 33h86M24 29h86M30 29v4M42 29v4M54 29v4M66 29v4M78 29v4M90 29v4M102 29v4\" stroke=\"var(--mkline)\" stroke-width=\"1.6\"/><rect class=\"il-red\" x=\"121\" y=\"37\" width=\"10\" height=\"3\" rx=\"1\"/><circle class=\"il-wheel\" cx=\"42\" cy=\"64\" r=\"7\"/><circle class=\"il-wheel\" cx=\"100\" cy=\"64\" r=\"7\"/><circle class=\"il-wheel\" cx=\"128\" cy=\"64\" r=\"7\"/>", "find": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><path class=\"il-mut\" d=\"M8 72L48 22l24 30 14-18 40 38z\"/><path d=\"M48 22l-8 10 5-1 3 4 3-4 5 1z\" fill=\"var(--panel2)\"/><g color=\"var(--k-venue)\"><use href=\"#g-venue\" x=\"116\" y=\"12\" width=\"22\" height=\"22\"/></g><g transform=\"translate(136 56)\"><rect x=\"-9\" y=\"-9\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#f4f4f1\"/><path d=\"M-3.6-4.4v8.8M3.6-4.4v8.8M-3.6 0h7.2\" fill=\"none\" stroke=\"#6a737c\" stroke-width=\"2.4\"/></g><g color=\"var(--k-school)\"><use href=\"#g-school\" x=\"96\" y=\"50\" width=\"18\" height=\"18\"/></g>", "hosp": "<rect class=\"il-bg\" width=\"160\" height=\"84\"/><g transform=\"translate(80 42)\"><circle class=\"il-ring\" r=\"24\"/><rect x=\"-22\" y=\"-22\" width=\"44\" height=\"44\" rx=\"10\" fill=\"#f4f4f1\"/><path d=\"M-8-10v20M8-10v20M-8 0h16\" fill=\"none\" stroke=\"#6a737c\" stroke-width=\"5\"/></g><g style=\"font:700 12px Barlow Semi Condensed\"><circle cx=\"128\" cy=\"26\" r=\"11\" class=\"il-card\"/><text x=\"128\" y=\"30\" text-anchor=\"middle\" fill=\"var(--ink)\">I</text><circle cx=\"32\" cy=\"58\" r=\"11\" class=\"il-card\"/><text x=\"32\" y=\"62\" text-anchor=\"middle\" fill=\"var(--ink)\">C</text></g>"};
-ILL.due='<rect class="il-bg" width="160" height="84"/><path class="il-road" stroke-width="3" d="M-5 58C40 44 90 66 165 26"/><path class="il-road" stroke-width="2" d="M44-5L70 90M118-5l-10 95"/><path class="miss" d="M86 40L128 62"/><circle class="il-mut" cx="40" cy="20" r="6"/><circle class="il-mut" cx="30" cy="68" r="6"/><circle class="il-mut" cx="142" cy="20" r="6"/><circle cx="128" cy="62" r="7.5" fill="var(--ok)"/><circle class="il-ring" cx="86" cy="40" r="10"/><circle class="il-red" cx="86" cy="40" r="10" stroke="#fff" stroke-width="1.8"/><use href="#g-flame" x="80" y="33.5" width="12" height="12" color="#fff"/>';
+ILL.area='<rect class="il-bg" width="160" height="84"/><path class="il-road" stroke-width="2" d="M-5 62C40 52 80 70 165 40"/><path d="M34 22l30-8 26 10 18-4 10 22-12 20-30 6-22-8-16 4-8-22z" fill="var(--red)" fill-opacity=".12" stroke="var(--red)" stroke-width="1.8"/><circle class="il-mut" cx="60" cy="38" r="5"/><circle class="il-mut" cx="92" cy="50" r="5"/><rect class="il-card" x="104" y="10" width="44" height="30" rx="6"/><text x="126" y="32" text-anchor="middle" style="font:700 20px Barlow Semi Condensed;fill:var(--ink)">?</text>';
 const illus=id=>`<svg viewBox="0 0 160 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ILL[id]}</svg>`;
 const setup={id:null,count:10,cat:'all'};
 let showNames=true;try{showNames=localStorage.getItem('fa-names')!=='0'}catch(e){}
@@ -1332,9 +1341,47 @@ const FLAME='<svg width="13" height="13"><use href="#g-flame"/></svg>';
 function tabSync(){if(state.mode==='study')try{localStorage.setItem('fa-seen-study','1')}catch(e){}let seen=false;try{seen=!!localStorage.getItem('fa-seen-study')}catch(e){}$('#tabs [data-mode=study]').classList.toggle('new',!seen);for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode))}
 function setMode(m){if(m==='skills')return skOpen(SK.key);state.mode=m;document.body.dataset.mode=m;tabSync();state.sel=null;state.place=null;state.hf=null;state.game=null;setup.id=null;
  if(m==='study'){state.uf=null;ufSync();renderStudy();setHash('study');fitShown();if(isMob())setSheet(snaps()[1])}else{renderOverview();setHash(state.bat?state.bat.toLowerCase():'');fitShown()}}
-function renderStudy(){setup.id=null;
- enter(`<p class="dept">Study</p><h1>Learn the county</h1><p class="area">Quick games on the real map. Pick one, choose how many, go.</p>
- <div class="cards">${GAMES.map(G=>{const b=best('fa-best2-'+G.id+(G.id==='find'?'-all':''));return`<button class="game" data-game="${G.id}"><span class="ill">${illus(G.id)}</span><strong>${esc(G.title)}</strong><span class="bl">${esc(G.blurb)}</span>${b?`<small>Best ${b}%</small>`:''}</button>`}).join('')}</div>`)}
+const QGROUPS=[['Stations',['pin','name','numbers']],['Apparatus',['fleet']],['Towns & areas',['area']],['Places on the map',['find']],['Hospitals',['hosp']]];
+let stab='learn';try{stab=localStorage.getItem('fa-stab')||'learn'}catch(e){}
+const gameCard=G=>{const b=best('fa-best2-'+G.id+(G.id==='find'?'-all':''));return`<button class="game" data-game="${G.id}"><span class="ill">${illus(G.id)}</span><strong>${esc(G.title)}</strong><span class="bl">${esc(G.blurb)}</span>${b?`<small>Best ${b}%</small>`:''}</button>`};
+const segHTML=()=>`<div class="pills seg">${[['learn','Learn'],['quiz','Quiz']].map(([k,l])=>`<button data-stab="${k}" aria-pressed="${stab===k}">${l}</button>`).join('')}</div>`;
+function renderStudy(){setup.id=null;state.town=null;
+ if(stab==='learn'){enter(`<p class="dept">Study</p><h1>Know your district</h1><p class="area">Read up on the towns and station areas, then test yourself under Quiz.</p>${segHTML()}
+  <h3>Towns we protect</h3>${DI.towns.map(t=>townRow(t)).join('')}
+  <h3>Station areas</h3><button class="row" data-act="risk"><span class="badge rkb">!</span><span><strong>Risk ratings by station</strong><em>Low to maximum, for seven kinds of calls</em></span><span class="codes">71–85</span></button>
+  <p class="sub" style="margin-top:14px">South County (Stations 67–70) isn't in here yet.</p>`);sched();return}
+ enter(`<p class="dept">Study</p><h1>Test yourself</h1><p class="area">Pick what you want to check, choose how many, go.</p>${segHTML()}
+ ${QGROUPS.map(([lab,ids])=>`<h3>${esc(lab)}</h3><div class="cards">${ids.map(id=>gameCard(GI[id])).join('')}</div>`).join('')}`);sched()}
+/* Learn: towns and station risk */
+let DI={towns:[],risk:{},riskCats:[],riskLevels:[]},TOWN={},townOf={};
+const RAB={structure:'Str',nonstructure:'Non',ems:'EMS',rescue:'Res',hazmat:'Haz',wildland:'WL',disaster:'Dis'};
+const tAbbr=t=>{const w=(t.short||t.name).split(/\s+/);return w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)};
+const townRow=(t,extra)=>`<button class="row" data-town="${t.id}"><span class="badge">${esc(tAbbr(t))}</span><span><strong>${esc(t.name)}</strong><em>${esc(extra??(t.challenges[0]||t.notes[0]))}</em></span><span class="codes">${t.stations.join(' · ')}</span></button>`;
+const rkChip=v=>`<i class="rk rk${DI.riskLevels.indexOf(v)}" title="${esc(v)}">${v==='Maximum'?'Max':esc(v[0])}</i>`;
+const hiRisk=n=>{const r=DI.risk[n];if(!r)return'';const hi=DI.riskCats.filter(c=>r[c.id]==='High'||r[c.id]==='Maximum').map(c=>(r[c.id]==='Maximum'?'Max ':'')+c.short);return hi.length?'High: '+hi.join(', '):'No high ratings'};
+const geoOf=t=>G.places.find(p=>p.name===t.geo);
+function fitTown(t){const pts=t.stations.map(n=>[byNum[n].x,byNum[n].y]),g=geoOf(t);if(g)for(const poly of g.p)for(const[lon,lat]of poly[0])pts.push(P(lon,lat));const v=boundsView(pts,isMob()?36:64);v.k=Math.min(v.k,fitK*9);flyTo(v)}
+let townKey=null;
+function townOutline(){const g=state.game,t=state.mode!=='study'?null:g?(g.id==='area'&&g.phase==='reveal'?g.cur.t:null):TOWN[state.town];const k=t?t.id:null;if(k===townKey)return;townKey=k;const el=$('#townG');if(!el)return;const geo=t&&geoOf(t);el.innerHTML=geo?path('town-ol',poly(geo.p)):''}
+const townOff=s=>state.mode==='study'&&!state.game&&state.town&&TOWN[state.town]&&!TOWN[state.town].stations.includes(s.num);
+function openTown(id){if(state.mode!=='study'){stab='learn';setMode('study')}renderTown(id)}
+function renderTown(id){const t=TOWN[id];if(!t)return;state.town=id;setup.id=null;const i=DI.towns.indexOf(t),N=DI.towns.length;
+ enter(`<div class="crumbs"><button data-act="learnhome">← Learn</button><span class="nav"><button data-town="${DI.towns[(i+N-1)%N].id}" aria-label="Previous town">‹</button><button data-town="${DI.towns[(i+1)%N].id}" aria-label="Next town">›</button></span></div>
+ <p class="dept">${esc(t.kind)}</p><h1>${esc(t.name)}</h1>
+ <div class="keyfacts kf2 tf">${t.facts.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+ ${t.challenges.length?`<h3>What makes it hard to protect</h3><ul class="facts">${t.challenges.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
+ <h3>Good to know</h3><ul class="facts">${t.notes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+ <h3>Stations</h3>${t.stations.map(n=>stationRow(byNum[n],hiRisk(n))).join('')}
+ <button class="next" data-game="area" style="margin-top:22px">Quiz: Whose area is this?</button>`);
+ setHash('town-'+id);fitTown(t);sched();if(isMob())setSheet(snaps()[1])}
+function openRisk(){if(state.mode!=='study'){stab='learn';setMode('study')}renderRisk()}
+function renderRisk(){state.town=null;setup.id=null;const C=DI.riskCats;
+ const top=C.map(c=>{const hi=Object.keys(DI.risk).filter(n=>DI.risk[n][c.id]==='High'||DI.risk[n][c.id]==='Maximum');return`<li><b>${esc(c.label)}:</b> ${hi.length?hi.map(n=>DI.risk[n][c.id]==='Maximum'?`<b class="mx">${n} (max)</b>`:n).join(', '):'none rated high'}</li>`}).join('');
+ enter(`<div class="crumbs"><button data-act="learnhome">← Learn</button></div><p class="dept">Station areas</p><h1>Risk ratings</h1><p class="area">How each station's area rates for seven kinds of calls, from low to maximum.</p>
+ <table class="rtab"><thead><tr><th></th>${C.map(c=>`<th title="${esc(c.label)}">${RAB[c.id]}</th>`).join('')}</tr></thead><tbody>${Object.keys(DI.risk).map(n=>`<tr><td><button data-n="${n}"><b>${n}</b><span>${esc(byNum[n].name)}</span></button></td>${C.map(c=>`<td>${rkChip(DI.risk[n][c.id])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <p class="legend2">${C.map(c=>`${RAB[c.id]} = ${esc(c.label)}`).join(' · ')}<br>${rkChip('Low')} Low ${rkChip('Moderate')} Moderate ${rkChip('High')} High ${rkChip('Maximum')} Maximum</p>
+ <h3>Rated high or maximum</h3><ul class="facts">${top}</ul>`);
+ setHash('risk');fitTo(Object.keys(DI.risk).map(n=>byNum[n]));sched();if(isMob())setSheet(snaps()[1])}
 function openSetup(id){setup.id=id;renderSetup();if(isMob())setSheet(snaps()[2])}
 function renderSetup(){const G=GI[setup.id],n=G.pool().length;if(G.counts&&!G.counts.includes(setup.count))setup.count=10;const opts=G.counts||[5,10].filter(c=>c<n),cnt=G.counts?setup.count:setup.count==='all'||setup.count>=n?'all':setup.count,b=best(bestKey());
  enter(`<div class="crumbs"><button data-act="studyhome">← Study</button></div><div class="hero-ill">${illus(G.id)}</div><h1>${esc(G.title)}</h1>
@@ -1350,11 +1397,12 @@ function startGame(){const G=GI[setup.id],pool=G.pool(),n=setup.count==='all'?po
  else if(G.id==='name')rounds=picked.map(t=>({t,choices:shuffle([t,...near3(t,ST)])}));
  else if(G.id==='numbers')rounds=picked.map((t,i)=>({t,dir:i%2?'name':'num',choices:shuffle([t,...near3(t,ST)])}));
  else if(G.id==='fleet')rounds=picked.map(r=>({...r,sel:new Set()}));
+ else if(G.id==='area')rounds=picked.map(r=>({...r,choices:shuffle([r.t,...shuffle(DI.towns.filter(o=>o!==r.t)).slice(0,3)])}));
  else rounds=picked;
  let Dm=5;if(G.pts){const xs=pool.map(p=>p.lon),ys=pool.map(p=>p.lat);Dm=Math.max(5,miles({lat:Math.min(...ys),lon:Math.min(...xs)},{lat:Math.max(...ys),lon:Math.max(...xs)}))}
  state.sel=null;state.place=null;state.game={id:G.id,rounds,i:0,score:0,perf:0,log:[],D:Dm,streak:0};askRound()}
 function askRound(){const g=state.game;g.cur=g.rounds[g.i];g.phase='ask';renderGame();if(isMob()){setSheet(g.cur.choices?370:240);setTimeout(()=>{if(state.game===g&&g.phase==='ask')frameRound(g)},320)}else frameRound(g)}
-function frameRound(g){if(g.id==='due'){const p=g.cur.pt,d=40;flyTo(boundsView([[p.x-d,p.y-d],[p.x+d,p.y+d]],isMob()?40:70));return}if(g.id==='hosp'){const t=boundsView(PL.hospitals.map(h=>[h.x,h.y]),isMob()?40:70);flyTo(t)}else if(g.id==='find')flyTo(boundsView(GI.find.pool().map(p=>[p.x,p.y]),isMob()?40:70));else if(g.cur.choices&&g.cur.t&&g.cur.t.num){const pts=[g.cur.t,...near3(g.cur.t,ST.filter(inBat)).slice(0,4)].map(o=>[o.x,o.y]),t=boundsView(pts,isMob()?70:110);t.k=Math.min(t.k,fitK*6);flyTo(t)}else fitShown()}
+function frameRound(g){if(g.id==='hosp'){const t=boundsView(PL.hospitals.map(h=>[h.x,h.y]),isMob()?40:70);flyTo(t)}else if(g.id==='find')flyTo(boundsView(GI.find.pool().map(p=>[p.x,p.y]),isMob()?40:70));else if(g.cur.choices&&g.cur.t&&g.cur.t.num){const pts=[g.cur.t,...near3(g.cur.t,ST.filter(inBat)).slice(0,4)].map(o=>[o.x,o.y]),t=boundsView(pts,isMob()?70:110);t.k=Math.min(t.k,fitK*6);flyTo(t)}else fitShown()}
 function gameTap(e){const g=state.game;if(!g||g.phase!=='ask')return;
  if(g.id==='pin'||g.id==='find'){const r=svg.getBoundingClientRect(),t=T(),wx=(e.clientX-r.left-t.tx)/t.k,wy=(e.clientY-r.top-t.ty)/t.k;g.cur.guess={x:wx,y:wy,lon:wx/CX+LON0,lat:LAT0-wy/1000};reveal()}
  else if(g.id==='fleet'){const r=svg.getBoundingClientRect(),t=T();let best=null,bd=26;for(const o of ST.filter(inBat)){const d=Math.hypot(o.x*t.k+t.tx-(e.clientX-r.left),o.y*t.k+t.ty-(e.clientY-r.top));if(d<bd){bd=d;best=o}}if(!best)return;const n=best.num,S=g.cur.sel;S.has(n)?S.delete(n):S.add(n);const b=$('#fchk');if(b)b.textContent=fleetChk(g.cur);sched()}}
@@ -1363,7 +1411,7 @@ function reveal(){const g=state.game,c=g.cur;g.phase='reveal';c.t0=performance.n
  else if(g.id==='fleet'){const tn=new Set(c.T.map(s=>s.num));c.hit=[...c.sel].filter(n=>tn.has(n));c.miss=c.T.filter(s=>!c.sel.has(s.num));c.bad=[...c.sel].filter(n=>!tn.has(n)&&!fleetRes(byNum[n],c.id)).map(n=>byNum[n]);c.neu=[...c.sel].filter(n=>fleetRes(byNum[n],c.id)).map(n=>byNum[n]);
   c.ok=!c.miss.length&&!c.bad.length;g.score+=Math.max(0,(c.hit.length-c.bad.length)/c.T.length);if(c.ok)g.perf++;g.streak=c.ok?g.streak+1:0;g.log.push({c,ok:c.ok})}
  else{c.ok=c.kind==='count'?c.pick===c.n:c.pick===c.t;if(c.ok)g.score++;g.streak=c.ok?g.streak+1:0;g.log.push({c,ok:c.ok})}
- if(g.id==='due'){const tv=boundsView([c.pt,c.t,c.pick].filter(Boolean).map(o=>[o.x,o.y]),isMob()?60:110);tv.k=Math.min(tv.k,fitK*6);flyTo(tv)}
+ if(g.id==='area')fitTown(c.t);
  renderGame();if(isMob())setSheet(c.choices||g.id==='fleet'?440:330);sched()}
 function nextRound(){const g=state.game;if(!g)return;g.i++;if(g.i<g.rounds.length)return askRound();
  g.phase='done';const n=g.rounds.length,G=GI[g.id];g.pct=Math.round(100*(G.pts?g.score/(5000*n):g.score/n));track('game_finished',{game:G.id,game_title:G.title,questions:n,score_pct:g.pct});const b=best(bestKey());g.newBest=b>0&&g.pct>b&&n>=5;if(g.pct>b&&n>=5)try{localStorage.setItem(bestKey(),g.pct)}catch(e){}
@@ -1375,7 +1423,7 @@ function feedback(g,c){const t=c.t;
  let msg;
  if(g.id==='fleet'){const ls=c.T.map(s=>`${s.num} ${esc(s.name)} (${fleetUnits(s,c.id).map(uCode).join(', ')})`);
   msg=`${esc(FLEET[c.id][1])}: ${ls.join(' · ')}.`+(c.miss.length?` You missed ${c.miss.map(s=>s.num).join(', ')}.`:'')+(c.bad.length?` ${c.bad.map(s=>s.num).join(', ')} ${c.bad.length>1?"don't":"doesn't"} have one.`:'')+(c.neu.length?` ${c.neu.map(s=>`${s.num} only has a reserve (${unitsFor(s,c.id).map(uCode).join(', ')})`).join('; ')}, so it didn't count either way.`:'')}
- else if(g.id==='due'){const d0=c.ds[0].d,o=c.ds.find(x=>x.s===c.pick);msg=(c.ok?'':`Station ${c.pick.num} is ${o.d.toFixed(1)} mi out. `)+`Station ${t.num}, ${esc(t.name)}, is closest at ${d0.toFixed(1)} mi.`}
+ else if(g.id==='area')msg=(c.ok?'':`Not ${esc(c.pick.name)}. `)+`That's ${esc(t.name)}: Station${t.stations.length>1?'s':''} ${t.stations.join(', ')}.`;
  else if(g.id==='hosp')msg=c.kind==='count'?`There ${c.n===1?'is':'are'} ${c.n}: ${PL.hospitals.filter(h=>h.des.includes(c.k)).map(h=>esc(h.short)).join(', ')}.`:`${esc(t.name)} is ${art(PL.designations[c.k].label)}${c.k==='trauma'&&t.trauma?' ('+esc(t.trauma)+')':''}.`;
  else msg=`Station ${t.num} is ${esc(t.name)}.`;
  return`<div class="fb ${c.ok?'ok':'bad'}"><span class="ic">${c.ok?'✓':'✕'}</span><div><b>${c.ok?['Correct','Nailed it','Yep','That\'s the one'][g.i%4]:['Not quite','Close, but no','Nope'][g.i%3]}</b><span>${msg}</span></div></div>`}
@@ -1386,7 +1434,7 @@ function renderGame(){const g=state.game,G=GI[g.id],c=g.cur,n=g.rounds.length,as
   h+=`<p class="dept">${esc(G.title)}</p><h1 class="prompt sm">${headline(g.pct)}</h1><div class="final"><b class="count" data-to="${g.id==='fleet'?g.perf:g.score}">0</b><span>${G.pts?`of ${max.toLocaleString()} points`:g.id==='fleet'?`of ${n} perfect`:`of ${n} right`} · ${g.pct}%${g.newBest?' · new best':''}</span></div>`;
   h+=`<div class="strip">${g.log.map(x=>G.pts?`<i style="height:${Math.max(6,x.p/50)}%" title="${x.p}"></i>`:`<i class="${x.ok?'ok':'bad'}"></i>`).join('')}</div>`;
   if(G.pts){const rows=[...g.log].sort((a,b)=>b.d-a.d).slice(0,5);h+=`<h3>Biggest misses</h3>`+rows.map(x=>x.t.num?stationRow(x.t,fmtMi(x.d)+' off'):`<button class="row" data-place="${x.t.id}"><span class="badge">${x.t.des?'H':'·'}</span><span><strong>${esc(x.t.name)}</strong><em>${fmtMi(x.d)} off</em></span><span></span></button>`).join('')}
-  else{const miss=g.log.filter(x=>!x.ok);h+=miss.length?`<h3>Review these</h3>`+miss.map(({c:q})=>g.id==='fleet'?`<p class="rv">${esc(FLEET[q.id][1])}: <b>${q.T.map(s=>s.num).join(', ')}</b></p>`:q.t&&q.t.num?stationRow(q.t,g.id==='due'?'Closest to a call in '+q.town:'Station '+q.t.num+' · '+q.t.name):q.kind==='count'?`<p class="rv">${esc(PLURAL[q.k][0].toUpperCase()+PLURAL[q.k].slice(1))}: <b>${q.n}</b></p>`:`<button class="row" data-place="${q.t.id}"><span class="badge">H</span><span><strong>${esc(q.t.name)}</strong><em>${esc(PL.designations[q.k].label)}</em></span><span></span></button>`).join(''):`<p class="area" style="margin-top:14px">Clean sweep.</p>`}
+  else{const miss=g.log.filter(x=>!x.ok);h+=miss.length?`<h3>Review these</h3>`+miss.map(({c:q})=>g.id==='fleet'?`<p class="rv">${esc(FLEET[q.id][1])}: <b>${q.T.map(s=>s.num).join(', ')}</b></p>`:g.id==='area'?townRow(q.t,q.clue):q.t&&q.t.num?stationRow(q.t,'Station '+q.t.num+' · '+q.t.name):q.kind==='count'?`<p class="rv">${esc(PLURAL[q.k][0].toUpperCase()+PLURAL[q.k].slice(1))}: <b>${q.n}</b></p>`:`<button class="row" data-place="${q.t.id}"><span class="badge">H</span><span><strong>${esc(q.t.name)}</strong><em>${esc(PL.designations[q.k].label)}</em></span><span></span></button>`).join(''):`<p class="area" style="margin-top:14px">Clean sweep.</p>`}
   h+=`<div class="acts"><button class="sv" data-act="again">Play again</button><button data-act="studyhome">Back to Study</button></div>`;
   enter(h);countUp();return}
  h+=`<div class="bar2"><i style="width:${((g.i+(ask?0:1))/n*100).toFixed(1)}%"></i></div><p class="dept">${esc(G.title)}</p>`;
@@ -1394,7 +1442,7 @@ function renderGame(){const g=state.game,G=GI[g.id],c=g.cur,n=g.rounds.length,as
  if(g.id==='pin')h+=`<h1 class="prompt">Station ${t.num}${showNames||!ask?`<span>${esc(t.name)}</span>`:''}</h1>`;
  if(g.id==='find')h+=`<h1 class="prompt">${esc(t.name)}<span>${t.des?'Hospital':esc(KIND1[t.kind])}${ask?'':' · '+esc(t.city)}</span></h1>`;
  if(g.id==='fleet')h+=`<h1 class="prompt sm">${esc(fleetQ(c.id))}</h1>`+(c.id==='double'?'<p class="area">Two or more companies staffed daily: engine, truck, rescue or haz mat.</p>':'');
- if(g.id==='due')h+=`<h1 class="prompt sm">Which station is closest?<span>Call in ${esc(c.town)}</span></h1>`+choicesHTML(c,ask,o=>`<b>${o.num}</b>${esc(o.name)}`);
+ if(g.id==='area')h+=`<h1 class="prompt sm">Whose area is this?</h1><p class="clue">${esc(c.clue)}</p>`+choicesHTML(c,ask,o=>`<b class="nm">${esc(o.short||o.name)}</b>`);
  if(g.id==='name')h+=`<h1 class="prompt sm">Which station is lit up?</h1>`+choicesHTML(c,ask,o=>`<b>${o.num}</b>${esc(o.name)}`);
  if(g.id==='numbers')h+=(c.dir==='num'?`<h1 class="prompt sm">Station ${t.num} is…</h1>`:`<h1 class="prompt sm">${esc(t.name)} is Station…</h1>`)+choicesHTML(c,ask,o=>c.dir==='num'?`<b class="nm">${esc(o.name)}</b>`:`<b>${o.num}</b>`);
  if(g.id==='hosp')h+=(c.kind==='which'?`<h1 class="prompt sm">Which of these is ${esc(art(PL.designations[c.k].label))}?</h1>`+choicesHTML(c,ask,o=>`<b class="nm">${esc(o.name)}</b>`):`<h1 class="prompt sm">How many ${esc(PLURAL[c.k])} are in the county?</h1>`+choicesHTML(c,ask,o=>`<b>${o}</b>`));
@@ -1462,6 +1510,10 @@ qIn.addEventListener('blur',()=>setTimeout(()=>resBox.classList.remove('on'),120
 /* panel clicks */
 pbody.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const g=state.game,a=t.dataset.act;
  if(t.dataset.game)return openSetup(t.dataset.game);
+ if(t.dataset.stab){stab=t.dataset.stab;try{localStorage.setItem('fa-stab',stab)}catch(e){}return renderStudy()}
+ if(t.dataset.town){if(state.game)state.game=null;return openTown(t.dataset.town)}
+ if(a==='risk')return openRisk();
+ if(a==='learnhome'){stab='learn';renderStudy();fitShown();if(isMob())setSheet(snaps()[1]);return}
  if(t.dataset.count){setup.count=t.dataset.count==='all'?'all':+t.dataset.count;return renderSetup()}
  if(t.dataset.cat){setup.cat=t.dataset.cat;return renderSetup()}
  if(t.dataset.ch!=null){if(g&&g.phase==='ask'){g.cur.pick=g.cur.choices[+t.dataset.ch];reveal()}return}
@@ -1650,8 +1702,8 @@ skEl.addEventListener('click',e=>{const t=e.target.closest('[data-skk],[data-skt
 matchMedia('(max-width:760px)').addEventListener('change',()=>{if(state.mode==='skills'&&SK.d)skRender()});
 skEl.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.matches('.skst')){e.preventDefault();e.target.click();const n=skEl.querySelector(`.skst[data-sks="${e.target.dataset.sks}"]`);if(n)n.focus()}});
 
-Promise.all(['data/stations.json','data/geo.json','data/places.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})))
- .then(([d,g,pl])=>{D=d;G=g;PL=pl;for(const p of [...PL.hospitals,...PL.landmarks]){[p.x,p.y]=P(p.lon,p.lat);PI[p.id]=p}for(const f of D.facilities)if(f.atStation==null&&!f.lat)f.skip=1;init()})
+Promise.all(['data/stations.json','data/geo.json','data/places.json','data/district.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})))
+ .then(([d,g,pl,di])=>{D=d;G=g;PL=pl;DI=di;for(const t of DI.towns){TOWN[t.id]=t;for(const n of t.stations)townOf[n]=t}for(const p of [...PL.hospitals,...PL.landmarks]){[p.x,p.y]=P(p.lon,p.lat);PI[p.id]=p}for(const f of D.facilities)if(f.atStation==null&&!f.lat)f.skip=1;init()})
  .catch(err=>{pbody.innerHTML=`<p class="err">Couldn't load the atlas data (${esc(err.message)}).</p>`});
 }
 /* saves a copy of the app in the background for fast repeat visits and weak signal (see sw.js) */
