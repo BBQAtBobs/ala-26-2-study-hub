@@ -922,7 +922,7 @@ const UFS=[
  {id:'usar',g:'sp',label:'USAR',long:'Urban Search & Rescue',c:'usar',unit:u=>u.type==='usar'},
  {id:'hazmat',g:'sp',label:'Haz Mat',c:'hazmat',unit:u=>u.type==='hazmat'},
  {id:'breathing',g:'sp',label:'Breathing support',chip:'Breathing',c:'breathing',unit:u=>u.type==='breathing'},
- {id:'sotf',g:'sp',label:'Special Ops',long:'Special Operations Task Force',chip:'Special Ops',c:'sotf',def:'Truck 85, Rescue 83, Engine 72 and Haz Mat 72 make up the Special Operations Task Force. Haz Mat 72 is also an OES Type 1 resource.',unit:u=>!!u.sotf},
+ {id:'sotf',g:'sp',label:'Special Ops',long:'Special Operations program',chip:'Special Ops',c:'sotf',def:'The Special Operations program is Truck 85, USAR 85, Rescue 83, Engine 72, Haz Mat 72 and Breathing Support 72. A battalion chief joins them when requested.',unit:u=>!!u.sotf},
  {id:'type3',g:'wl',label:'Type 3',long:'Type 3 wildland engines',c:'wild3',wild:1,unit:u=>eSeries(u)==='type3'},
  {id:'type6',g:'wl',label:'Type 6',long:'Type 6 wildland engines',c:'wild6',wild:1,unit:u=>eSeries(u)==='type6'},
  {id:'tender',g:'wl',label:'Water tenders',chip:'Tenders',c:'tender',unit:u=>u.type==='tender'},
@@ -1109,7 +1109,7 @@ function renderUnits(){const ss=ST.filter(shown).sort((a,b)=>ufLevel(b)-ufLevel(
  h+=`<div class="key"><span><i></i>Staffed daily</span><span><i class="xs"></i>Cross-staffed or reserve</span></div>`;
  h+=ss.length?ss.map(urow).join(''):`<p class="area">None${state.bat?' in this battalion':''}.</p>`;
  if(D.meta.movesNote)h+=`<p class="note">${esc(D.meta.movesNote)}</p>`;
- h+=`<div class="acts"><button data-act="clearuf">Clear filter</button></div>`+srcHTML(state.uf.includes('sotf')?['facilities','sotf']:['facilities']);
+ h+=`<div class="acts"><button data-act="clearuf">Clear filter</button></div>`+srcHTML(['facilities']);
  enter(h)}
 let ptab='stations';try{ptab=localStorage.getItem('fa-ptab')||'stations'}catch(e){}
 function renderOverview(){
@@ -1146,7 +1146,7 @@ const b=BAT[state.bat],ss=b.stations.map(n=>byNum[n]);
   h+=`<div class="tiles">${HG.map(([g,ks])=>`<p class="tg">${g}</p>`+ks.map(([k,l])=>`<button class="tile ht" data-thf="${k}" aria-pressed="${state.hf===k}"><b>${l}</b><small>${cnt(k)} of ${PL.hospitals.length} hospitals</small></button>`).join('')).join('')}</div>
   <p class="tg" style="margin:18px 0 2px">${state.hf?`${esc(HFL[state.hf]||'Matching')} first`:'All hospitals'}</p>`;
   h+=`<div class="hl">${H.map(x=>{const t=[x.des.includes('trauma')?'Trauma '+(x.trauma||'').replace('Level ',''):'',x.des.includes('burn')?'Burn':'',x.des.includes('stroke-comp')?'Comp. stroke':x.des.includes('stroke')?'Stroke':'',x.des.includes('stemi')?'STEMI':'',x.des.includes('peds-adv')?'Adv. peds':''].filter(Boolean);return`<button class="row${state.hf&&!x.des.includes(state.hf)?' dim':''}" data-place="${x.id}"><span class="badge hb">H</span><span><strong>${esc(x.short)}</strong><em>${esc(t.join(' · ')||x.city)}</em></span><span></span></button>`}).join('')}</div><div class="acts"><button data-act="hosps">Full designation table →</button></div>`}
- h+=`</div><button class="promo sec" data-act="study"><span class="pi"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3.5"/><circle cx="10" cy="10" r=".6" fill="currentColor"/></svg></span><span><b>Study mode</b><small>Drop the pin, name that station, where's the rig.</small></span><span class="arr">→</span></button>`+srcHTML(ptab==='apparatus'?['facilities','ar2025','suppression','sotf']:['facilities','ar2025','suppression']);
+ h+=`</div><button class="promo sec" data-act="study"><span class="pi"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3.5"/><circle cx="10" cy="10" r=".6" fill="currentColor"/></svg></span><span><b>Study mode</b><small>Drop the pin, name that station, where's the rig.</small></span><span class="arr">→</span></button>`+srcHTML(['facilities','ar2025','suppression']);
  enter(h)}
 const openBats=new Set();
 pbody.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('bat')){d.open?openBats.add(d.dataset.bid):openBats.delete(d.dataset.bid)}},true);
@@ -1154,7 +1154,7 @@ const TAG={select:'Cross-staffed',tandem:'Tandem',reserve:'Reserve',unlisted:''}
 function renderStation(s){
  pushView({v:'station',n:s.num});
  const b=BAT[s.battalion],list=navList(),i=list.indexOf(s);
- const unitRow=u=>`<div class="unit"><span class="chip" style="--c:${uColor(u)}">${esc(uCode(u))}</span><span>${u.num||['antique','trailer'].includes(u.type)?esc(uName(u)):''}${u.note&&!['antique','trailer'].includes(u.type)?`<small>${esc(u.note)}</small>`:''}${u.sotf?`<small>Special Operations Task Force</small>`:''}</span><span class="staff">${u.status==='frontline'?(u.staff?u.staff+' on':''):esc(TAG[u.status]||'')}</span></div>`;
+ const unitRow=u=>`<div class="unit"><span class="chip" style="--c:${uColor(u)}">${esc(uCode(u))}</span><span>${u.num||['antique','trailer'].includes(u.type)?esc(uName(u)):''}${u.note&&!['antique','trailer'].includes(u.type)?`<small>${esc(u.note)}</small>`:''}${u.sotf?`<small>Special Operations</small>`:''}</span><span class="staff">${u.status==='frontline'?(u.staff?u.staff+' on':''):esc(TAG[u.status]||'')}</span></div>`;
  const staffed=s.units.filter(u=>u.status==='frontline'),other=s.units.filter(u=>!['frontline','antique'].includes(u.status)),ant=s.units.filter(u=>u.status==='antique');
  const near=ST.filter(o=>o!==s).map(o=>[o,miles(s,o)]).sort((a,c)=>a[1]-c[1]).slice(0,3);
  const photo=s.photo?`<figure class="photo"><img src="${esc(s.photo.src)}" alt="${esc(s.name)} Fire Station" loading="lazy"><figcaption>Photo: ${esc(s.photo.credit)}</figcaption></figure>`:'';

@@ -535,7 +535,8 @@
      "type": "breathing",
      "num": "72",
      "status": "tandem",
-     "note": "Runs in tandem with Haz Mat 72"
+     "note": "Runs in tandem with Haz Mat 72",
+     "sotf": true
     },
     {
      "type": "safety",
@@ -1014,6 +1015,14 @@
      "num": "23",
      "status": "antique",
      "note": "Engine 23, 1961 American LaFrance"
+    },
+    {
+     "type": "utility",
+     "status": "unlisted"
+    },
+    {
+     "type": "engine",
+     "status": "reserve"
     }
    ],
    "sources": [
@@ -1322,7 +1331,8 @@
     {
      "type": "usar",
      "num": "85",
-     "status": "select"
+     "status": "select",
+     "sotf": true
     },
     {
      "type": "utility",
