@@ -888,6 +888,18 @@ button.dname:hover{text-decoration:underline;text-underline-offset:3px;text-deco
 }
 @media (max-width:400px){.tabs button{padding:0 8px;font-size:14px}.brand{gap:6px}.tabs{margin-left:2px}}
 @media (max-width:359px){.brand b{display:none!important}}
+/* back: one look everywhere, pinned to the top of the panel while you scroll */
+.backbar,.crumbs .bkb{display:inline-flex;align-items:center;gap:6px;height:34px;min-height:0;padding:0 13px 0 9px;border:1px solid var(--rule2);border-radius:999px;background:var(--panel2);color:var(--ink);font:600 14.5px "Barlow Semi Condensed",sans-serif;letter-spacing:.01em}
+.backbar:hover,.crumbs .bkb:hover{border-color:var(--mkline);background:var(--hover);color:var(--ink)}
+.backbar svg,.crumbs .bkb svg{color:var(--red);transition:transform .2s}.backbar:hover svg,.crumbs .bkb:hover svg{transform:translateX(-2px)}
+.backbar{position:sticky;top:-10px;z-index:6;margin:-8px 0 14px;box-shadow:0 0 0 4px var(--panel)}
+.crumbs.bk{position:sticky;top:-22px;z-index:6;background:var(--panel);margin-top:-22px;padding:14px 0 10px;box-shadow:-22px 0 0 var(--panel),22px 0 0 var(--panel)}
+@media (max-width:760px){
+ .backbar{top:-4px;margin:-2px 0 10px;height:32px}
+ .crumbs.bk{top:-4px;margin-top:-4px;padding:4px 0 8px;box-shadow:-18px 0 0 var(--panel),18px 0 0 var(--panel)}
+ .crumbs .bkb{height:32px}
+ .backbar+.crumbs.st{margin-top:-42px}
+}
 /* where's the fleet: labeled stations */
 .flabs{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px 0 0;font-size:13px;color:var(--muted)}
 .flabs button{height:28px;padding:0 9px;border-radius:6px;border:1px solid transparent;color:var(--muted);font:600 13px "Barlow Semi Condensed",sans-serif}
@@ -1383,9 +1395,9 @@ function initFbar(){
 const hist=[];let restoring=false;
 function pushView(v){if(v.v!=='egg'&&state.egg){state.egg=null;hideCad();sched()}if(restoring||state.mode!=='map')return;const last=hist[hist.length-1];if(last&&JSON.stringify(last)===JSON.stringify(v))return;hist.push(v);if(hist.length>40)hist.shift()}
 const isRoot=v=>!v||(v.v==='overview'&&!v.bat&&!(v.uf&&v.uf.length));
-function viewLabel(v){if(!v||v.v==='overview')return v&&v.uf&&v.uf.length?ufLabel(v.uf):v&&v.bat?BAT[v.bat].name:'All stations';if(v.v==='station')return'Station '+v.n;if(v.v==='place')return PI[v.id]?(PI[v.id].short||PI[v.id].name):'Back';if(v.v==='egg')return v.k==='st0'?'Station 0':'Pet Peeve 1';return v.hf?HFL[v.hf]:'Hospitals'}
+function viewLabel(v){if(!v||v.v==='overview')return v&&v.uf&&v.uf.length?ufLabel(v.uf):v&&v.bat?BAT[v.bat].name:'All stations';if(v.v==='station')return'Station '+v.n;if(v.v==='place')return PI[v.id]?(PI[v.id].short||PI[v.id].name):'Back';if(v.v==='egg')return v.k==='st0'?'Station 0':'Pet Peeve 1';if(v.v==='dir')return'Directory';return v.hf?HFL[v.hf]:'Hospitals'}
 function goBack(){hist.pop();const v=hist.pop()||{v:'overview'};restoreView(v)}
-function restoreView(v){if(v.v==='egg')return showEgg(v.k,false,false);if(v.v==='station')return select(v.n);if(v.v==='place')return selectPlace(v.id);if(v.v==='hospitals'){state.hf=v.hf||null;return openHospitals()}
+function restoreView(v){if(v.v==='dir')return dirOpen();if(v.v==='egg')return showEgg(v.k,false,false);if(v.v==='station')return select(v.n);if(v.v==='place')return selectPlace(v.id);if(v.v==='hospitals'){state.hf=v.hf||null;return openHospitals()}
  state.sel=null;state.place=null;state.hf=null;state.bat=v.bat||null;state.uf=v.uf&&v.uf.length?[...v.uf]:null;renderFbar();renderOverview();setHash(ufHash());fitShown()}
 function leaveStudy(){if(state.mode==='study'){state.mode='map';state.game=null;document.body.dataset.mode='map';tabSync()}}
 function selectPlace(id){const p=PI[id];if(!p)return;leaveStudy();state.sel=null;state.place=p;if(p.des)layers.hosp=true;else{layers.lm=true;layers.kinds[p.kind]=true}syncLayers();renderPlace(p);setHash('place-'+id);
@@ -1397,7 +1409,7 @@ function setHF(k){state.hf=state.hf===k?null:k;renderHospitals();fitHosp();sched
 
 /* state changes */
 const navList=()=>ST.filter(shown).sort((a,b)=>a.num-b.num);
-function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}if(h&&h!==setHash.last){setHash.last=h;track('section_view',{section:h.split(/[-/]/)[0],page:h})}}
+function setHash(h){try{history.replaceState(history.state,'',h?'#'+h:location.pathname+location.search)}catch(e){}if(h&&h!==setHash.last){setHash.last=h;track('section_view',{section:h.split(/[-/]/)[0],page:h})}}
 function select(n,fly=true){const s=byNum[n];if(!s)return;state.place=null;state.hf=null;if(state.mode==='study'){state.mode='map';state.game=null;document.body.dataset.mode='map';tabSync()}if(state.bat&&s.battalion!==state.bat)state.bat=null;if(state.uf&&!ufLevel(s)){state.uf=null;ufSync()}state.sel=s;segSync();renderStation(s);setHash('station-'+n);
  midSheet();
  if(fly)flyTo({cx:s.x,cy:s.y,k:Math.min(Math.max(view.k,fitK*4.5),fitK*14)});else sched()}
@@ -1495,7 +1507,7 @@ function townOutline(){const g=state.game,t=state.mode!=='study'?null:g?(g.id===
 const townOff=s=>state.mode==='study'&&!state.game&&state.town&&TOWN[state.town]&&!TOWN[state.town].stations.includes(s.num);
 function openTown(id){if(state.mode!=='study'){stab='learn';setMode('study')}renderTown(id)}
 function renderTown(id){const t=TOWN[id];if(!t)return;state.town=id;setup.id=null;const i=DI.towns.indexOf(t),N=DI.towns.length;
- enter(`<div class="crumbs"><button data-act="learnhome">← Learn</button><span class="nav"><button data-town="${DI.towns[(i+N-1)%N].id}" aria-label="Previous town">‹</button><button data-town="${DI.towns[(i+1)%N].id}" aria-label="Next town">›</button></span></div>
+ enter(`<div class="crumbs bk"><button class="bkb" data-act="learnhome"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 2.5L4 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Learn</button><span class="nav"><button data-town="${DI.towns[(i+N-1)%N].id}" aria-label="Previous town">‹</button><button data-town="${DI.towns[(i+1)%N].id}" aria-label="Next town">›</button></span></div>
  <p class="dept">Chapter ${i+1} of ${N} · ${esc(t.kind)}</p><h1>${esc(t.name)}</h1>
  <div class="keyfacts kf2 tf">${t.facts.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
  ${t.challenges.length?`<h3>What makes it hard to protect</h3><ul class="facts">${t.challenges.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
@@ -1506,14 +1518,14 @@ function renderTown(id){const t=TOWN[id];if(!t)return;state.town=id;setup.id=nul
 function openRisk(){if(state.mode!=='study'){stab='learn';setMode('study')}renderRisk()}
 function renderRisk(){state.town=null;setup.id=null;const C=DI.riskCats;
  const top=C.map(c=>{const hi=Object.keys(DI.risk).filter(n=>DI.risk[n][c.id]==='High'||DI.risk[n][c.id]==='Maximum');return`<li><b>${esc(c.label)}:</b> ${hi.length?hi.map(n=>DI.risk[n][c.id]==='Maximum'?`<b class="mx">${n} (max)</b>`:n).join(', '):'none rated high'}</li>`}).join('');
- enter(`<div class="crumbs"><button data-act="learnhome">← Learn</button></div><p class="dept">Station areas</p><h1>Risk ratings</h1><p class="area">How each station's area rates for seven kinds of calls, from low to maximum.</p>
+ enter(`<div class="crumbs bk"><button class="bkb" data-act="learnhome"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 2.5L4 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Learn</button></div><p class="dept">Station areas</p><h1>Risk ratings</h1><p class="area">How each station's area rates for seven kinds of calls, from low to maximum.</p>
  <table class="rtab"><thead><tr><th></th>${C.map(c=>`<th title="${esc(c.label)}">${RAB[c.id]}</th>`).join('')}</tr></thead><tbody>${Object.keys(DI.risk).map(n=>`<tr><td><button data-n="${n}"><b>${n}</b><span>${esc(byNum[n].name)}</span></button></td>${C.map(c=>`<td>${rkChip(DI.risk[n][c.id])}</td>`).join('')}</tr>`).join('')}</tbody></table>
  <p class="legend2">${C.map(c=>`${RAB[c.id]} = ${esc(c.label)}`).join(' · ')}<br>${rkChip('Low')} Low ${rkChip('Moderate')} Moderate ${rkChip('High')} High ${rkChip('Maximum')} Maximum</p>
  <h3>Rated high or maximum</h3><ul class="facts">${top}</ul>`);
  setHash('risk');fitTo(Object.keys(DI.risk).map(n=>byNum[n]));sched();if(isMob())setSheet(snaps()[1])}
 function openSetup(id){setup.id=id;renderSetup();if(isMob())setSheet(snaps()[2])}
 function renderSetup(){const G=GI[setup.id],n=G.pool().length;if(G.counts&&!G.counts.includes(setup.count))setup.count=10;const opts=G.counts||[5,10].filter(c=>c<n),cnt=G.counts?setup.count:setup.count==='all'||setup.count>=n?'all':setup.count,b=best(bestKey());
- enter(`<div class="crumbs"><button data-act="studyhome">← Study</button></div><div class="hero-ill">${illus(G.id)}</div><h1>${esc(G.title)}</h1>
+ enter(`<div class="crumbs bk"><button class="bkb" data-act="studyhome"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 2.5L4 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Study</button></div><div class="hero-ill">${illus(G.id)}</div><h1>${esc(G.title)}</h1>
  <ol class="how">${G.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
  ${G.opt==='cat'?`<p class="lab">What to find</p><div class="pills">${Object.entries(CATS).map(([k,v])=>`<button data-cat="${k}" aria-pressed="${setup.cat===k}">${esc(v)}</button>`).join('')}</div>`:''}
  <p class="lab">How many questions?</p><div class="pills">${opts.map(c=>`<button data-count="${c}" aria-pressed="${cnt===c}">${c}</button>`).join('')}${G.counts?'':`<button data-count="all" aria-pressed="${cnt==='all'}">All ${n}</button>`}</div>
@@ -1559,7 +1571,7 @@ function feedback(g,c){const t=c.t;
  else msg=`Station ${t.num} is ${esc(t.name)}.`;
  return`<div class="fb ${c.ok?'ok':'bad'}"><span class="ic">${c.ok?'✓':'✕'}</span><div><b>${c.ok?['Correct','Nailed it','Yep','That\'s the one'][g.i%4]:['Not quite','Close, but no','Nope'][g.i%3]}</b><span>${msg}</span></div></div>`}
 function renderGame(){const g=state.game,G=GI[g.id],c=g.cur,n=g.rounds.length,ask=g.phase==='ask';
- let h=`<div class="crumbs"><button data-act="studyhome">← Study</button><span class="nav prog">${g.phase!=='done'&&g.streak>=3?`<span class="streak">${FLAME}${g.streak} in a row</span>`:''}${g.phase==='done'?'':`${g.i+1} of ${n}`}</span></div>`;
+ let h=`<div class="crumbs bk"><button class="bkb" data-act="studyhome"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 2.5L4 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Study</button><span class="nav prog">${g.phase!=='done'&&g.streak>=3?`<span class="streak">${FLAME}${g.streak} in a row</span>`:''}${g.phase==='done'?'':`${g.i+1} of ${n}`}</span></div>`;
  if(g.phase==='done'){
   const max=G.pts?5000*n:n;
   h+=`<p class="dept">${esc(G.title)}</p><h1 class="prompt sm">${headline(g.pct)}</h1><div class="final"><b class="count" data-to="${g.id==='fleet'?g.perf:g.score}">0</b><span>${G.pts?`of ${max.toLocaleString()} points`:g.id==='fleet'?`of ${n} perfect`:`of ${n} right`} · ${g.pct}%${g.newBest?' · new best':''}</span></div>`;
@@ -1645,7 +1657,7 @@ pbody.addEventListener('click',async e=>{const t=e.target.closest('button');if(!
  if(t.dataset.town){if(state.game)state.game=null;return openTown(t.dataset.town)}
  if(a==='risk')return openRisk();
  if(a==='skdrill'){const go=()=>{const ss=SK.d.sheets.filter(x=>x.test===SK.test);SK.keep=true;skGo(ss[Math.floor(Math.random()*ss.length)].k)};return SK.d?go():skLoad().then(go).catch(()=>skGo(null))}
- if(a==='learnhome'){stab='learn';renderStudy();fitShown();if(isMob())setSheet(snaps()[1]);return}
+ if(a==='learnhome'){stab='learn';renderStudy();setHash('study');fitShown();if(isMob())setSheet(snaps()[1]);return}
  if(t.dataset.flab){setFleetLab(t.dataset.flab);if(state.game&&state.game.id==='fleet'){for(const b of pbody.querySelectorAll('[data-flab]'))b.setAttribute('aria-pressed',String(b.dataset.flab===fleetLab));sched();return}return renderSetup()}
  if(t.dataset.count){setup.count=t.dataset.count==='all'?'all':+t.dataset.count;return renderSetup()}
  if(t.dataset.cat){setup.cat=t.dataset.cat;return renderSetup()}
@@ -1662,7 +1674,7 @@ pbody.addEventListener('click',async e=>{const t=e.target.closest('button');if(!
  if(a==='egg-cad')return showEgg('cad');
  if(a==='egg-st0')return showEgg('st0');
  if(a==='start'||a==='again')return startGame();
- if(a==='studyhome'){state.game=null;renderStudy();fitShown();if(isMob())setSheet(snaps()[1]);return}
+ if(a==='studyhome'){state.game=null;renderStudy();setHash('study');fitShown();if(isMob())setSheet(snaps()[1]);return}
  if(a==='study')return setMode('study');
  if(a==='hosps'){state.hf=null;return openHospitals()}
  if(a==='all'){state.uf=null;state.place=null;state.hf=null;ufSync();return setBat(null)}
@@ -1721,7 +1733,22 @@ svg.addEventListener('wheel',e=>{e.preventDefault();stopMotion();const r=svg.get
 const zBtn=f=>{const v=vp();flyTo({cx:view.cx,cy:view.cy,k:view.k*f})};
 $('#zin').onclick=()=>zBtn(1.8);$('#zout').onclick=()=>zBtn(1/1.8);$('#zfit').onclick=()=>fitShown();
 addEventListener('keydown',e=>{if(e.target===qIn||e.metaKey||e.ctrlKey)return;if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){const v=vp();if(e.key==='+'||e.key==='='){e.preventDefault();return zoomTo(v.ox,v.oy,1.8)}if(e.key==='-'||e.key==='_'){e.preventDefault();return zoomTo(v.ox,v.oy,1/1.8)}if(e.key==='0'&&!state.game){e.preventDefault();return fitShown()}}if(state.game){const g=state.game;if(g.phase==='reveal'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();nextRound()}else if(g.phase==='ask'&&g.cur&&g.cur.choices&&/^[1-4]$/.test(e.key)){const o=g.cur.choices[+e.key-1];if(o!=null){g.cur.pick=o;reveal()}}return}if(e.key==='/'){e.preventDefault();qIn.focus()}else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='Escape'){if(openMenu)closeMenu();else if(hist.length>1&&!isRoot(hist[hist.length-1]))goBack()}});
-addEventListener('hashchange',()=>D&&route());
+addEventListener('hashchange',()=>{if(D&&Date.now()-backAt>500)route()});
+/* Back gesture / back button: the app keeps one spare history entry. Pressing back uses it to do
+   exactly what the on-screen back control would, then sets a new one. At the very top, back leaves as usual. */
+let backAt=0,backArmed=false;try{if(!(history.state&&history.state.hubBack))history.replaceState({hubBase:1},'',location.href)}catch(e){}
+function armBack(){if(backArmed)return;try{history.pushState({hubBack:1},'',location.href);backArmed=true}catch(e){}}
+function appBack(){
+ if(openMenu){closeMenu();return true}
+ if(resBox.classList.contains('on')){qIn.value='';search('');qIn.blur();return true}
+ if(state.mode==='skills'){const b=skEl.querySelector('[data-sk=back]');if(b&&b.offsetParent){b.click();return true}setMode('map');return true}
+ if(state.mode==='dir'){goHome();return true}
+ if(state.mode==='study'){const b=pbody.querySelector('[data-act=learnhome],[data-act=studyhome]');if(b){b.click();return true}setMode('map');return true}
+ const b=pbody.querySelector('.backbar');if(b){goBack();return true}
+ if(state.bat||ufOn()){goHome();return true}
+ return false}
+addEventListener('popstate',e=>{if(!e.state||!e.state.hubBase)return;backArmed=false;backAt=Date.now();
+ if(D&&appBack()){track('back_gesture',{mode:state.mode});armBack()}else history.back()});
 
 /* mobile sheet */
 const snaps=()=>[136,Math.round(innerHeight*.46),Math.round(innerHeight*.86)];
@@ -1762,7 +1789,8 @@ function init(){
  buildMap();
  initFbar();syncLayers();tabSync();maybeCoach();
  lastW=innerWidth;fitK=boundsView(ST.map(s=>[s.x,s.y])).k;fitTo(ST,false);
- if(location.hash)route();else{renderOverview();sched()}}
+ if(location.hash)route();else{renderOverview();sched()}
+ addEventListener('click',armBack,true);addEventListener('touchend',armBack,true)}
 
 /* directory: every station, SCCFD site and hospital on one page */
 const dirEl=$('#dir');let dirF='all',dirQ='';try{dirF=localStorage.getItem('fa-dirf')||'all'}catch(e){}
@@ -1795,7 +1823,7 @@ function dirRender(){const secs=dirData(),cnt=Object.fromEntries(secs.map(([k,,r
 function dirOpen(){state.mode='dir';document.body.dataset.mode='dir';tabSync();closeMenu&&closeMenu();state.game=null;setup.id=null;dirRender();dirEl.scrollTop=0;setHash('directory')}
 dirEl.addEventListener('click',e=>{const t=e.target.closest('[data-dirf],[data-dmap]');if(!t)return;
  if(t.dataset.dirf){dirF=t.dataset.dirf;try{localStorage.setItem('fa-dirf',dirF)}catch(x){}for(const b of dirEl.querySelectorAll('[data-dirf]'))b.setAttribute('aria-pressed',String(b.dataset.dirf===dirF));$('#dirlist').innerHTML=dirList();return}
- if(t.dataset.dmap){location.hash=t.dataset.dmap}});
+ if(t.dataset.dmap){hist.length=0;hist.push({v:'dir'});try{history.replaceState(history.state,'','#'+t.dataset.dmap)}catch(x){}route()}});
 dirEl.addEventListener('input',e=>{if(e.target.id==='dirq'){dirQ=e.target.value;$('#dirlist').innerHTML=dirList()}});
 /* home: the logo and name reset everything to the opening map */
 function goHome(){if(!D)return;closeMenu&&closeMenu();if(qIn){qIn.value='';search('')}
@@ -1888,7 +1916,7 @@ function skOpen(key){state.mode='skills';document.body.dataset.mode='skills';tab
  if(!SK.d){if(!skEl.firstChild||!SK.p)skEl.innerHTML='<p class="skempty">Loading skill sheets…</p>';skLoad().then(()=>{if(state.mode==='skills')skOpen(key)}).catch(()=>{skEl.innerHTML='<p class="skempty">Couldn’t load the skill sheets. Check your connection and reload.</p>'});return}
  const prev=SK.key;SK.key=key&&SK.d.by[key]?key:null;if(SK.key)SK.test=SK.d.by[SK.key].test;if(SK.key!==prev){SK.view=SK.keep?'drill':'list';SK.drill=null}SK.keep=false;
  skRender(SK.key!==prev);setHash(SK.key?'skills/'+SK.key:'skills')}
-function skGo(k){if(location.hash.slice(1).toLowerCase()===(k?'skills/'+k:'skills'))return skOpen(k);location.hash=k?'skills/'+k:'skills'}
+function skGo(k){if(location.hash.slice(1).toLowerCase()===(k?'skills/'+k:'skills'))return skOpen(k);try{history.replaceState(history.state,'','#'+(k?'skills/'+k:'skills'))}catch(e){}route()}
 skEl.addEventListener('click',e=>{const t=e.target.closest('[data-skk],[data-skt],[data-skv],[data-skm],[data-sks],[data-skd],[data-sk]');if(!t||!SK.d)return;
  if(t.dataset.skk)return skGo(t.dataset.skk);
  if(t.dataset.skt){SK.test=t.dataset.skt;SK.q='';const qi=$('#skq');if(qi)qi.value='';try{localStorage.setItem('fa-sk-test',SK.test)}catch(e){}if(!isMob()&&SK.key&&SK.d.by[SK.key].test!==SK.test){const f=skOrder(SK.test)[0];return skGo(f.k)}skList();if(!isMob())skRender();$('#skitems').scrollTop=0;return}

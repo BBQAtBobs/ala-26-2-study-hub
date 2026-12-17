@@ -32,6 +32,10 @@ materials — verify anything that matters against official sources.
   line, McCormack Training Center, Old HQ) and the 11 hospitals: address, directions, and a
   tap on the name to jump to it on the map. Filter by name, number or town. `#directory`.
 - **Home** — tap the logo or name to reset to the full map.
+- **Back** — every screen that has somewhere to go back to shows the same red-chevron pill
+  ("‹ All stations", "‹ Study", "‹ Directory"), and it stays pinned at the top of the panel while
+  you scroll. The phone's back gesture / browser back button does the same thing instead of
+  leaving the site.
 - **Study** — split into **Learn** and **Quiz**.
   - *Learn*: a page for each town SCCFD protects (Campbell, Cupertino, Monte Sereno, Los Altos,
     Saratoga, Los Gatos, Los Altos Hills, Lexington Basin & Summit) with key facts, what makes it
