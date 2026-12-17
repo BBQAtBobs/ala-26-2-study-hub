@@ -7,7 +7,7 @@
    "facilities": {
     "title": "SCCFD Facilities and Fire Stations page",
     "url": "https://www.sccfd.org/?p=1303",
-    "checked": "2026-11-22"
+    "checked": "2026-12-17"
    },
    "suppression": {
     "title": "SCCFD Fire Suppression & Rescue page",
@@ -33,6 +33,11 @@
     "title": "SCCFD Special Operations Task Force page",
     "url": "https://www.sccfd.org/emergency-response-overview/special-operations-task-force/",
     "checked": "2026-12-15"
+   },
+   "oldhq": {
+    "title": "SCCFD About info sheet (14700 Winchester Blvd, Los Gatos, CA 95032)",
+    "url": "https://www.sccfd.org/wp-content/uploads/2014/08/about_sccfd_info_sheet.pdf",
+    "checked": "2026-12-17"
    }
   },
   "movesNote": "Reserve engines and some apparatus move between stations, so their locations can change."
@@ -1367,7 +1372,9 @@
    "lat": 37.26754,
    "lon": -121.95388,
    "note": "Rebuilt 2024. Mon–Fri, 8am–5pm",
-   "label": "Headquarters"
+   "label": "Headquarters",
+   "zip": "95008",
+   "phone": "(408) 378-4010"
   },
   {
    "id": "mccormack",
@@ -1375,7 +1382,8 @@
    "address": "485 W Sunnyoaks Ave",
    "city": "Campbell",
    "atStation": 80,
-   "note": "4-story concrete tower and classroom"
+   "note": "4-story concrete tower and classroom",
+   "zip": "95008"
   },
   {
    "id": "oldhq",
@@ -1387,7 +1395,9 @@
    "lat": 37.25465,
    "lon": -121.96566,
    "label": "Old HQ",
-   "place": "old-hq"
+   "place": "old-hq",
+   "zip": "95032",
+   "dirNote": "Former SCCFD headquarters. Most recruit academy days are held here."
   }
  ],
  "engineSeries": {

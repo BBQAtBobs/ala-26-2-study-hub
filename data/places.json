@@ -13,6 +13,10 @@
    "osm": {
     "title": "Locations: OpenStreetMap",
     "url": "https://www.openstreetmap.org/"
+   },
+   "addr": {
+    "title": "Hospital addresses: each hospital's website and San Mateo County EMS receiving-hospital list",
+    "url": "https://www.smchealth.org/sites/main/files/file-attachments/fac_1_-_receiving_hospitals.pdf"
    }
   },
   "infoNote": "L&D, VAD, SAFE and helipads are listed by the EMS Agency for information only; it doesn't designate them."
@@ -85,7 +89,9 @@
     "stemi",
     "peds",
     "ld"
-   ]
+   ],
+   "address": "2500 Grant Rd",
+   "zip": "94040"
   },
   {
    "id": "LGH",
@@ -97,7 +103,9 @@
    "des": [
     "stroke",
     "ld"
-   ]
+   ],
+   "address": "815 Pollard Rd",
+   "zip": "95032"
   },
   {
    "id": "GSH",
@@ -113,7 +121,9 @@
     "peds",
     "ld",
     "helipad"
-   ]
+   ],
+   "address": "2425 Samaritan Dr",
+   "zip": "95124"
   },
   {
    "id": "KSC",
@@ -131,7 +141,9 @@
     "vad",
     "ld",
     "helipad"
-   ]
+   ],
+   "address": "700 Lawrence Expy",
+   "zip": "95051"
   },
   {
    "id": "OCH",
@@ -145,7 +157,9 @@
     "stemi",
     "peds",
     "ld"
-   ]
+   ],
+   "address": "2105 Forest Ave",
+   "zip": "95128"
   },
   {
    "id": "PAV",
@@ -155,7 +169,9 @@
    "lon": -122.14082,
    "short": "Palo Alto VA",
    "des": [],
-   "note": "Veterans may request it when transport is consistent with policy."
+   "note": "Veterans may request it when transport is consistent with policy.",
+   "address": "3801 Miranda Ave",
+   "zip": "94304"
   },
   {
    "id": "RSJ",
@@ -173,7 +189,9 @@
     "helipad"
    ],
    "trauma": "Level II",
-   "note": "Santa Clara Valley Healthcare took over on April 1, 2025 and restored trauma, STEMI and stroke services."
+   "note": "Santa Clara Valley Healthcare took over on April 1, 2025 and restored trauma, STEMI and stroke services.",
+   "address": "225 N Jackson Ave",
+   "zip": "95116"
   },
   {
    "id": "SLH",
@@ -188,7 +206,9 @@
     "ld",
     "safe",
     "helipad"
-   ]
+   ],
+   "address": "9400 No Name Uno",
+   "zip": "95020"
   },
   {
    "id": "STH",
@@ -202,7 +222,9 @@
     "stemi",
     "peds",
     "ld"
-   ]
+   ],
+   "address": "250 Hospital Pkwy",
+   "zip": "95119"
   },
   {
    "id": "SUH",
@@ -225,7 +247,10 @@
     "helipad"
    ],
    "trauma": "Level I",
-   "note": "Adults go to the 500P entrance (1199 Welch Rd). Kids under 15 and patients over 20 weeks pregnant in active labor go to 300P (900 Quarry Rd Ext)."
+   "note": "Adults go to the 500P entrance (1199 Welch Rd). Kids under 15 and patients over 20 weeks pregnant in active labor go to 300P (900 Quarry Rd Ext).",
+   "address": "500 Pasteur Dr",
+   "zip": "94305",
+   "addrCity": "Stanford"
   },
   {
    "id": "VMC",
@@ -247,7 +272,9 @@
     "helipad"
    ],
    "trauma": "Level I",
-   "note": "The county's only burn center. Also home to Emergency Psychiatric Services (EPS)."
+   "note": "The county's only burn center. Also home to Emergency Psychiatric Services (EPS).",
+   "address": "751 S Bascom Ave",
+   "zip": "95128"
   }
  ],
  "kinds": {
@@ -658,7 +685,9 @@
    "city": "Los Gatos",
    "lat": 37.25465,
    "lon": -121.96566,
-   "note": "14700 Winchester Blvd. Former SCCFD headquarters, where most recruit academy days are held. Training rig E880 is kept here."
+   "note": "Former SCCFD headquarters, where most recruit academy days are held. Training rig E880 is kept here.",
+   "address": "14700 Winchester Blvd",
+   "zip": "95032"
   }
  ]
 }

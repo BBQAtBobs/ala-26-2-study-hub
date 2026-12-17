@@ -26,14 +26,19 @@ materials — verify anything that matters against official sources.
 - **Phone layout** — a drag-anywhere bottom sheet with Stations, Apparatus and
   Hospitals tabs. Tapping a station opens it at half height with the map above.
 - **Station cards** — address, on-duty staffing, every unit, nearest stations,
-  building details, photo, and links out to Street View and Google Maps.
+  building details, photo, and Street View. Every address (stations, Old HQ, hospitals)
+  is tappable and opens turn-by-turn directions in Google Maps.
+- **Directory** — one page with all 19 stations, the SCCFD sites (Admin HQ with its main
+  line, McCormack Training Center, Old HQ) and the 11 hospitals: address, directions, and a
+  tap on the name to jump to it on the map. Filter by name, number or town. `#directory`.
+- **Home** — tap the logo or name to reset to the full map.
 - **Study** — split into **Learn** and **Quiz**.
   - *Learn*: a page for each town SCCFD protects (Campbell, Cupertino, Monte Sereno, Los Altos,
     Saratoga, Los Gatos, Los Altos Hills, Lexington Basin & Summit) with key facts, what makes it
     hard to protect, and history, plus a station risk-ratings table (low to maximum, seven call
     types). From the 2025 CRA/SOC; South County isn't in it yet. Data: `data/district.json`.
   - *Quiz*, grouped by topic: Stations (Drop the pin, Name that station, Numbers & names),
-    Apparatus (Where's the fleet?), Towns & areas (Whose area is this?), Places on the map
+    Apparatus (Where's the fleet? — with map labels set to number + name, number only, or none for hard mode), Towns & areas (Whose area is this?), Places on the map
     (Find it on the map), and Hospitals (Hospital designations).
 - **Skills** — all 76 Fire Fighter 1 skill sheets (1A Structure 48, 1B HazMat 10,
   1C Wildland 18), word for word from the official CAL FIRE OSFM State Fire
