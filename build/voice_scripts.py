@@ -57,11 +57,11 @@ TOWNS=SCCFD_TOWNS+["San Jose","Santa Clara","Sunnyvale","Mountain View","Palo Al
  "Oakland","Alameda","Piedmont","Emeryville","Berkeley","Albany"]
 clips={}
 for n,t in SCCFD.items():
-    clips[f"s{n}-up"]=f"Coming up: Station {n}, {NAMES[n]}."
-    clips[f"s{n}"]=t
+    clips[f"s{n}-up"]="Coming up: "+t
+    clips[f"s{n}"]=f"That's Station {n}, {NAMES[n]}."
 for n,t in OFD.items():
-    clips[f"o{n}-up"]=f"Coming up: Oakland Fire Station {n}."
-    clips[f"o{n}"]=t
+    clips[f"o{n}-up"]="Coming up: Oakland Fire "+t
+    clips[f"o{n}"]=f"That's Oakland Fire Station {n}."
 for k,t in {"right":"On your right.","left":"On your left.","ahead":"Right ahead."}.items(): clips["dir-"+k]=t
 for t in TOWNS:
     slug="t-"+t.lower().replace(" ","-")
@@ -70,11 +70,11 @@ clips["t-uninc"]="Now entering an unincorporated area."
 json.dump({"voice":"Eryn (ElevenLabs)","clips":clips},open("data/drive-voice.json","w"),indent=1)
 chars=sum(len(v) for v in clips.values())
 md=["# Drive mode callout scripts","",f"{len(clips)} clips, {chars:,} characters (about {chars:,} of the 9,903 free credits left this month).","",
- "How a callout plays: about a mile out it plays the **Coming up** line. As you pass, it plays **On your right / On your left / Right ahead**, then the station's tour line. Crossing a town line plays that town's line. Towns not listed stay quiet (on screen only).","",
+ "How a callout plays: about a mile out it plays the full **Coming up** line, with the battalion and apparatus. As you pass, it plays **On your right / On your left / Right ahead**, then a short reminder of which station it is. If you start out already close to a station, so the Coming up line never played, the passing callout plays the full line instead. Crossing a town line plays that town's line. Towns not listed stay quiet (on screen only).","",
  "## SCCFD stations",""]
-for n in SCCFD: md+= [f"**{n} {NAMES[n]}**  ",f"Coming up: {clips[f's{n}-up'][11:]}  ",f"Passing: {SCCFD[n]}",""]
+for n in SCCFD: md+= [f"**{n} {NAMES[n]}**  ",f"Coming up: {clips[f's{n}-up'][11:]}  ",f"Passing: {clips[f's{n}']}",""]
 md+=["## Oakland Fire stations",""]
-for n in OFD: md+= [f"**OFD {n}**  ",f"Coming up: {clips[f'o{n}-up'][11:]}  ",f"Passing: {OFD[n]}",""]
+for n in OFD: md+= [f"**OFD {n}**  ",f"Coming up: {clips[f'o{n}-up'][11:]}  ",f"Passing: {clips[f'o{n}']}",""]
 md+=["## Direction pieces","","On your right. / On your left. / Right ahead.","","## Towns ("+str(len(TOWNS)+1)+")",""]
 md+=["- "+clips["t-"+t.lower().replace(' ','-')] for t in TOWNS]+["- "+clips["t-uninc"]]
 open("/tmp/claude-0/s/982746366708/scratchpad/Drive mode callout scripts.md","w").write("\n".join(md)+"\n")
