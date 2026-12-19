@@ -51,7 +51,7 @@ materials — verify anything that matters against official sources.
   an Official PDF view, plus a **Missing step** drill: one step is hidden, you see the steps
   around it and pick it from four steps on the same sheet. Also reachable from Study → Quiz. Progress is saved on your device.
 
-- **Drive mode** (`drive.html`, prototype, not linked from the menu yet) — a turn-by-turn style map for the car. The
+- **Drive mode** (`drive.html`, prototype, opened from the Drive tab) — a turn-by-turn style map for the car. The
   closest station ahead glows and gets called out by voice with its frontline units, and town lines stand up off the
   map as glowing walls that announce the new town when you cross. Keeps the screen on while open. Works across the
   Bay Area (town lines from `data/drive-towns.json`) and also knows Oakland Fire's 26 stations (`data/ofd-stations.json`,
