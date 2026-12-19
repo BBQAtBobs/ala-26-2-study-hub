@@ -39,7 +39,7 @@ a{color:inherit}
 #shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,13,16,.75) 0,rgba(11,13,16,0) 22%,rgba(11,13,16,0) 62%,rgba(11,13,16,.7) 100%)}
 
 /* top: town sign */
-#top{position:fixed;left:0;right:0;top:0;padding:calc(var(--safe-t) + 10px) 12px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+#top{position:fixed;z-index:6;left:0;right:0;top:0;padding:calc(var(--safe-t) + 10px) 12px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
 #top>*{pointer-events:auto}
 .icon-btn{width:42px;height:42px;border-radius:14px;background:var(--panel);border:1px solid var(--rule);display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .icon-btn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -146,7 +146,7 @@ a{color:inherit}
 <div id="shade"></div>
 
 <div id="top">
- <button class="icon-btn" id="endBtn" aria-label="End drive"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+ <button class="icon-btn" id="endBtn" aria-label="Back to the Study Hub"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
  <div id="sign" aria-live="polite"><div class="k" id="signK">Finding you</div><div class="n" id="signN">…</div><div class="tag" id="signT"></div></div>
  <button class="icon-btn" id="voiceBtn" aria-label="Voice callouts on"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="w1" d="M15.5 8.5a5 5 0 010 7"/><path class="w2" d="M18.5 5.5a9 9 0 010 13"/></svg></button>
 </div>
@@ -391,7 +391,7 @@ addEventListener('resize',setPad);
 
 /* ---------- start / stop ---------- */
 function begin(mode){
- S.running=true;S.mode=mode;S.follow=true;S.town=undefined;S.fix=null;S.disp=null;S.callouts.clear();S.lastAnchor=null;
+ S.running=true;S.mode=mode;$('#endBtn').setAttribute('aria-label','End drive');S.follow=true;S.town=undefined;S.fix=null;S.disp=null;S.callouts.clear();S.lastAnchor=null;
  $('#start').classList.add('hide');$('#recenter').classList.remove('on');$('#err').classList.remove('on');
  setPad();lockScreen();
  hush();unlockAudio();
@@ -430,7 +430,8 @@ function startDemo(){
 
 $('#goBtn').onclick=()=>begin('gps');
 $('#demoBtn').onclick=()=>begin('demo');
-$('#endBtn').onclick=()=>{if(S.running)stop();else location.href='./'};
+/* Back: while driving it ends the drive; on the start screen it goes back to the Study Hub */
+$('#endBtn').onclick=()=>{if(S.running){stop();$('#endBtn').setAttribute('aria-label','Back to the Study Hub')}else location.href='./'};
 $('#voiceBtn').onclick=()=>setVoice(!S.voice);
 $('#recenter').onclick=()=>{S.follow=true;$('#recenter').classList.remove('on')};
 $('#demochip').onclick=()=>{const i=(DEMO_SPEEDS.indexOf(S.demoSpeed)+1)%DEMO_SPEEDS.length;S.demoSpeed=DEMO_SPEEDS[i];$('#demochip').textContent='Demo · '+S.demoSpeed+'×'};
