@@ -44,6 +44,9 @@ a{color:inherit}
 .icon-btn{width:42px;height:42px;border-radius:14px;background:var(--panel);border:1px solid var(--rule);display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .icon-btn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icon-btn.off svg{stroke:var(--faint)}
+body:not(.driving) #sign,body:not(.driving) #voiceBtn{visibility:hidden}
+body:not(.driving) .maplibregl-marker{opacity:0!important;pointer-events:none}
+.maplibregl-marker{transition:opacity .4s}
 #sign{flex:1;max-width:320px;margin:0 auto;text-align:center;background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:7px 14px 8px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
 #sign.pop{transform:scale(1.06)}
 #sign .k{font:600 10px/1 var(--cond);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -62,6 +65,7 @@ a{color:inherit}
 #card .mid{min-width:0}
 #card .lbl{font:600 10px/1 var(--cond);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 #card .nm{font:700 20px/1.15 var(--cond);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card .nm span{font:600 14px/1 var(--cond);color:var(--muted);margin-left:6px;letter-spacing:.02em}
 #card .units{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 #card .units i{font:600 12px/1 var(--cond);font-style:normal;letter-spacing:.03em;padding:4px 6px;border-radius:6px;background:var(--panel2);border:1px solid var(--rule)}
 #card .units i.sel{color:var(--muted);border-style:dashed}
@@ -117,7 +121,7 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){#cross .sweep,#cross .ring{display:none}#cross.go .big .n{animation:none}}
 
 /* start screen */
-#start{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(var(--safe-b) + 18px);background:linear-gradient(180deg,rgba(11,13,16,.35) 0,rgba(11,13,16,.75) 45%,rgba(11,13,16,.97) 100%);z-index:5}
+#start{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(var(--safe-b) + 18px);background:linear-gradient(180deg,rgba(11,13,16,.45) 0,rgba(11,13,16,.8) 42%,rgba(11,13,16,.97) 100%);z-index:5}
 #start.hide{display:none}
 #start .box{width:100%;max-width:460px}
 #start .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -262,9 +266,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- data + map ---------- */
 async function load(){
  const[st,geo,dist,ofd]=await Promise.all(['data/stations.json','data/drive-towns.json','data/district.json','data/ofd-stations.json'].map(u=>fetch(u).then(r=>r.json())));
- S.ut=st.unitTypes;
- S.st=st.stations.map(s=>({id:'S'+s.num,dept:'SCCFD',num:s.num,name:s.name,city:s.city,lat:s.lat,lon:s.lon,...unitLists(s)}))
-  .concat((ofd.stations||[]).map(s=>({id:'O'+s.num,dept:'OFD',num:s.num,name:'Oakland Fire',city:s.address,lat:s.lat,lon:s.lon,live:s.live,sel:[]})));
+ S.ut=st.unitTypes;const bat={};for(const b of st.battalions||[])for(const n of b.stations)bat[n]=b.kind==='group'?b.name+' group':b.name;
+ S.st=st.stations.map(s=>({id:'S'+s.num,dept:'SCCFD',num:s.num,name:s.name,city:s.city,lat:s.lat,lon:s.lon,bat:bat[s.num]||'',...unitLists(s)}))
+  .concat((ofd.stations||[]).map(s=>({id:'O'+s.num,dept:'OFD',num:s.num,name:'Oakland Fire',city:s.address,lat:s.lat,lon:s.lon,bat:s.battalion?'Battalion '+s.battalion.replace(/^B/,''):'',live:s.live,sel:[]})));
  for(const t of dist.towns||[])if(t.geo)S.towns[t.geo]=t;
  S.places=geo.places.map(p=>{let x0=180,y0=90,x1=-180,y1=-90;for(const poly of p.p)for(const ring of poly)for(const[x,y]of ring){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   return{...p,bb:[x0,y0,x1,y1]}}).filter(p=>p.bb[2]>-122.7&&p.bb[0]<-121.2&&p.bb[3]>36.8&&p.bb[1]<38.2);
@@ -273,24 +277,34 @@ async function load(){
  buildMap();
 }
 function townFC(){return{type:'FeatureCollection',features:S.places.map(p=>({type:'Feature',properties:{name:p.name,sccfd:!!p.sccfd},geometry:{type:'MultiPolygon',coordinates:p.p}}))}}
-function wallFC(){const f=[],HW=2.5;
+function buildSegs(){const f=[],HW=2.2;
  for(const p of S.places)for(const poly of p.p)for(const ring of poly)for(let i=0;i<ring.length-1;i++){const a=ring[i],b=ring[i+1];
   const kx=111320*Math.cos(a[1]*R),ky=110540,dx=(b[0]-a[0])*kx,dy=(b[1]-a[1])*ky,L=Math.hypot(dx,dy);if(L<1)continue;
   const ox=-dy/L*HW/kx,oy=dx/L*HW/ky;
-  f.push({type:'Feature',properties:{s:p.sccfd?1:0},geometry:{type:'Polygon',coordinates:[[[a[0]+ox,a[1]+oy],[b[0]+ox,b[1]+oy],[b[0]-ox,b[1]-oy],[a[0]-ox,a[1]-oy],[a[0]+ox,a[1]+oy]]]}})}
- return{type:'FeatureCollection',features:f}}
+  f.push({m:[(a[0]+b[0])/2,(a[1]+b[1])/2],f:{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[a[0]+ox,a[1]+oy],[b[0]+ox,b[1]+oy],[b[0]-ox,b[1]-oy],[a[0]-ox,a[1]-oy],[a[0]+ox,a[1]+oy]]]}}})}
+ S.segs=f}
+/* Only town lines within about 3/4 mile of you stand up as walls, so the one you are about to cross is the one you see */
+function updateWalls(pt,force){if(!S.map||!S.map.getSource('walls'))return;
+ if(!force&&S.wallAt&&distM(S.wallAt,pt)<120)return;S.wallAt=pt;
+ const R2=1200,kx=111320*Math.cos(pt[1]*R),ky=110540,near=[];
+ for(const g of S.segs){const dx=(g.m[0]-pt[0])*kx,dy=(g.m[1]-pt[1])*ky;if(dx*dx+dy*dy<R2*R2)near.push(g.f)}
+ S.map.getSource('walls').setData({type:'FeatureCollection',features:near})}
+function baseStyle(){/* Esri Dark Gray Canvas: a basemap built for dark overlays, so stations and town lines carry the color */
+ const t=n=>'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/'+n+'/MapServer/tile/{z}/{y}/{x}';
+ return{version:8,sources:{b:{type:'raster',tiles:[t('World_Dark_Gray_Base')],tileSize:256,maxzoom:16},
+   r:{type:'raster',tiles:[t('World_Dark_Gray_Reference')],tileSize:256,maxzoom:16,attribution:'Tiles © Esri, HERE, Garmin, USGS · Town lines: US Census TIGER'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#0b0d10'}},
+   {id:'b',type:'raster',source:'b',paint:{'raster-brightness-max':.86,'raster-contrast':.08,'raster-fade-duration':120}},
+   {id:'r',type:'raster',source:'r',paint:{'raster-opacity':.6,'raster-fade-duration':120}}]}}
 function buildMap(){
  const map=S.map=new maplibregl.Map({container:'map',attributionControl:{compact:true},maxPitch:72,center:[-121.99,37.27],zoom:11.3,pitch:35,bearing:-20,fadeDuration:0,
-  style:{version:8,sources:{esri:{type:'raster',tiles:['https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Tiles © Esri — Esri, HERE, Garmin, USGS, NGA, EPA, USDA, NPS · Town lines: US Census TIGER'}},
-   layers:[{id:'bg',type:'background',paint:{'background-color':'#0b0d10'}},
-    {id:'esri',type:'raster',source:'esri',paint:{'raster-brightness-min':.9,'raster-brightness-max':.05,'raster-hue-rotate':180,'raster-saturation':-.45,'raster-contrast':.18,'raster-fade-duration':120}}]}});
+  style:baseStyle()});
  map.on('load',()=>{document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   map.addSource('towns',{type:'geojson',data:townFC()});
-  map.addSource('walls',{type:'geojson',data:wallFC()});
-  map.addLayer({id:'town-here',type:'fill',source:'towns',filter:['==',['get','name'],''],paint:{'fill-color':'#4fd3ff','fill-opacity':.07}});
-  map.addLayer({id:'town-glow',type:'line',source:'towns',paint:{'line-color':'#4fd3ff','line-width':6,'line-blur':5,'line-opacity':.35}});
-  map.addLayer({id:'town-line',type:'line',source:'towns',paint:{'line-color':'#9fe6ff','line-width':1.4,'line-opacity':.85}});
-  map.addLayer({id:'walls',type:'fill-extrusion',source:'walls',minzoom:12.5,paint:{'fill-extrusion-color':'#4fd3ff','fill-extrusion-height':['interpolate',['linear'],['zoom'],12.5,0,14,38],'fill-extrusion-base':0,'fill-extrusion-opacity':.32,'fill-extrusion-vertical-gradient':true}});
+  buildSegs();map.addSource('walls',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'town-here',type:'fill',source:'towns',filter:['==',['get','name'],''],paint:{'fill-color':'#4fd3ff','fill-opacity':.05}});
+  map.addLayer({id:'town-line',type:'line',source:'towns',paint:{'line-color':'#7fdcff','line-width':['interpolate',['linear'],['zoom'],10,.6,15,1.2],'line-opacity':.38}});
+  map.addLayer({id:'walls',type:'fill-extrusion',source:'walls',minzoom:12.5,paint:{'fill-extrusion-color':'#4fd3ff','fill-extrusion-height':['interpolate',['linear'],['zoom'],12.5,0,14,26],'fill-extrusion-base':0,'fill-extrusion-opacity':.42,'fill-extrusion-vertical-gradient':true}});
   addPins();
  });
  const unfollow=e=>{if(e.originalEvent&&S.running){S.follow=false;$('#recenter').classList.add('on')}};
@@ -317,7 +331,7 @@ function onFix(lon,lat,acc,speed,heading){
  if(!S.lastAnchor||distM(S.lastAnchor,pt)>8)S.lastAnchor=pt;
  S.fix={pt,t:now};
  if(!S.disp){S.disp=pt.slice();S.dispHead=S.head;S.car.setLngLat(pt).addTo(S.map)}
- gpsDot(acc);checkTown(pt);checkStations(pt);renderCard();
+ gpsDot(acc);checkTown(pt);checkStations(pt);updateWalls(pt);renderCard();
  const want=S.speed>22?15.4:S.speed>12?15.9:16.4;S.zoom+= (want-S.zoom)*.35;
 }
 function gpsDot(acc){const d=$('#gps');d.className='gps '+(acc==null?'ok':acc<20?'ok':acc<60?'meh':'bad')}
@@ -365,7 +379,8 @@ function renderCard(force){const now=performance.now();if(!force&&now-S.lastCard
  const focused=S.focus&&now<S.focusUntil,s=focused?S.focus:S.nearest;
  const sp=[s.lon,s.lat],d=distM(pos,sp),rel=angDiff(S.dispHead,bearing(pos,sp));
  $('#card').hidden=false;$('#card').classList.toggle('close',!focused&&d<800);
- $('#cLbl').textContent=(focused?'Station':S.isAhead?'Next up':'Closest station')+(s.dept==='OFD'?' · Oakland Fire':' · SCCFD');$('#cNum').textContent=s.num;$('#cName').textContent=s.dept==='OFD'?s.city:s.name===s.city?s.name:s.name+' · '+s.city;
+ $('#cLbl').textContent=(focused?'Station':S.isAhead?'Next up':'Closest station')+' · '+(s.dept==='OFD'?'OFD ':'')+(s.bat||'SCCFD');$('#cNum').textContent=s.num;const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ $('#cName').innerHTML=s.dept==='OFD'?esc(s.city):esc(s.name)+(s.name===s.city?'':'<span>'+esc(s.city)+'</span>');
  $('#card').classList.toggle('ofd',s.dept==='OFD');const u=s;const key=s.id+'|'+focused;
  if($('#cUnits').dataset.k!==key){$('#cUnits').dataset.k=key;$('#cUnits').innerHTML=u.live.map(x=>`<i>${x.code}</i>`).join('')+u.sel.map(x=>`<i class="sel" title="Cross-staffed">${x.code}</i>`).join('')}
  const[n,unit]=fmtDist(d);$('#cDist').innerHTML=`${n}<em>${unit}</em>`;
@@ -391,14 +406,14 @@ addEventListener('resize',setPad);
 
 /* ---------- start / stop ---------- */
 function begin(mode){
- S.running=true;S.mode=mode;$('#endBtn').setAttribute('aria-label','End drive');S.follow=true;S.town=undefined;S.fix=null;S.disp=null;S.callouts.clear();S.lastAnchor=null;
+ S.running=true;S.mode=mode;document.body.classList.add('driving');$('#endBtn').setAttribute('aria-label','End drive');S.follow=true;S.town=undefined;S.fix=null;S.disp=null;S.callouts.clear();S.lastAnchor=null;
  $('#start').classList.add('hide');$('#recenter').classList.remove('on');$('#err').classList.remove('on');
  setPad();lockScreen();
  hush();unlockAudio();
  try{window.posthog&&posthog.capture('drive_started',{mode})}catch(e){}
  if(mode==='demo')startDemo();else startGPS();
 }
-function stop(){S.running=false;
+function stop(){S.running=false;document.body.classList.remove('driving');S.wallAt=null;if(S.map.getSource('walls'))S.map.getSource('walls').setData({type:'FeatureCollection',features:[]});
  if(S.watch!=null){navigator.geolocation.clearWatch(S.watch);S.watch=null}
  if(S.demo){clearInterval(S.demo.iv);S.demo=null}
  if(S.wl){S.wl.release().catch(()=>{});S.wl=null}
