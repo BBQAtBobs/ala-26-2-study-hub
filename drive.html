@@ -177,7 +177,7 @@ a{color:inherit}
   <button class="btn primary" id="goBtn"><svg viewBox="0 0 24 24"><path d="M12 2l7 19-7-4-7 4z"/></svg>Start driving</button>
   <button class="btn ghost" id="demoBtn">Watch a demo drive</button>
   <div class="err" id="err"></div>
-  <div class="fine">Eyes on the road. Set it up before you pull out. Town lines are approximate.</div>
+  <div class="fine">Eyes on the road. Set it up before you pull out. Town lines are approximate. Voice by ElevenLabs.</div>
   <a class="back" href="./">‹ Back to the Study Hub</a>
  </div>
 </div>
@@ -229,21 +229,30 @@ function fmtDist(m){const mi=m/1609.34;if(mi<0.1)return[String(Math.max(50,Math.
 function sayDist(m){const mi=m/1609.34;if(mi>=1.3)return'about '+mi.toFixed(1)+' miles';if(mi>=.82)return'about a mile';if(mi>=.6)return'about three quarters of a mile';if(mi>=.38)return'about half a mile';if(mi>=.18)return'about a quarter mile';return'about '+Math.round(m*3.281/100)*100+' feet'}
 function side(rel){const a=Math.abs(rel);if(a<18)return{short:'Ahead',say:'straight ahead'};const s=rel>0?'right':'left';
  if(a<100)return{short:'Ahead '+s,say:'ahead on your '+s};if(a<160)return{short:'Behind '+s,say:'behind you on the '+s};return{short:'Behind',say:'behind you'}}
+const clipId=s=>(s.dept==='OFD'?'o':'s')+s.num;
 const stName=s=>s.dept==='OFD'?`Oakland Fire Station ${s.num}`:`Station ${s.num}, ${s.name}`;
 const COMPASS=['N','NE','E','SE','S','SW','W','NW'];
 
 /* ---------- voice ---------- */
-let voicePick=null;
-function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
- voicePick=vs.find(v=>/Samantha|Ava|Google US English|Aria|Jenny/i.test(v.name))||vs.find(v=>v.localService)||vs[0]||null}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(text,prio){if(!S.voice||!('speechSynthesis' in window))return;
- if(prio&&speechSynthesis.speaking)speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);if(voicePick)u.voice=voicePick;u.rate=1.02;u.pitch=1;speechSynthesis.speak(u)}
+/* Recorded callouts (ElevenLabs, voice "Eryn"). Scripts: build/voice_scripts.py. A line with no recording stays silent. */
+const CLIPS=new Set(),AUD=new Audio(),Q=[];let playing=false;
+AUD.preload='auto';
+AUD.addEventListener('ended',()=>{playing=false;setTimeout(next,220)});
+AUD.addEventListener('error',()=>{playing=false;next()});
+fetch('audio/drive/manifest.json').then(r=>r.json()).then(m=>m.clips.forEach(k=>CLIPS.add(k))).catch(()=>{});
+function next(){if(playing||!Q.length||!S.voice)return;const k=Q.shift();AUD.muted=false;AUD.src='audio/drive/'+k+'.mp3';playing=true;AUD.play().catch(()=>{playing=false})}
+function play(keys,prio){if(!S.voice)return;keys=keys.filter(k=>CLIPS.has(k));if(!keys.length)return;
+ if(prio){for(let i=Q.length-1;i>=0;i--)if(Q[i].startsWith("t-"))Q.splice(i,1);Q.unshift(...keys)}else Q.push(...keys);next()}/* a town line jumps the queue but never cuts off a station callout mid-sentence */
+function hush(){Q.length=0;AUD.pause();playing=false}
+function unlockAudio(){/* iOS only lets a page play sound after a tap: start the player inside the tap */
+ AUD.muted=true;AUD.src='audio/drive/dir-ahead.mp3';
+ AUD.play().then(()=>{AUD.pause();AUD.muted=false}).catch(()=>{AUD.muted=false});
+ CLIPS.forEach(k=>fetch('audio/drive/'+k+'.mp3').catch(()=>{}))}
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function setVoice(on){S.voice=on;$('#voiceBtn').classList.toggle('off',!on);$('#voiceBtn').setAttribute('aria-label',on?'Voice callouts on':'Voice callouts off');
  $('#voiceBtn .w1').style.display=$('#voiceBtn .w2').style.display=on?'':'none';
  try{localStorage.setItem('drive-voice',on?'on':'off')}catch(e){}
- if(!on&&'speechSynthesis' in window)speechSynthesis.cancel();toast(on?'Voice callouts on':'Voice callouts off')}
+ if(!on)hush();toast(on?'Voice callouts on':'Voice callouts off')}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)}
 
 /* ---------- screen stays on ---------- */
@@ -331,7 +340,7 @@ function showTown(p,first){const L=townLabel(p);
  x.classList.remove('go');void x.offsetWidth;x.classList.add('go');
  clearTimeout(showTown.t);showTown.t=setTimeout(()=>{x.classList.remove('go')},3000);
  setTimeout(setSign,first?300:2400);
- say((first?"You're in ":'Now entering ')+(p?p.name:'an unincorporated area')+'.',true);
+ play([p?'t-'+slug(p.name):'t-uninc'],true);
 }
 function carScreenY(){if(!S.disp||!S.map)return null;return S.map.project(S.disp).y}
 
@@ -343,9 +352,10 @@ function checkStations(pt){let best=null,bd=1e12,ahead=null,ad=1e12;
   if(d>2600){if(c.a||c.p)S.callouts.set(s.id,{});continue}
   if(S.speed<1)continue;
   if(!c.a&&!c.p&&d<1500&&d>420&&Math.abs(rel)<62){c.a=1;S.callouts.set(s.id,c);
-   say(`${stName(s)}, ${sayDist(d)} ${side(rel).say}.`+(s.live.length?` ${joinSay(s.live.map(x=>x.say))}.`:''))}
+   play([clipId(s)+'-up'])}
   else if(!c.p&&d<230){c.p=1;S.callouts.set(s.id,c);const sd=side(rel);
-   say(`${stName(s)}, ${Math.abs(rel)<18?'right ahead':sd.say.replace('ahead ','')}.`+(!c.a&&s.live.length?` ${joinSay(s.live.map(x=>x.say))}.`:''))}
+   const a=Math.abs(rel),dir=a<18?'dir-ahead':a>110?null:rel>0?'dir-right':'dir-left';
+   play(c.a?[dir,clipId(s)].filter(Boolean):[clipId(s)+'-up'])}
  }
  S.isAhead=!!ahead&&!(bd<250&&best!==ahead);if(S.isAhead)best=ahead;
  if(S.nearest!==best){if(S.nearest)S.pins.get(S.nearest.id)?.el.classList.remove('near');S.pins.get(best.id)?.el.classList.add('near');S.nearest=best}
@@ -384,7 +394,7 @@ function begin(mode){
  S.running=true;S.mode=mode;S.follow=true;S.town=undefined;S.fix=null;S.disp=null;S.callouts.clear();S.lastAnchor=null;
  $('#start').classList.add('hide');$('#recenter').classList.remove('on');$('#err').classList.remove('on');
  setPad();lockScreen();
- if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(mode==='demo'?'Demo drive. Campbell to Saratoga.':'Drive mode on.');if(voicePick)u.voice=voicePick;if(S.voice)speechSynthesis.speak(u)}
+ hush();unlockAudio();
  try{window.posthog&&posthog.capture('drive_started',{mode})}catch(e){}
  if(mode==='demo')startDemo();else startGPS();
 }
@@ -392,7 +402,7 @@ function stop(){S.running=false;
  if(S.watch!=null){navigator.geolocation.clearWatch(S.watch);S.watch=null}
  if(S.demo){clearInterval(S.demo.iv);S.demo=null}
  if(S.wl){S.wl.release().catch(()=>{});S.wl=null}
- if('speechSynthesis' in window)speechSynthesis.cancel();
+ hush();
  $('#start').classList.remove('hide');$('#demochip').classList.remove('on');$('#card').hidden=true;
  S.map.setPadding({top:0,bottom:0,left:0,right:0});S.map.easeTo({center:[-121.99,37.27],zoom:11.3,pitch:35,bearing:-20,duration:900});
  if(S.car)S.car.remove();$('#signK').textContent='Drive mode';$('#signN').textContent='Ready';$('#signT').textContent='';
@@ -413,7 +423,7 @@ function startDemo(){
  const at=m=>{let i=1;while(i<cum.length-1&&cum[i]<m)i++;const f=(m-cum[i-1])/(cum[i]-cum[i-1]||1);
   return{pt:[r[i-1][0]+(r[i][0]-r[i-1][0])*f,r[i-1][1]+(r[i][1]-r[i-1][1])*f],brg:bearing(r[i-1],r[i]),i}};
  const step=()=>{const here=at(D.pos),road=here.i<=12?26:15,v=road*S.demoSpeed;D.pos+=v*.5;
-  if(D.pos>=total){clearInterval(D.iv);say('That’s the end of the demo. Start driving to use your real location.');setTimeout(()=>{if(S.mode==='demo')stop()},5000);return}
+  if(D.pos>=total){clearInterval(D.iv);setTimeout(()=>{if(S.mode==='demo')stop()},5000);return}
   const p=at(D.pos);onFix(p.pt[0],p.pt[1],8,v,p.brg)};
  step();D.iv=setInterval(step,500);
 }
