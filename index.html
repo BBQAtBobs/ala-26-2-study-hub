@@ -536,9 +536,6 @@ body[data-mode=study] .rg.nb{display:none}
  .src{display:none}
  .attr .lg{display:none}
  .attr{font-size:9.5px;right:6px}
- .brand b{display:block!important;font-size:13.5px;line-height:1.02;width:4.6em;white-space:normal}
- .brand{gap:8px}
- .tabs{margin-left:4px}
  h1{font-size:24px}
  .num{font-size:46px;padding-bottom:2px;border-bottom-width:2.5px}
  .hero{gap:12px}
@@ -886,8 +883,6 @@ button.dname:hover{text-decoration:underline;text-underline-offset:3px;text-deco
  .dbtn{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
  .dbtn span{display:none}
 }
-@media (max-width:400px){.tabs button{padding:0 8px;font-size:14px}.brand{gap:6px}.tabs{margin-left:2px}}
-@media (max-width:359px){.brand b{display:none!important}}
 /* back: one look everywhere, pinned to the top of the panel while you scroll */
 .backbar,.crumbs .bkb{display:inline-flex;align-items:center;gap:6px;height:34px;min-height:0;padding:0 13px 0 9px;border:1px solid var(--rule2);border-radius:999px;background:var(--panel2);color:var(--ink);font:600 14.5px "Barlow Semi Condensed",sans-serif;letter-spacing:.01em}
 .backbar:hover,.crumbs .bkb:hover{border-color:var(--mkline);background:var(--hover);color:var(--ink)}
@@ -907,6 +902,29 @@ button.dname:hover{text-decoration:underline;text-underline-offset:3px;text-deco
 .flabs button[aria-pressed=true]{border-color:var(--rule2);background:var(--panel2);color:var(--ink)}
 .mk.game .gn{font:600 11.5px "Barlow Semi Condensed",sans-serif;fill:var(--ink);text-anchor:start;paint-order:stroke;stroke:var(--home);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 .mk.game.lbl:not(.pick):not(.ok):not(.sel):not(.wrong) .dot{fill:var(--mk)}
+/* ---- header on phones: name + theme on top, full-width section tabs under it ---- */
+.tabs{flex:none}
+@media (max-width:760px){
+ .bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'brand tools' 'tabs tabs' 'search search';gap:8px 10px;padding:8px 12px 10px}
+ body[data-mode=skills] .bar,body[data-mode=dir] .bar{grid-template-areas:'brand tools' 'tabs tabs'}
+ .brand{gap:9px;min-width:0}
+ .brand .home,#home{display:flex;align-items:center;gap:9px;min-width:0;text-decoration:none;color:inherit}
+ .brand b{display:block!important;width:auto;font:600 18px/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+ .brand span{display:inline-block!important;font-size:13px;color:var(--muted);padding:2px 7px;border:1px solid var(--rule2);border-radius:999px;line-height:1.2;flex:none}
+ .icon{width:38px;height:38px}
+ .tabs{grid-area:tabs;display:flex;margin:0;padding:3px;gap:2px;border-radius:11px;min-width:0}
+ .tabs button{flex:1 1 auto;justify-content:center;gap:6px;height:36px;padding:0 6px;border-radius:8px;font-size:15px;white-space:nowrap;min-width:0}
+ .tabs svg{display:none}
+}
+@media (min-width:440px) and (max-width:760px){.tabs svg{display:inline-block}}
+@media (max-width:374px){.brand span{display:none!important}.tabs button{font-size:14px;padding:0 4px}.brand b{font-size:17px}}
+/* bigger tap areas without changing the look */
+.sksearch input{align-self:stretch}
+@media (max-width:760px){
+ #home{min-height:38px}
+ .sktop .back,.sktop .lnk{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;margin:0 -10px}
+ .sktop .back{display:inline-flex}
+}
 </style>
 <script>
 /* PostHog analytics: its own PostHog organization ("ALA 26-2 Study Hub"), separate from OFDHandbook.com.
@@ -922,8 +940,8 @@ function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
  <div class="brand">
   <a class="home" id="home" href="./" aria-label="ALA 26-2 Study Hub home" title="Home"><svg class="logo" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="var(--red)"><path id="lgarm" d="M12 12L6.3 1.4L12 4.6L17.7 1.4Z"/><use href="#lgarm" transform="rotate(90 12 12)"/><use href="#lgarm" transform="rotate(180 12 12)"/><use href="#lgarm" transform="rotate(270 12 12)"/></g><circle cx="12" cy="12" r="2.6" fill="var(--panel)"/></svg>
   <b>ALA 26-2 Study Hub</b><span>SCCFD</span></a>
-  <nav class="tabs" id="tabs" aria-label="Sections"><button data-mode="map" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 3.5l4-1.5 5 2 4-1.5v10l-4 1.5-5-2-4 1.5z"/><path d="M5.5 2v10M10.5 4v10"/></svg>Map</button><button data-mode="study" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><circle cx="8" cy="8" r="2.8"/></svg>Study</button><button data-mode="skills" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="2.5" width="10" height="12" rx="1.6"/><path d="M6 1.5h4v2H6zM5.6 8.4l1.6 1.6 3.2-3.4"/></svg>Skills</button><button data-mode="dir" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 3.5h1M6 3.5h7.5M2.5 8h1M6 8h7.5M2.5 12.5h1M6 12.5h7.5"/></svg>Directory</button><button data-mode="drive" aria-pressed="false" title="Drive mode: station and town callouts in the car"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 1.5l5 12.5-5-2.8-5 2.8z"/></svg>Drive</button></nav>
  </div>
+ <nav class="tabs" id="tabs" aria-label="Sections"><button data-mode="map" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 3.5l4-1.5 5 2 4-1.5v10l-4 1.5-5-2-4 1.5z"/><path d="M5.5 2v10M10.5 4v10"/></svg>Map</button><button data-mode="study" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><circle cx="8" cy="8" r="2.8"/></svg>Study</button><button data-mode="skills" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="2.5" width="10" height="12" rx="1.6"/><path d="M6 1.5h4v2H6zM5.6 8.4l1.6 1.6 3.2-3.4"/></svg>Skills</button><button data-mode="dir" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 3.5h1M6 3.5h7.5M2.5 8h1M6 8h7.5M2.5 12.5h1M6 12.5h7.5"/></svg>Directory</button><button data-mode="drive" aria-pressed="false" title="Drive mode: station and town callouts in the car"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 1.5l5 12.5-5-2.8-5 2.8z"/></svg>Drive</button></nav>
  <div class="search" role="search">
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.6 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
   <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a station, unit, “rescues”, or a hospital" aria-label="Search stations and units" aria-controls="results">
