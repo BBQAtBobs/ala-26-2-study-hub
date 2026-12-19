@@ -75,6 +75,9 @@ body:not(.driving) .maplibregl-marker{opacity:0!important;pointer-events:none}
 #card .dir{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:5px;font:600 12px/1 var(--cond);color:var(--muted);letter-spacing:.04em}
 #card .dir svg{width:18px;height:18px;transition:transform .5s ease}
 #card .dir svg path{fill:var(--line)}
+#card .go{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:2px;border-radius:12px;background:rgba(79,211,255,.12);border:1px solid rgba(79,211,255,.45);color:var(--line);font:700 15px/1 var(--cond);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+#card .go[hidden]{display:none}
+#card .go svg{width:18px;height:18px;fill:currentColor}
 #card .gps{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--faint)}
 #card .gps.ok{background:var(--ok)}#card .gps.meh{background:var(--warn)}#card .gps.bad{background:var(--red)}
 
@@ -164,6 +167,7 @@ body:not(.driving) .maplibregl-marker{opacity:0!important;pointer-events:none}
  <div class="badge"><small>STA</small><span id="cNum">–</span></div>
  <div class="mid"><div class="lbl" id="cLbl">Closest station</div><div class="nm" id="cName">–</div><div class="units" id="cUnits"></div></div>
  <div class="dist"><b id="cDist">–</b><div class="dir"><span id="cDir"></span><svg id="cArrow" viewBox="0 0 24 24"><path d="M12 2l7 19-7-4-7 4z"/></svg></div></div>
+ <a class="go" id="cGo" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M21.7 11.3l-9-9a1 1 0 00-1.4 0l-9 9a1 1 0 000 1.4l9 9a1 1 0 001.4 0l9-9a1 1 0 000-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 011-1h5V7.5l3.5 3.5z"/></svg><span id="cGoT">Directions</span></a>
 </div>
 
 <div id="cross"><div class="sweep"></div><div class="ring"></div><div class="ring r2"></div><div class="big"><div class="k" id="xK">Now entering</div><div class="n" id="xN"></div><div class="t" id="xT"></div></div></div>
@@ -267,8 +271,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 async function load(){
  const[st,geo,dist,ofd]=await Promise.all(['data/stations.json','data/drive-towns.json','data/district.json','data/ofd-stations.json'].map(u=>fetch(u).then(r=>r.json())));
  S.ut=st.unitTypes;const bat={};for(const b of st.battalions||[])for(const n of b.stations)bat[n]=b.kind==='group'?b.name+' group':b.name;
- S.st=st.stations.map(s=>({id:'S'+s.num,dept:'SCCFD',num:s.num,name:s.name,city:s.city,lat:s.lat,lon:s.lon,bat:bat[s.num]||'',...unitLists(s)}))
-  .concat((ofd.stations||[]).map(s=>({id:'O'+s.num,dept:'OFD',num:s.num,name:'Oakland Fire',city:s.address,lat:s.lat,lon:s.lon,bat:s.battalion?'Battalion '+s.battalion.replace(/^B/,''):'',live:s.live,sel:[]})));
+ S.st=st.stations.map(s=>({id:'S'+s.num,dept:'SCCFD',num:s.num,name:s.name,city:s.city,lat:s.lat,lon:s.lon,bat:bat[s.num]||'',addr:[s.address,s.city,'CA '+(s.zip||'')].filter(Boolean).join(', ').trim(),...unitLists(s)}))
+  .concat((ofd.stations||[]).map(s=>({id:'O'+s.num,dept:'OFD',num:s.num,name:'Oakland Fire',city:s.address,lat:s.lat,lon:s.lon,bat:s.battalion?'Battalion '+s.battalion.replace(/^B/,''):'',addr:s.address?s.address+', Oakland, CA':'',live:s.live,sel:[]})));
  for(const t of dist.towns||[])if(t.geo)S.towns[t.geo]=t;
  S.places=geo.places.map(p=>{let x0=180,y0=90,x1=-180,y1=-90;for(const poly of p.p)for(const ring of poly)for(const[x,y]of ring){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   return{...p,bb:[x0,y0,x1,y1]}}).filter(p=>p.bb[2]>-122.7&&p.bb[0]<-121.2&&p.bb[3]>36.8&&p.bb[1]<38.2);
@@ -312,7 +316,7 @@ function buildMap(){
 }
 function addPins(){
  for(const s of S.st){const el=document.createElement('div');el.className='pin'+(s.dept==='OFD'?' ofd':'');el.innerHTML=`<b>${s.num}</b>`;el.title=stName(s);
-  el.addEventListener('click',ev=>{ev.stopPropagation();S.focus=s;S.focusUntil=performance.now()+12000;renderCard(true)});
+  el.addEventListener('click',ev=>{ev.stopPropagation();S.focus=s;S.focusUntil=performance.now()+20000;renderCard(true)});
   const m=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([s.lon,s.lat]).addTo(S.map);S.pins.set(s.id,{el,m})}
  const ce=document.createElement('div');ce.className='car';
  ce.innerHTML='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="rgba(79,211,255,.16)" stroke="rgba(79,211,255,.55)" stroke-width="1.5"/><path d="M24 9l11 28-11-6-11 6z" fill="#fff" stroke="#4fd3ff" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -386,6 +390,10 @@ function renderCard(force){const now=performance.now();if(!force&&now-S.lastCard
  const[n,unit]=fmtDist(d);$('#cDist').innerHTML=`${n}<em>${unit}</em>`;
  $('#cDir').textContent=S.speed>1||S.mode==='demo'?side(rel).short:COMPASS[Math.round(bearing(pos,sp)/45)%8];
  $('#cArrow').style.transform=`rotate(${S.speed>1||S.mode==='demo'?rel:bearing(pos,sp)}deg)`;
+ /* Directions: only when you are stopped or tapped a station, so there is nothing to poke at while moving */
+ const go=$('#cGo'),showGo=focused||(S.mode==='gps'&&S.speed<2);go.hidden=!showGo;
+ if(showGo){const dest=s.addr||`${s.lat},${s.lon}`,url='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(dest);
+  if(go.href!==url){go.href=url;$('#cGoT').textContent='Directions to '+(s.dept==='OFD'?'OFD ':'')+'Station '+s.num}}
  document.documentElement.style.setProperty('--cardH',$('#card').offsetHeight+10+'px');
 }
 
@@ -447,6 +455,7 @@ $('#goBtn').onclick=()=>begin('gps');
 $('#demoBtn').onclick=()=>begin('demo');
 /* Back: while driving it ends the drive; on the start screen it goes back to the Study Hub */
 $('#endBtn').onclick=()=>{if(S.running){stop();$('#endBtn').setAttribute('aria-label','Back to the Study Hub')}else location.href='./'};
+$('#cGo').addEventListener('click',()=>{try{window.posthog&&posthog.capture('drive_directions',{station:$('#cNum').textContent})}catch(e){}});
 $('#voiceBtn').onclick=()=>setVoice(!S.voice);
 $('#recenter').onclick=()=>{S.follow=true;$('#recenter').classList.remove('on')};
 $('#demochip').onclick=()=>{const i=(DEMO_SPEEDS.indexOf(S.demoSpeed)+1)%DEMO_SPEEDS.length;S.demoSpeed=DEMO_SPEEDS[i];$('#demochip').textContent='Demo · '+S.demoSpeed+'×'};
