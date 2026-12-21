@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://services.arcgisonline.com" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
@@ -84,7 +84,7 @@ body:not(.driving) .maplibregl-marker{opacity:0!important;pointer-events:none}
 #recenter{position:fixed;right:12px;bottom:calc(var(--cardH,120px) + 18px);display:none;align-items:center;gap:6px;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--rule);font:600 14px/1 var(--cond);letter-spacing:.04em;backdrop-filter:blur(10px)}
 #recenter.on{display:flex}
 #recenter svg{width:16px;height:16px;fill:var(--line)}
-#demochip{position:fixed;left:12px;bottom:calc(var(--cardH,120px) + 18px);display:none;padding:8px 11px;border-radius:12px;background:rgba(79,211,255,.12);border:1px solid rgba(79,211,255,.45);color:var(--line);font:700 12px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase}
+#demochip{position:fixed;left:12px;bottom:calc(var(--cardH,120px) + 18px);display:none;padding:14px 12px;border-radius:12px;background:rgba(79,211,255,.12);border:1px solid rgba(79,211,255,.45);color:var(--line);font:700 12px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase}
 #demochip.on{display:block}
 #toast{position:fixed;left:50%;top:calc(var(--safe-t) + 92px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:9px 13px;font:500 14px/1.3 var(--sans);color:var(--ink);opacity:0;transition:opacity .3s;pointer-events:none;max-width:88vw;text-align:center}
 #toast.on{opacity:1}
@@ -293,27 +293,81 @@ function updateWalls(pt,force){if(!S.map||!S.map.getSource('walls'))return;
  const R2=1200,kx=111320*Math.cos(pt[1]*R),ky=110540,near=[];
  for(const g of S.segs){const dx=(g.m[0]-pt[0])*kx,dy=(g.m[1]-pt[1])*ky;if(dx*dx+dy*dy<R2*R2)near.push(g.f)}
  S.map.getSource('walls').setData({type:'FeatureCollection',features:near})}
-function baseStyle(){/* Esri Dark Gray Canvas: a basemap built for dark overlays, so stations and town lines carry the color */
- const t=n=>'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/'+n+'/MapServer/tile/{z}/{y}/{x}';
- return{version:8,sources:{b:{type:'raster',tiles:[t('World_Dark_Gray_Base')],tileSize:256,maxzoom:16},
-   r:{type:'raster',tiles:[t('World_Dark_Gray_Reference')],tileSize:256,maxzoom:16,attribution:'Tiles © Esri, HERE, Garmin, USGS · Town lines: US Census TIGER'}},
-  layers:[{id:'bg',type:'background',paint:{'background-color':'#0b0d10'}},
-   {id:'b',type:'raster',source:'b',paint:{'raster-brightness-max':.86,'raster-contrast':.08,'raster-fade-duration':120}},
-   {id:'r',type:'raster',source:'r',paint:{'raster-opacity':.6,'raster-fade-duration':120}}]}}
+/* Basemap: OpenFreeMap vector tiles (OpenStreetMap data) drawn in our own night-drive style, so streets read
+   at a glance: clear road hierarchy, gold freeways, big street names, 3D buildings up close, and hillshade so the
+   foothills have shape. Red stays for stations and blue for town lines. */
+const OFM='https://tiles.openfreemap.org';
+function baseStyle(){
+ const where=(cls)=>['all',['match',['geometry-type'],['LineString','MultiLineString'],true,false],['match',['get','class'],cls,true,false]];
+ const W=(stops)=>['interpolate',['exponential',1.5],['zoom'],...stops];
+ const road=(id,cls,color,stops,extra={})=>({id,type:'line',source:'o','source-layer':'transportation',filter:where(cls),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':W(stops),...extra}});
+ const roadName=['coalesce',['get','name:en'],['get','name']];
+ return{version:8,glyphs:OFM+'/fonts/{fontstack}/{range}.pbf',
+  light:{anchor:'viewport',color:'#ffffff',intensity:.32,position:[1.2,200,35]},
+  sky:{'sky-color':'#0a1017','horizon-color':'#1a2a38','fog-color':'#11161c','sky-horizon-blend':.7,'horizon-fog-blend':.8,'fog-ground-blend':.9,'atmosphere-blend':0},
+  sources:{
+   o:{type:'vector',url:OFM+'/planet',attribution:'<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · Terrain: Mapzen/AWS · Town lines: US Census TIGER'},
+   dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:13}},
+  layers:[
+   {id:'bg',type:'background',paint:{'background-color':'#12161b'}},
+   {id:'resi',type:'fill',source:'o','source-layer':'landuse',filter:['match',['get','class'],['residential','suburb','neighbourhood'],true,false],paint:{'fill-color':'#161b21'}},
+   {id:'green',type:'fill',source:'o','source-layer':'landcover',filter:['match',['get','class'],['wood','grass','farmland','scrub'],true,false],paint:{'fill-color':'#15221b','fill-opacity':.85}},
+   {id:'park',type:'fill',source:'o','source-layer':'park',paint:{'fill-color':'#162a1f','fill-opacity':.8}},
+   {id:'school',type:'fill',source:'o','source-layer':'landuse',filter:['match',['get','class'],['school','college','university','hospital'],true,false],paint:{'fill-color':'#1d1b24'}},
+   {id:'shade',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.5,'hillshade-shadow-color':'#03060a','hillshade-highlight-color':'rgba(170,200,230,.14)','hillshade-accent-color':'#0b0f14','hillshade-illumination-direction':315}},
+   {id:'water',type:'fill',source:'o','source-layer':'water',paint:{'fill-color':'#0d2433'}},
+   {id:'creek',type:'line',source:'o','source-layer':'waterway',minzoom:12,paint:{'line-color':'#123248','line-width':W([12,.6,16,2.4])}},
+   {id:'runway',type:'line',source:'o','source-layer':'aeroway',filter:['match',['get','class'],['runway','taxiway'],true,false],paint:{'line-color':'#262d36','line-width':W([11,1,15,14])}},
+   road('r-minor',['minor','service','track'],'#28303a',[12,.4,14,1.6,16,4.5,18,11],{'line-opacity':['interpolate',['linear'],['zoom'],12,.5,14,1]}),
+   road('r-mid-case',['secondary','tertiary'],'#0e1216',[11,1.4,14,4,16,9,18,18]),
+   road('r-mid',['secondary','tertiary'],'#3b4550',[11,.7,14,2.6,16,6.5,18,14]),
+   road('r-major-case',['primary','trunk'],'#0e1216',[10,1.8,14,5.2,16,11,18,22]),
+   road('r-major',['primary','trunk'],'#56616e',[10,1,14,3.6,16,8.5,18,18]),
+   {id:'rail',type:'line',source:'o','source-layer':'transportation',filter:where(['rail','transit']),minzoom:12,paint:{'line-color':'#2b323b','line-width':1.2,'line-dasharray':[3,3]}},
+   road('r-fwy-case','motorway','#0b0d10',[8,1.4,12,3.2,14,6.5,16,13,18,26]),
+   road('r-fwy','motorway','#c4903f',[8,.7,12,2,14,4.4,16,9.5,18,20],{'line-opacity':.92}),
+   {id:'bldg',type:'fill-extrusion',source:'o','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],5],4,'#232a33',30,'#2c3540'],
+     'fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,15.2,['coalesce',['get','render_height'],5]],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9,'fill-extrusion-vertical-gradient':true}},
+   {id:'lbl-street',type:'symbol',source:'o','source-layer':'transportation_name',minzoom:13,filter:['match',['get','class'],['primary','trunk','secondary','tertiary','minor'],true,false],
+    layout:{'symbol-placement':'line','symbol-spacing':280,'text-field':roadName,'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],13,10.5,16,13.5,18,16],'text-max-angle':35,'text-padding':4,'text-pitch-alignment':'viewport','text-rotation-alignment':'map'},
+    paint:{'text-color':['match',['get','class'],['primary','trunk'],'#e3e8ed',['secondary','tertiary'],'#c9d1d9','#9aa5b0'],'text-halo-color':'#0b0d10','text-halo-width':1.8}},
+   {id:'lbl-fwy',type:'symbol',source:'o','source-layer':'transportation_name',minzoom:9,filter:['all',['==',['get','class'],'motorway'],['has','ref']],
+    layout:{'symbol-placement':'line','symbol-spacing':720,'text-field':['match',['get','network'],'us-interstate',['concat','I-',['get','ref']],'us-highway',['concat','US ',['get','ref']],'us-state',['concat','CA ',['get','ref']],['get','ref']],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,10,16,13.5],'text-rotation-alignment':'viewport','text-pitch-alignment':'viewport','text-padding':10},
+    paint:{'text-color':'#f2c97e','text-halo-color':'#1a140a','text-halo-width':2}},
+   {id:'lbl-hood',type:'symbol',source:'o','source-layer':'place',minzoom:12,maxzoom:16,filter:['match',['get','class'],['suburb','neighbourhood','quarter'],true,false],
+    layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Bold'],'text-size':11,'text-transform':'uppercase','text-letter-spacing':.12,'text-max-width':8},
+    paint:{'text-color':'#7f8b97','text-halo-color':'#0b0d10','text-halo-width':1.4}},
+   {id:'lbl-town',type:'symbol',source:'o','source-layer':'place',maxzoom:13.5,filter:['match',['get','class'],['city','town'],true,false],
+    layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],9,12,13,16],'text-transform':'uppercase','text-letter-spacing':.1},
+    paint:{'text-color':'#d4dbe2','text-halo-color':'#0b0d10','text-halo-width':1.8}}
+  ]}}
 function buildMap(){
  const map=S.map=new maplibregl.Map({container:'map',attributionControl:{compact:true},maxPitch:72,center:[-121.99,37.27],zoom:11.3,pitch:35,bearing:-20,fadeDuration:0,
   style:baseStyle()});
  map.on('load',()=>{document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
   map.addSource('towns',{type:'geojson',data:townFC()});
   buildSegs();map.addSource('walls',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
-  map.addLayer({id:'town-here',type:'fill',source:'towns',filter:['==',['get','name'],''],paint:{'fill-color':'#4fd3ff','fill-opacity':.05}});
-  map.addLayer({id:'town-line',type:'line',source:'towns',paint:{'line-color':'#7fdcff','line-width':['interpolate',['linear'],['zoom'],10,.6,15,1.2],'line-opacity':.38}});
-  map.addLayer({id:'walls',type:'fill-extrusion',source:'walls',minzoom:12.5,paint:{'fill-extrusion-color':'#4fd3ff','fill-extrusion-height':['interpolate',['linear'],['zoom'],12.5,0,14,26],'fill-extrusion-base':0,'fill-extrusion-opacity':.42,'fill-extrusion-vertical-gradient':true}});
+  /* town layers sit over the roads but under the street names, so names stay readable */
+  map.addLayer({id:'town-here',type:'fill',source:'towns',filter:['==',['get','name'],''],paint:{'fill-color':'#4fd3ff','fill-opacity':.06}},'bldg');
+  map.addLayer({id:'town-line',type:'line',source:'towns',paint:{'line-color':'#7fdcff','line-width':['interpolate',['linear'],['zoom'],10,.8,15,1.6],'line-opacity':.55}},'bldg');
+  map.addLayer({id:'walls',type:'fill-extrusion',source:'walls',minzoom:12.5,paint:{'fill-extrusion-color':'#4fd3ff','fill-extrusion-height':['interpolate',['linear'],['zoom'],12.5,0,14,30],'fill-extrusion-base':0,'fill-extrusion-opacity':.45,'fill-extrusion-vertical-gradient':true}},'lbl-street');
   addPins();
  });
- const unfollow=e=>{if(e.originalEvent&&S.running){S.follow=false;$('#recenter').classList.add('on')}};
+ /* Touching the map takes it off follow right away. The follow camera moves the map every frame, and that
+    cancels a pan or pinch before it can start, so we have to let go the moment a finger lands. */
+ const grab=e=>{if(!S.running||(e.target.closest&&e.target.closest('.pin')))return;
+  S.follow=false;S.touching=e.type!=='wheel';S.lastTouch=performance.now();clearTimeout(S.reT);$('#recenter').classList.add('on')};
+ const cc=map.getCanvasContainer();
+ for(const ev of['pointerdown','touchstart','wheel'])cc.addEventListener(ev,grab,{passive:true});
+ for(const ev of['pointerup','pointercancel','touchend','touchcancel'])addEventListener(ev,()=>{if(S.touching){S.touching=false;S.lastTouch=performance.now()}},{passive:true});
+ const unfollow=e=>{if(e.originalEvent&&S.running){S.follow=false;S.lastTouch=performance.now();$('#recenter').classList.add('on')}};
  map.on('dragstart',unfollow);map.on('zoomstart',unfollow);map.on('rotatestart',unfollow);map.on('pitchstart',unfollow);
+ map.on('move',e=>{if(e.originalEvent)S.lastTouch=performance.now()});
 }
+/* Glide back to the car, then pick the follow camera back up */
+function recenter(){if(!S.running||!S.disp)return;clearTimeout(S.reT);$('#recenter').classList.remove('on');
+ S.map.easeTo({center:S.disp,bearing:S.dispHead,pitch:60,zoom:S.zoom,duration:700,easing:t=>1-Math.pow(1-t,3)});
+ S.reT=setTimeout(()=>{S.follow=true},700)}
 function addPins(){
  for(const s of S.st){const el=document.createElement('div');el.className='pin'+(s.dept==='OFD'?' ofd':'');el.innerHTML=`<b>${s.num}</b>`;el.title=stName(s);
   el.addEventListener('click',ev=>{ev.stopPropagation();S.focus=s;S.focusUntil=performance.now()+20000;renderCard(true)});
@@ -406,6 +460,7 @@ function frame(t){const dt=Math.min(100,t-(lastT||t));lastT=t;
   S.dispHead=(S.dispHead+angDiff(S.dispHead,S.head)*Math.min(1,dt/550)+360)%360;
   S.car.setLngLat(S.disp).setRotation(S.dispHead);
   if(S.follow)S.map.jumpTo({center:S.disp,bearing:S.dispHead,pitch:60,zoom:S.zoom});
+  else if(!S.touching&&$('#recenter').classList.contains('on')&&t-(S.lastTouch||t)>15000)recenter();/* hands off for 15 s: pick the car back up */
   renderCard()}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
@@ -415,13 +470,13 @@ addEventListener('resize',setPad);
 /* ---------- start / stop ---------- */
 function begin(mode){
  S.running=true;S.mode=mode;document.body.classList.add('driving');$('#endBtn').setAttribute('aria-label','End drive');S.follow=true;S.town=undefined;S.fix=null;S.disp=null;S.callouts.clear();S.lastAnchor=null;
- $('#start').classList.add('hide');$('#recenter').classList.remove('on');$('#err').classList.remove('on');
+ $('#start').classList.add('hide');$('#recenter').classList.remove('on');clearTimeout(S.reT);S.touching=false;$('#err').classList.remove('on');
  setPad();lockScreen();
  hush();unlockAudio();
  try{window.posthog&&posthog.capture('drive_started',{mode})}catch(e){}
  if(mode==='demo')startDemo();else startGPS();
 }
-function stop(){S.running=false;document.body.classList.remove('driving');S.wallAt=null;if(S.map.getSource('walls'))S.map.getSource('walls').setData({type:'FeatureCollection',features:[]});
+function stop(){S.running=false;clearTimeout(S.reT);document.body.classList.remove('driving');S.wallAt=null;if(S.map.getSource('walls'))S.map.getSource('walls').setData({type:'FeatureCollection',features:[]});
  if(S.watch!=null){navigator.geolocation.clearWatch(S.watch);S.watch=null}
  if(S.demo){clearInterval(S.demo.iv);S.demo=null}
  if(S.wl){S.wl.release().catch(()=>{});S.wl=null}
@@ -457,7 +512,7 @@ $('#demoBtn').onclick=()=>begin('demo');
 $('#endBtn').onclick=()=>{if(S.running){stop();$('#endBtn').setAttribute('aria-label','Back to the Study Hub')}else location.href='./'};
 $('#cGo').addEventListener('click',()=>{try{window.posthog&&posthog.capture('drive_directions',{station:$('#cNum').textContent})}catch(e){}});
 $('#voiceBtn').onclick=()=>setVoice(!S.voice);
-$('#recenter').onclick=()=>{S.follow=true;$('#recenter').classList.remove('on')};
+$('#recenter').onclick=recenter;
 $('#demochip').onclick=()=>{const i=(DEMO_SPEEDS.indexOf(S.demoSpeed)+1)%DEMO_SPEEDS.length;S.demoSpeed=DEMO_SPEEDS[i];$('#demochip').textContent='Demo · '+S.demoSpeed+'×'};
 setVoice(S.voice);$('#toast').classList.remove('on');
 $('#signK').textContent='Drive mode';$('#signN').textContent='Ready';

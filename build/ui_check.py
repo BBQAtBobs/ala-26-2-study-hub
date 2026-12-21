@@ -40,6 +40,7 @@ SCREENS = [
     ("skill-sheet", {"hash": "#skills/8-3"}),
     ("directory", {"hash": "#directory"}),
     ("drive", {"page": "drive.html"}),
+    ("drive-demo", {"page": "drive.html", "click": "#demoBtn", "wait": 6000}),  # the live driving map, not just the start screen
 ]
 
 PROBE = r"""
@@ -137,6 +138,8 @@ async def main():
                         await pg.goto(url); await pg.wait_for_timeout(1400)
                         if "tab" in how:
                             await pg.click(f"#tabs button[data-mode={how['tab']}]"); await pg.wait_for_timeout(700)
+                        if "click" in how:
+                            await pg.click(how["click"]); await pg.wait_for_timeout(how.get("wait", 700))
                         found = await pg.evaluate(PROBE)
                         if not phone: found = [f for f in found if f["k"] != "small-tap"]
                         key = f"{w}x{h} {theme} {scr}"
