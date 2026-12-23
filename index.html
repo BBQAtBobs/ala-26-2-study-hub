@@ -724,7 +724,7 @@ body[data-mode=skills] .bar .search{visibility:hidden}
 .sktop{position:sticky;top:0;z-index:3;background:var(--panel);display:flex;align-items:center;gap:12px;padding:10px 28px;border-bottom:1px solid var(--rule);margin:0 -28px}
 .sktop .back{display:none;font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--red);white-space:nowrap}
 .skprog{flex:1;display:flex;align-items:center;gap:10px;font:600 14px "Barlow Semi Condensed",sans-serif;white-space:nowrap}
-.skprog .bar2{flex:1;height:6px;border-radius:6px;background:var(--panel2);overflow:hidden;min-width:40px}
+.skprog .bar2{position:static;margin:0;align-self:center;flex:1;height:6px;border-radius:6px;background:var(--panel2);overflow:hidden;min-width:40px}
 .skprog .bar2 i{display:block;height:100%;background:var(--ok);transition:width .2s}
 .skprog.all{color:var(--ok)}
 .sktop .lnk{font:600 14px Barlow,sans-serif;color:var(--muted);white-space:nowrap}
@@ -756,6 +756,26 @@ body[data-mode=skills] .bar .search{visibility:hidden}
 .skch button:not(:disabled):hover{border-color:var(--mkline)}
 .skch .ok{border-color:var(--ok);background:rgba(61,187,122,.12)}.skch .bad{border-color:var(--red);background:rgba(229,55,45,.1)}.skch .fade{opacity:.45}
 .skdacts{display:flex;flex-direction:column;align-items:center;gap:4px;margin:4px 0 18px}
+.sktm{border:1px solid var(--rule2);border-radius:12px;background:var(--panel2);margin:0 0 16px}
+.sktm.run{position:sticky;top:var(--sktop,56px);z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.sktmr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
+.sktmv{font:700 46px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.sktml{margin-top:5px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.sktm.ok .sktmv{color:var(--ok)}.sktm.over .sktmv,.sktm.over .sktml{color:var(--red)}
+.sktmb{flex:none;min-width:116px;height:60px;border-radius:12px;background:var(--ok);color:#08170f;font:700 21px "Barlow Semi Condensed",sans-serif;touch-action:manipulation}
+:root[data-theme=light] .sktmb{color:#fff}
+.sktm.run .sktmb{background:var(--red);color:#fff}
+.sktmn{margin:0;padding:0 14px 12px;font-size:14px;color:var(--muted)}
+.sktm .lnk{display:inline-flex;align-items:center;min-height:40px;font:600 14px Barlow,sans-serif;color:var(--muted)}
+.sktmx{padding:0 14px 2px}
+.sktmh{list-style:none;margin:0;padding:0 4px 4px 14px;border-top:1px solid var(--rule)}
+.sktmh li{display:flex;align-items:center;gap:10px;min-height:42px;font-size:14.5px;border-bottom:1px solid var(--rule)}
+.sktmh li:last-child{border-bottom:0}
+.sktmh b{font:700 18px "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:58px;color:var(--ok)}
+.sktmh .o b{color:var(--red)}
+.sktmh span{flex:1;color:var(--muted);white-space:nowrap}
+.sktmh em{font:700 12px Barlow,sans-serif;color:var(--ok)}
+.sktmh button{width:42px;height:42px;flex:none;color:var(--muted);font-size:19px;line-height:1}
 .skvars{margin:0 0 12px;display:grid;gap:8px}
 .skvar b{display:block;font:600 13px Barlow,sans-serif;color:var(--muted);margin-bottom:4px}
 .skchips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1894,6 +1914,30 @@ function skDrillHTML(s){const D=SK.drill,{rows}=skRows(s),done=D.pick!=null,ok=d
   h+='</ol>'}
  else h+=`<div class="skdacts"><button class="lnk" data-sk="drand">Random sheet ›</button></div>`;
  return h}
+/* Stopwatch. Shows on any sheet with a "limit" (seconds) in data/skills.json. Times stay on this device only.
+   It runs off the clock, not a counter, so it stays right if the phone locks or you switch apps. */
+let skTimes={};try{skTimes=JSON.parse(localStorage.getItem('fa-sk-times')||'{}')||{}}catch(e){skTimes={}}
+const skTm={k:null,t0:0,last:null,at:0,iv:0,lock:null};
+function skTimesSave(){try{localStorage.setItem('fa-sk-times',JSON.stringify(skTimes))}catch(e){}}
+const skClock=ms=>{const t=Math.floor(ms/100),m=Math.floor(t/600),s=(t%600)/10;return m?m+':'+s.toFixed(1).padStart(4,'0'):s.toFixed(1)};
+const skLim=n=>n<=60?n+' seconds':n/60+' minutes';
+const skOver=(ms,s)=>Math.floor(ms/100)>s.limit*10;
+function skWake(on){if(!on){if(skTm.lock)skTm.lock.release().catch(()=>{});skTm.lock=null;return}
+ if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(l=>{if(skTm.k){skTm.lock=l}else l.release().catch(()=>{})}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(skTm.k&&!document.hidden){skWake(true);skTick()}});
+function skTick(){const el=skEl.querySelector('.sktm.run');if(!el||!skTm.k)return;const ms=Date.now()-skTm.t0,s=SK.d.by[skTm.k];el.querySelector('.sktmv').textContent=skClock(ms);if(skOver(ms,s)&&!el.classList.contains('over')){el.classList.add('over');el.querySelector('.sktml').textContent='Over '+skLim(s.limit)}}
+function skTimerEnd(){clearInterval(skTm.iv);skTm.k=null;skTm.at=Date.now();skWake(false)}
+function skTimerGo(s){const now=Date.now();if(now-skTm.at<500)return;
+ if(skTm.k===s.k){const ms=now-skTm.t0;skTimerEnd();skTm.last={k:s.k,ms};(skTimes[s.k]=skTimes[s.k]||[]).unshift({ms,d:now});skTimes[s.k].length=Math.min(skTimes[s.k].length,50);skTimesSave()}
+ else{if(skTm.k)skTimerEnd();skTm.k=s.k;skTm.t0=skTm.at=now;skTm.last=null;skTm.iv=setInterval(skTick,50);skWake(true)}
+ if(navigator.vibrate)try{navigator.vibrate(20)}catch(e){}
+ skRender();const b=skEl.querySelector('.sktmb');if(b)b.focus({preventScroll:true})}
+function skTimerHTML(s){const run=skTm.k===s.k,last=!run&&skTm.last&&skTm.last.k===s.k?skTm.last.ms:null,ms=run?Date.now()-skTm.t0:last||0,over=(run||last!=null)&&skOver(ms,s),all=skTimes[s.k]||[],best=Math.min(...all.map(a=>a.ms));
+ let h=`<section class="sktm${run?' run':''}${over?' over':last!=null?' ok':''}" aria-label="Stopwatch"><div class="sktmr"><div><div class="sktmv" role="timer">${skClock(ms)}</div><div class="sktml">${over?'Over':last!=null?'Made it, under':'Limit:'} ${skLim(s.limit)}</div></div><button class="sktmb" data-sk="tgo">${run?'Stop':last!=null?'Go again':'Start'}</button></div>`;
+ if(run)return h+'<div class="sktmx"><button class="lnk" data-sk="tcancel">Cancel, don’t save</button></div></section>';
+ if(s.limitNote)h+=`<p class="sktmn">${esc(s.limitNote)}</p>`;
+ if(all.length)h+=`<ul class="sktmh" aria-label="Your times">${all.slice(0,5).map((a,i)=>`<li class="${skOver(a.ms,s)?'o':''}"><b>${skClock(a.ms)}</b><span>${new Date(a.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${new Date(a.d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span>${a.ms===best&&all.length>1?'<em>Best</em>':''}<button data-sktd="${i}" aria-label="Delete ${skClock(a.ms)}">×</button></li>`).join('')}</ul>`;
+ return h+'</section>'}
 function skOrder(test){const ss=SK.d.sheets.filter(s=>s.test===test);return[...ss.filter(s=>s.req),...ss.filter(s=>!s.req)]}
 const skItem=(s,showTest)=>`<button class="skit" data-skk="${esc(s.k)}" aria-current="${s.k===SK.key}"><span class="n">${esc(s.id)}</span><span class="t">${esc(s.title)}${showTest?`<small>${esc(SK.d.tests[s.test].name)}</small>`:''}</span>${s.req?'<span class="skreq">REQ</span>':''}<span class="skdot ${skStat(s)}" aria-hidden="true"></span></button>`;
 function skListHTML(){const D2=SK.d,q=SK.q.trim().toLowerCase();
@@ -1908,6 +1952,7 @@ function skSheetHTML(s){const T=SK.d.tests[s.test],{rows,opts,m}=skRows(s),rec=S
  if(s.outcome)h+=`<p class="skout">${skFmt(s.outcome)}</p>`;
  h+=`<details class="skdir"><summary>Candidate directions</summary>${s.dir?`<p>${skFmt(s.dir)}</p>`:''}<p class="sm">${esc(s.std)}${s.method?`<br>Methodology: ${esc(s.method)}`:''}</p></details></div>`;
  h+=`<div class="seg skview" role="group" aria-label="View"><button data-skv="list" aria-pressed="${SK.view==='list'}">Checklist</button><button data-skv="drill" aria-pressed="${SK.view==='drill'}">Missing step</button><button data-skv="pdf" aria-pressed="${pdf}">Official PDF</button></div>`;
+ if(s.limit&&(SK.view!=='drill'||skTm.k===s.k))h+=skTimerHTML(s);
  if(SK.view==='drill'){if(!SK.drill||SK.drill.k!==s.k)skDrillNew(s);h+=SK.drill?skDrillHTML(s):'<p class="skempty">No steps to drill on this sheet.</p>'}
  else if(pdf){h+=`<div class="skpdf">${s.img.map((u,i)=>`<a href="${esc(s.pdf)}" target="_blank" rel="noopener" aria-label="Open page ${i+1} as PDF"><img src="${esc(u)}" alt="${esc(s.id)} official sheet, page ${i+1}" width="850" height="1100" loading="${i?'lazy':'eager'}"></a>`).join('')}</div><a class="lnk" href="${esc(s.pdf)}" download>Download PDF</a>`}
  else{
@@ -1927,7 +1972,7 @@ function skRender(scrollTop){const D2=SK.d;if(!skEl.querySelector('.skwrap')){sk
  for(const b of skEl.querySelectorAll('[data-skt]'))b.setAttribute('aria-pressed',String(b.dataset.skt===SK.test&&!SK.q.trim()));
  skList();
  const s=SK.key&&D2.by[SK.key]||(!isMob()&&skOrder(SK.test)[0]),sh=$('#sksheet');
- if(s){const y=sh.scrollTop;sh.innerHTML=skSheetHTML(s);sh.scrollTop=scrollTop?0:y}else sh.innerHTML='';
+ if(s){const y=sh.scrollTop;sh.innerHTML=skSheetHTML(s);const tb=sh.querySelector('.sktop');if(tb)sh.style.setProperty('--sktop',tb.offsetHeight+'px');sh.scrollTop=scrollTop?0:y}else sh.innerHTML='';
  const cur=skEl.querySelector('.skit[aria-current=true]');if(cur&&scrollTop&&!isMob()){const L=$('#skitems'),r=cur.getBoundingClientRect(),lr=L.getBoundingClientRect();if(r.top<lr.top||r.bottom>lr.bottom)cur.scrollIntoView({block:'nearest'})}}
 function skList(){const L=$('#skitems'),y=L.scrollTop;L.innerHTML=skListHTML();L.scrollTop=y;for(const b of skEl.querySelectorAll('[data-skt]'))b.setAttribute('aria-pressed',String(b.dataset.skt===SK.test&&!SK.q.trim()))}
 function skOpen(key){state.mode='skills';document.body.dataset.mode='skills';tabSync();closeMenu&&closeMenu();
@@ -1935,7 +1980,7 @@ function skOpen(key){state.mode='skills';document.body.dataset.mode='skills';tab
  const prev=SK.key;SK.key=key&&SK.d.by[key]?key:null;if(SK.key)SK.test=SK.d.by[SK.key].test;if(SK.key!==prev){SK.view=SK.keep?'drill':'list';SK.drill=null}SK.keep=false;
  skRender(SK.key!==prev);setHash(SK.key?'skills/'+SK.key:'skills')}
 function skGo(k){if(location.hash.slice(1).toLowerCase()===(k?'skills/'+k:'skills'))return skOpen(k);try{history.replaceState(history.state,'','#'+(k?'skills/'+k:'skills'))}catch(e){}route()}
-skEl.addEventListener('click',e=>{const t=e.target.closest('[data-skk],[data-skt],[data-skv],[data-skm],[data-sks],[data-skd],[data-sk]');if(!t||!SK.d)return;
+skEl.addEventListener('click',e=>{const t=e.target.closest('[data-skk],[data-skt],[data-skv],[data-skm],[data-sks],[data-skd],[data-sktd],[data-sk]');if(!t||!SK.d)return;
  if(t.dataset.skk)return skGo(t.dataset.skk);
  if(t.dataset.skt){SK.test=t.dataset.skt;SK.q='';const qi=$('#skq');if(qi)qi.value='';try{localStorage.setItem('fa-sk-test',SK.test)}catch(e){}if(!isMob()&&SK.key&&SK.d.by[SK.key].test!==SK.test){const f=skOrder(SK.test)[0];return skGo(f.k)}skList();if(!isMob())skRender();$('#skitems').scrollTop=0;return}
  const s=SK.key&&SK.d.by[SK.key]||(!isMob()&&skOrder(SK.test)[0]);if(!s&&t.dataset.sk!=='back')return;
@@ -1945,6 +1990,9 @@ skEl.addEventListener('click',e=>{const t=e.target.closest('[data-skk],[data-skt
  if(t.dataset.sk==='drand'){const o=SK.d.sheets.filter(x=>x.test===s.test&&x!==s);SK.keep=true;return skGo(o[Math.floor(Math.random()*o.length)].k)}
  if(t.dataset.skm){const r=skRec(s.k);if(r.m!==t.dataset.skm){r.m=t.dataset.skm;r.c=[]}skSave();skRender();return}
  if(t.dataset.sks!=null){const r=skRec(s.k),i=+t.dataset.sks,j=r.c.indexOf(i);j<0?r.c.push(i):r.c.splice(j,1);skSave();skRender();if(navigator.vibrate&&j<0)try{navigator.vibrate(8)}catch(e){}return}
+ if(t.dataset.sk==='tgo')return skTimerGo(s);
+ if(t.dataset.sk==='tcancel'){skTimerEnd();skRender();return}
+ if(t.dataset.sktd!=null){const a=skTimes[s.k]||[],x=a.splice(+t.dataset.sktd,1)[0];if(x&&skTm.last&&skTm.last.ms===x.ms)skTm.last=null;skTimesSave();skRender();return}
  if(t.dataset.sk==='reset'){const r=skRec(s.k);r.c=[];skSave();skRender();return}
  if(t.dataset.sk==='back')return skGo(null);
 });

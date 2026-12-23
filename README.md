@@ -76,6 +76,7 @@ materials — verify anything that matters against official sources.
 | `data/geo.json` | County, city, highway and water geometry (Census TIGER). |
 | `images/stations/` | Station photos from the SCCFD facilities page. |
 | `data/skills.json` | Skill sheet text, required/random flags, and the `scripts` slot for class verbalization scripts (keyed by sheet, e.g. `"8-3"`). |
+| `limit`, `limitNote` in `data/skills.json` | Time limit in seconds from the official sheet. Any sheet with a `limit` gets the stopwatch; times save on that device only (`fa-sk-times`). |
 | `skills/pdf/`, `skills/img/` | Official skill sheet PDFs and page images for the Official PDF view. |
 | `build/` | One-off scripts used to geocode, fetch geometry and test. Not needed to run the site. |
 | `build/ui_check.py` | Phone layout check: run before every push (see `CLAUDE.md`). Screenshots land in `build/ui/`. |

@@ -38,6 +38,7 @@ SCREENS = [
     ("study", {"tab": "study"}),
     ("skills", {"hash": "#skills"}),
     ("skill-sheet", {"hash": "#skills/8-3"}),
+    ("skill-timer", {"hash": "#skills/1-4", "click": ".sktmb", "wait": 1200}),  # stopwatch running
     ("directory", {"hash": "#directory"}),
     ("drive", {"page": "drive.html"}),
     ("drive-demo", {"page": "drive.html", "click": "#demoBtn", "wait": 6000}),  # the live driving map, not just the start screen
