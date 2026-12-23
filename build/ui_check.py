@@ -15,6 +15,11 @@ finds layout problems a person would notice on a phone:
   * labels jammed against their button edge, nav labels packed together
   * tap targets smaller than 32 px (warning only; listed, doesn't fail)
   * JavaScript errors
+  * a quiz that won't start, or can't be played to the results screen (plays every
+    quiz, then Review my misses, then the Missing step drill)
+  * the header not being a solid, full-width bar pinned to the top (iOS 26 fades
+    the top of the home-screen app without it)
+  * the app not opening with no signal after one visit
 
 Exit code 1 when anything is found. Always look at the screenshots too: this
 catches the mechanical problems, not whether it looks good.
@@ -42,6 +47,14 @@ SCREENS = [
     ("directory", {"hash": "#directory"}),
     ("drive", {"page": "drive.html"}),
     ("drive-demo", {"page": "drive.html", "click": "#demoBtn", "wait": 6000}),  # the live driving map, not just the start screen
+]
+
+SEED = {"pin:73": {"r": 0, "d": 1}, "fleet:truck": {"r": 1, "d": 1}, "area:campbell|0": {"r": 0, "d": 1}, "sk:8-3#1": {"r": 0, "d": 1}}
+SCREENS += [
+    ("quiz", {"tab": "study", "click": "[data-stab=quiz]"}),
+    ("quiz-setup", {"tab": "study", "clicks": ["[data-stab=quiz]", "[data-game=pin]"]}),
+    ("quiz-review", {"tab": "study", "clicks": ["[data-stab=quiz]", "[data-act=review]"]}),
+    ("station", {"hash": "#station-73"}),
 ]
 
 PROBE = r"""
@@ -118,6 +131,73 @@ PROBE = r"""
 }
 """
 
+async def answer(pg):
+    """One question: answer it (first choice, a tap on the map, or Check), then Next."""
+    if await pg.query_selector("[data-ch]:not([disabled])"): await pg.click("[data-ch='0']")
+    elif await pg.query_selector("#fchk"): await pg.click("#fchk")
+    else: await pg.touchscreen.tap(180, 330)
+    await pg.wait_for_selector("[data-act=next]", timeout=4000); await pg.wait_for_timeout(250)
+    await pg.click("[data-act=next]"); await pg.wait_for_timeout(450)
+
+async def play(b, errs):
+    ctx = await b.new_context(viewport={"width": 393, "height": 852}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers="block")
+    await ctx.route("**/*posthog.com/**", lambda r: r.abort())
+    pg = await ctx.new_page(); where = ["start"]
+    pg.on("pageerror", lambda e: errs.append(f"playing {where[0]}: {e}"))
+    base = f"http://localhost:{PORT}/index.html"
+    await pg.goto(base + "#study"); await pg.wait_for_selector("[data-stab=quiz]")
+    await pg.click("[data-stab=quiz]"); await pg.wait_for_timeout(300)
+    games = await pg.eval_on_selector_all("[data-game]", "els => els.map(e => e.dataset.game)")
+    if len(games) < 7: errs.append(f"only {len(games)} quizzes on the Quiz tab")
+    for g in games:
+        where[0] = g
+        try:
+            await pg.click(f"[data-game={g}]"); await pg.click("[data-count='5']"); await pg.click("[data-act=start]"); await pg.wait_for_timeout(600)
+            for _ in range(5): await answer(pg)
+            await pg.wait_for_selector("[data-act=again]", timeout=3000)
+            if g == games[0]: await pg.wait_for_timeout(900); await pg.screenshot(path=os.path.join(OUT, "393_dark_quiz-done.png"))
+            await pg.click("[data-act=studyhome]"); await pg.wait_for_timeout(300)
+        except Exception as e:
+            errs.append(f"quiz '{g}' can't be played: {str(e).splitlines()[0]}")
+            await pg.goto(base + "?r=" + g + "#study"); await pg.wait_for_selector(f"[data-game]")
+    where[0] = "review"
+    try:
+        n0 = await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('fa-review')||'{}')).length")
+        if not n0: errs.append("wrong answers aren't landing on the review list")
+        await pg.click("[data-act=review]"); await pg.wait_for_timeout(600)
+        for _ in range(12):
+            if await pg.query_selector(".final"): break
+            await answer(pg)
+        await pg.wait_for_selector(".final", timeout=3000); await pg.wait_for_timeout(900)
+        await pg.screenshot(path=os.path.join(OUT, "393_dark_review-done.png"))
+    except Exception as e: errs.append(f"Review my misses can't be played: {str(e).splitlines()[0]}")
+    where[0] = "missing step"
+    try:
+        await pg.goto(base + "?s=1#skills/8-3"); await pg.click("[data-skv=drill]")
+        for _ in range(4):
+            await pg.click("[data-skd='0']"); await pg.wait_for_selector("[data-sk=dnext]", timeout=3000); await pg.click("[data-sk=dnext]")
+        await pg.click("[data-skd='1']"); await pg.wait_for_timeout(700)
+        await pg.screenshot(path=os.path.join(OUT, "393_dark_drill-done.png"))
+        if await pg.query_selector("[data-sk=drev]"): await pg.click("[data-sk=drev]"); await pg.wait_for_selector("[data-skd]:not([disabled])", timeout=3000)
+        else: errs.append("missed skill steps aren't landing on the review list")
+    except Exception as e: errs.append(f"Missing step drill can't be played: {str(e).splitlines()[0]}")
+    top = await pg.evaluate("""() => {let e=document.elementFromPoint(innerWidth/2,4);while(e&&!/fixed|sticky/.test(getComputedStyle(e).position))e=e.parentElement;
+      if(!e)return 'nothing pinned at the top';const s=getComputedStyle(e),r=e.getBoundingClientRect();
+      return r.width<innerWidth-1?'top bar is not full width':/rgba\\(.*, 0(\\.\\d+)?\\)/.test(s.backgroundColor)?'top bar is see-through':s.backdropFilter&&s.backdropFilter!=='none'?'top bar has a backdrop-filter':''}""")
+    if top: errs.append("iPhone home-screen header: " + top)
+    await ctx.close()
+
+async def offline(b, errs):
+    ctx = await b.new_context(viewport={"width": 393, "height": 852}, is_mobile=True, has_touch=True)
+    pg = await ctx.new_page(); await pg.goto(f"http://localhost:{PORT}/index.html"); await pg.wait_for_timeout(9000)
+    await pg.close(); await ctx.set_offline(True); pg = await ctx.new_page()
+    for h, sel in [("", ".ovh, [data-pt]"), ("#town-campbell", ".facts"), ("#skills/8-3", ".skst")]:
+        try: await pg.goto(f"http://localhost:{PORT}/index.html?o={len(h)}{h}"); await pg.wait_for_selector(sel, timeout=8000)
+        except Exception as e: errs.append(f"offline: '{h or 'map'}' didn't open: {str(e).splitlines()[0]}")
+    n = await pg.evaluate("""async()=>{let n=0;for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())if(/images\\/stations/.test(r.url))n++;return n}""")
+    if n < 10: errs.append(f"offline: only {n} station photos saved")
+    await ctx.close()
+
 async def main():
     os.makedirs(OUT, exist_ok=True)
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -131,7 +211,7 @@ async def main():
                 for theme in (["dark"] if QUICK else ["dark", "light"]):
                     ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2,
                                               is_mobile=phone, has_touch=phone, service_workers="block")
-                    await ctx.add_init_script(f"try{{localStorage.setItem('fa-theme','{theme}');localStorage.setItem('fa-seen-study','1')}}catch(e){{}}")
+                    await ctx.add_init_script(f"try{{localStorage.setItem('fa-theme','{theme}');localStorage.setItem('fa-seen-study','1');localStorage.setItem('fa-review',{json.dumps(json.dumps(SEED))})}}catch(e){{}}")
                     for scr, how in SCREENS:
                         pg = await ctx.new_page()
                         pg.on("pageerror", lambda e, s=scr: errs.append(f"{s}: {e}"))
@@ -139,6 +219,8 @@ async def main():
                         await pg.goto(url); await pg.wait_for_timeout(1400)
                         if "tab" in how:
                             await pg.click(f"#tabs button[data-mode={how['tab']}]"); await pg.wait_for_timeout(700)
+                        for c in how.get("clicks", []):
+                            await pg.click(c); await pg.wait_for_timeout(800)
                         if "click" in how:
                             await pg.click(how["click"]); await pg.wait_for_timeout(how.get("wait", 700))
                         found = await pg.evaluate(PROBE)
@@ -148,6 +230,8 @@ async def main():
                         await pg.screenshot(path=os.path.join(OUT, f"{w}_{theme}_{scr}.png"))
                         await pg.close()
                     await ctx.close()
+            await play(b, errs)
+            await offline(b, errs)
             await b.close()
     finally:
         srv.terminate()

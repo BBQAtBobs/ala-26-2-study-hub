@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Unofficial study hub for SCCFD academy class ALA 26-2: map of Santa Clara County Fire Department stations, apparatus and hospitals, study games, and the Fire Fighter 1 skill sheets.">
 <title>SCCFD ALA 26-2 Study Hub</title>
@@ -11,15 +11,13 @@
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Study Hub">
-<meta name="theme-color" content="#101317" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" id="tcolor" content="#101317">
 <link rel="preload" href="data/stations.json" as="fetch" crossorigin>
 <link rel="preload" href="data/geo.json" as="fetch" crossorigin>
 <link rel="preload" href="data/places.json" as="fetch" crossorigin>
+<link rel="preload" href="data/district.json" as="fetch" crossorigin>
 <link rel="preconnect" href="https://services.arcgisonline.com" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* VOICE   quiet, exact, a dispatch console at 0300: nothing decorative, everything earns its place
    IDEA    a CAD map screen plus the station run card you'd tape inside a rig's cab door
@@ -514,7 +512,7 @@ body[data-mode=study] .rg.nb{display:none}
 .coach{position:fixed;z-index:21;width:236px;padding:12px 14px 12px;border-radius:12px;background:var(--ink);color:var(--panel);box-shadow:var(--shadow);font-size:14px;line-height:1.4;animation:enter .25s ease-out}
 .coach::before{content:'';position:absolute;top:-6px;right:var(--ax,18px);width:12px;height:12px;background:var(--ink);transform:rotate(45deg);border-radius:2px}
 .coach b{display:block;font:600 15px "Barlow Semi Condensed",sans-serif;margin-bottom:2px}
-.coach button{margin-top:9px;height:30px;padding:0 12px;border-radius:7px;background:var(--panel);color:var(--ink);font-weight:600;font-size:13.5px}
+.coach button{margin-top:9px;height:36px;padding:0 12px;border-radius:7px;background:var(--panel);color:var(--ink);font-weight:600;font-size:13.5px}
 @media (hover:hover){
  [data-tip]:hover::after{content:attr(data-tip);position:absolute;z-index:30;white-space:nowrap;pointer-events:none;padding:5px 9px;border-radius:7px;background:var(--ink);color:var(--panel);font:500 12.5px "Barlow",sans-serif;box-shadow:var(--shadow);animation:enter .14s ease-out}
  .ctl [data-tip]:hover::after{right:calc(100% + 8px);top:50%;transform:translateY(-50%)}
@@ -940,6 +938,31 @@ button.dname:hover{text-decoration:underline;text-underline-offset:3px;text-deco
 @media (max-width:374px){.brand span{display:none!important}.tabs button{font-size:14px;padding:0 4px}.brand b{font-size:17px}}
 /* bigger tap areas without changing the look */
 .sksearch input{align-self:stretch}
+/* header pinned to the very top of the screen, solid color. iOS 26 blurs and fades the top of home-screen apps unless it
+   finds a fixed, full-width, opaque element up there (no transparency or backdrop-filter on .bar, ever). --barH is
+   measured in the script right after the header, and keeps the header's place in the layout. */
+html{background:var(--panel)}
+body{grid-template-rows:var(--barH,61px) minmax(0,1fr)}
+.bar{position:fixed;top:0;left:0;right:0;width:100%;background-color:var(--panel)}
+body>main{grid-row:2;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+body>.bar{padding-top:calc(var(--bt,10px) + env(safe-area-inset-top,0px));padding-left:calc(var(--bx,16px) + env(safe-area-inset-left,0px));padding-right:calc(var(--bx,16px) + env(safe-area-inset-right,0px))}
+@media (max-width:760px){.bar{--bt:8px;--bx:12px}}
+@media (min-width:761px) and (max-height:520px){.bar{--bt:6px;--bx:12px}}
+@media (display-mode:standalone) and (max-width:760px){.bar{--bt:12px}}
+/* shortcut to the stations south of the opening map */
+.south{position:absolute;left:10px;z-index:2;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--rule2);background:var(--panel);box-shadow:var(--shadow);font:600 14px "Barlow Semi Condensed",sans-serif;color:var(--ink)}
+.south[hidden]{display:none}.south svg{color:var(--red)}
+.south:hover{border-color:var(--mkline)}
+/* review my misses */
+.rvc{margin:16px 0 4px;border:1px solid var(--rule2);border-radius:13px;background:var(--panel2);overflow:hidden}
+.rvc .hd{padding:13px 14px 11px}.rvc .hd b{display:block;font:700 20px/1.15 "Barlow Semi Condensed",sans-serif}.rvc .hd span{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.rvb{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-top:1px solid var(--rule);text-align:left}
+.rvb:hover{background:var(--hover)}
+.rvb .n{flex:none;min-width:30px;height:28px;padding:0 7px;border-radius:14px;display:grid;place-items:center;background:var(--red);color:#fff;font:700 15px "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.rvb strong{font:600 17px/1.2 "Barlow Semi Condensed",sans-serif}.rvb em{margin-left:auto;font-style:normal;font-size:22px;color:var(--faint)}
+.rvs{margin:14px 0 0;padding:11px 13px;border:1px solid var(--rule2);border-radius:10px;background:var(--panel2);font-size:14.5px;line-height:1.45;color:var(--muted)}.rvs b{color:var(--ink);font-weight:600}
+.rvclr{display:block;margin:0 0 0 auto;min-height:40px;padding:0 4px;font-size:13.5px;color:var(--muted)}
+.acts.two{display:grid;grid-template-columns:1fr 1fr}.acts.two>*{justify-content:center;min-height:46px}.acts.two .sv{grid-column:1/-1}
 @media (max-width:760px){
  #home{min-height:38px}
  .sktop .back,.sktop .lnk{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;margin:0 -10px}
@@ -948,9 +971,9 @@ button.dname:hover{text-decoration:underline;text-underline-offset:3px;text-deco
 </style>
 <script>
 /* PostHog analytics: its own PostHog organization ("ALA 26-2 Study Hub"), separate from OFDHandbook.com.
-   Counts visits and which sections, games and sheets get used. No session recordings, no cookies (localStorage only). */
+   Counts visits and which sections, games and sheets get used. JavaScript errors are reported too, so a crash shows up in PostHog. No session recordings, no cookies (localStorage only). */
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset identify setPersonProperties group".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-posthog.init('phc_rsLLiUUaR9XTBdtSyvo9qSTcgFZe7j6zvNGK5CuCKMzj',{api_host:'https://us.i.posthog.com',ui_host:'https://us.posthog.com',defaults:'2026-01-30',capture_pageview:true,capture_pageleave:true,persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:true,autocapture:true,enable_heatmaps:false});
+posthog.init('phc_rsLLiUUaR9XTBdtSyvo9qSTcgFZe7j6zvNGK5CuCKMzj',{api_host:'https://us.i.posthog.com',ui_host:'https://us.posthog.com',defaults:'2026-01-30',capture_pageview:true,capture_pageleave:true,persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:true,autocapture:true,capture_exceptions:true,enable_heatmaps:false});
 posthog.register({site:'ALA 26-2 Study Hub'});
 function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
 </script>
@@ -974,6 +997,9 @@ function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
  </button>
  </div>
 </header>
+<script>
+{const b=document.querySelector('.bar'),f=()=>document.body.style.setProperty('--barH',b.offsetHeight+'px');f();new ResizeObserver(f).observe(b)}
+</script>
 <main>
  <section id="map" aria-label="Map of SCCFD stations">
   <div id="tiles" aria-hidden="true"><div id="tilesIn"></div></div>
@@ -996,6 +1022,7 @@ function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
   <div class="fbar" id="fbar" role="toolbar" aria-label="Filters"></div>
   <div class="fmenu" id="fmenu" hidden></div>
   <div class="scale" id="scale"></div>
+  <button class="south" id="south" hidden><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M2.5 7L6 10.5 9.5 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
   <div class="tip" id="tip" role="tooltip"></div>
   <div class="mlegend" id="mlegend" hidden></div>
   <div class="attr" id="attr"><span class="lg">Map tiles </span>© Esri<span class="lg"> · Esri, HERE, Garmin, Maxar, USGS</span>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><span class="lg"> contributors</span></div>
@@ -1028,8 +1055,9 @@ let theme='dark';try{theme=localStorage.getItem('fa-theme')||'dark'}catch(e){}
 const LOOKS={console:['Console','linear-gradient(135deg,#191d22 50%,#5b9cf5 50%)'],midnight:['Midnight','linear-gradient(135deg,#0f1a2c 50%,#ffb547 50%)'],reflective:['Reflective','linear-gradient(135deg,#181816 50%,#c8f03c 50%)']};
 let look='console';try{look=localStorage.getItem('fa-look')||'console'}catch(e){}
 let pop=null;
-const setTheme=t=>{theme=t;root.dataset.theme=t;if(typeof D!=='undefined'&&D)sched();try{localStorage.setItem('fa-theme',t)}catch(e){}if(pop)renderPop()};
-const setLook=f=>{if(!LOOKS[f])f='console';look=f;root.dataset.flavor=f;try{localStorage.setItem('fa-look',f)}catch(e){}if(pop)renderPop()};
+const tint=()=>{const c=getComputedStyle(root).getPropertyValue('--panel').trim();if(c)$('#tcolor').content=c};
+const setTheme=t=>{theme=t;root.dataset.theme=t;tint();if(typeof D!=='undefined'&&D)sched();try{localStorage.setItem('fa-theme',t)}catch(e){}if(pop)renderPop()};
+const setLook=f=>{if(!LOOKS[f])f='console';look=f;root.dataset.flavor=f;tint();try{localStorage.setItem('fa-look',f)}catch(e){}if(pop)renderPop()};
 setTheme(theme);setLook(look);
 function renderPop(){pop.innerHTML=`<p>Mode</p><div class="seg2"><button data-th="dark" aria-pressed="${theme==='dark'}"><svg width="15" height="15" viewBox="0 0 18 18"><path d="M14.5 11.2A6.2 6.2 0 016.8 3.5a6.2 6.2 0 107.7 7.7z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Dark</button><button data-th="light" aria-pressed="${theme==='light'}"><svg width="15" height="15" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Light</button></div><p>Color look</p>${Object.entries(LOOKS).map(([k,[n,bg]])=>`<button class="lk" data-lk="${k}" aria-pressed="${look===k}"><i style="background:${bg}"></i>${n}</button>`).join('')}`}
 function placeNear(el,btn){const r=btn.getBoundingClientRect();el.style.top=(r.bottom+10)+'px';el.style.right=Math.max(10,innerWidth-r.right)+'px';el.style.setProperty('--ax',Math.max(10,r.width/2-6+(Math.max(10,innerWidth-r.right)-(innerWidth-r.right)))+'px')}
@@ -1240,9 +1268,11 @@ function draw(live){townOutline();
   mk+=`<ellipse class="gsh" cx="${gx}" cy="${gy}" rx="${(5+3*p1).toFixed(1)}" ry="2"/><g class="gpin" transform="translate(${gx} ${(gy+dy).toFixed(1)}) scale(${(1+.12*sq*(p1===1?1:0)).toFixed(3)},${(1-.12*sq*(p1===1?1:0)).toFixed(3)})"><path d="M0 0c-6-7-9.5-10.6-9.5-15.2a9.5 9.5 0 0 1 19 0C9.5-10.6 6-7 0 0z"/><circle cy="-15.2" r="3.4"/></g>`;
   if(pr>.85)mk+=t.num?`<g class="mk game sel" transform="translate(${x2} ${y2})"><circle class="pulse" r="12"/><circle class="pulse p2" r="12"/><circle class="dot" r="11.5"/><text dy="3.9">${t.num}</text></g>`:placeSVG(t,x2,y2,true,false,false);
   if(el<1200)sched()}
- const facs=D.facilities.filter(f=>f.lat&&!f.skip);if(!g)for(const f of facs){const[x,y]=S(f);mk+=`<g class="fac"${f.place?` data-p="${f.place}" style="cursor:pointer"`:''} transform="translate(${x} ${y}) rotate(45)"><circle class="hit" r="10" fill="transparent"/><rect x="-4" y="-4" width="8" height="8"/></g>`;boxes.push([x-6,y-6,x+6,y+6])}
+ const facs=D.facilities.filter(f=>f.lat&&!f.skip);if(!g)for(const f of facs){const[x,y]=S(f);mk=`<g class="fac"${f.place?` data-p="${f.place}" style="cursor:pointer"`:''} transform="translate(${x} ${y}) rotate(45)"><circle class="hit" r="10" fill="transparent"/><rect x="-4" y="-4" width="8" height="8"/></g>`+mk;boxes.push([x-6,y-6,x+6,y+6])}
  if(state.egg&&!g){const[x,y]=S(state.egg);mk+=`<g class="egg-pin" data-egg="${state.egg.k}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle class="pulse" r="13"/><circle class="pulse p2" r="13"/><circle class="pp" r="13"/><text dy="3.9">${state.egg.k==='st0'?'0':'PP1'}</text></g>`;boxes.push([x-16,y-16,x+16,y+16]);tg+=`<g class="tag" style="--c:#ff4fa3" transform="translate(${(x+19).toFixed(1)} ${(y-11).toFixed(1)})"><rect width="${Math.round(tw(state.egg.k==='st0'?'Station 0':'PP1')+16)}" height="22" rx="6"/><text x="8" y="15.5">${state.egg.k==='st0'?'Station 0':'PP1'}</text><text class="tn" x="${Math.round(tw(state.egg.k==='st0'?'Station 0':'PP1')+22)}" y="15.5">${state.egg.k==='st0'?'Krisman':'Pet Peeve 1'}</text></g>`}
  marksG.innerHTML=mk;
+ {const B=$('#south'),off=farST().filter(s=>{const[x,y]=S(s);return x<0||y<0||x>v.w||y>v.h-10}),on=state.mode==='map'&&plain()&&!state.sel&&!state.place&&!state.egg&&off.length>=4;
+  if(B.hidden===on)B.hidden=!on;if(on){B.style.bottom=(mob?Math.round(sheetH)+10:62)+'px';const t=off.length+' more south';if(B.lastChild.textContent!==t)B.lastChild.textContent=t;const r=B.getBoundingClientRect();boxes.push([r.left-v.left-6,r.top-v.top-4,r.right-v.left+4,r.bottom-v.top+4])}}
  // labels
  if(!gs){
   const full=ents.filter(o=>o.mode==='full');
@@ -1454,7 +1484,12 @@ function select(n,fly=true){const s=byNum[n];if(!s)return;state.place=null;state
 function setBat(id,fly=true){if(state.mode==='study'){state.bat=id;segSync();if(!state.game){setup.id?renderSetup():renderStudy();fitShown()}return}state.place=null;state.hf=null;state.bat=id;state.sel=null;segSync();renderOverview();setHash(ufHash());if(fly)fitShown();else sched()}
 function setUF(ids,fly=true){if(isMob()&&sheet.getBoundingClientRect().height>snaps()[1]+20)setSheet(snaps()[1]);if(typeof ids==='string')ids=[ids];state.uf=ids&&ids.length?ids.filter(i=>UFI[i]):null;if(state.uf&&!state.uf.length)state.uf=null;state.sel=null;state.place=null;state.hf=null;if(state.mode==='study')leaveStudy();ufSync();renderOverview();setHash(ufHash());if(fly)fitShown();else sched()}
 function toggleUF(id){const cur=state.uf||[];setUF(cur.includes(id)?cur.filter(x=>x!==id):[...cur,id])}
-function fitShown(){const ss=ST.filter(shown);fitTo(ss.length?ss:ST)}
+/* The opening view: the main cluster. South County sits 20+ miles away, and on a phone Redwood (84) is far enough south
+   to squash the rest into a couple of bubbles too. The "more south" button on the map goes to whatever is off screen. */
+const farST=()=>ST.filter(s=>s.southCounty||(isMob()&&s.num===84)),mainST=()=>{const f=farST();return ST.filter(s=>!f.includes(s))};
+const plain=()=>!state.bat&&!ufOn()&&!state.game;
+function fitShown(){if(plain())return fitTo(mainST());const ss=ST.filter(shown);fitTo(ss.length?ss:ST)}
+$('#south').onclick=()=>fitTo(farST());
 function ufSync(){renderFbar()}
 function fitTo(ss,animate=true){flyTo(boundsView(ss.map(s=>[s.x,s.y]),innerWidth<=760?40:70),animate)}
 function segSync(){renderFbar()}
@@ -1478,17 +1513,43 @@ const fleetQ=id=>id==='double'?'Which stations are double houses?':`Which statio
 const fleetChk=c=>c.sel.size?`Check (${c.sel.size} picked)`:'Check';
 const PLURAL={trauma:'adult trauma centers','stroke-comp':'comprehensive stroke centers',stemi:'STEMI centers',stroke:'stroke centers (primary or comprehensive)',burn:'burn centers','trauma-peds':'pediatric trauma centers'};
 const art=l=>{const w=/^[A-Z]{2}/.test(l)?l:l[0].toLowerCase()+l.slice(1);return(/^[aeiou]/i.test(w)?'an ':'a ')+w};
+/* Review my misses. Anything you get wrong goes on a list kept on this device. Get it right twice in a row and it
+   drops off. Regular quizzes also slip in things from your list first. Keys: game:item (pin:73, fleet:truck, area:campbell|2). */
+const RV_NEED=2,RV_MI=1.5;let RV={};try{RV=JSON.parse(localStorage.getItem('fa-review')||'{}')||{}}catch(e){RV={}}
+const rvSave=()=>{try{localStorage.setItem('fa-review',JSON.stringify(RV))}catch(e){}};
+const rvHas=k=>Object.prototype.hasOwnProperty.call(RV,k);
+/* returns 'add', 'clear' or '' so screens can say what changed */
+function rvMark(k,good,x){if(!k)return'';if(!good){const n=!rvHas(k);RV[k]={r:0,d:Date.now(),...(x||{})};rvSave();return n?'add':''}
+ if(!rvHas(k))return'';if(++RV[k].r>=RV_NEED){delete RV[k];rvSave();return'clear'}rvSave();return''}
+const areaClues=()=>DI.towns.flatMap(t=>t.clues.map((clue,i)=>({t,clue,i})));
+const rvKey=(id,c)=>id==='fleet'?'fleet:'+c.id:id==='area'?'area:'+c.t.id+'|'+c.i:id==='hosp'?(c.kind==='count'?'hosp:count|'+c.k:'hosp:which|'+c.k+'|'+c.t.id):id+':'+(c.t.num||c.t.id);
+/* rebuild a question from its key; null when the station, place or clue no longer exists */
+function rvRound(k){const i=k.indexOf(':'),id=k.slice(0,i),a=k.slice(i+1);let c=null;
+ if(id==='pin'||id==='name'||id==='numbers')c=byNum[a]&&mkRound(id,byNum[a],Math.random()<.5?0:1);
+ else if(id==='find')c=PI[a]&&mkRound(id,PI[a]);
+ else if(id==='fleet'){const r=fleetPool().find(r=>r.id===a);c=r&&mkRound(id,r)}
+ else if(id==='area'){const r=areaClues().find(r=>r.t.id+'|'+r.i===a);c=r&&mkRound(id,r)}
+ else if(id==='hosp'){const[kind,d,t]=a.split('|');c=kind==='count'?hospCount(d):hospWhich(d,PI[t])}
+ return c?{...c,gid:id}:null}
+const rvList=()=>Object.keys(RV).filter(k=>!k.startsWith('sk:')&&rvRound(k)),rvSteps=()=>Object.keys(RV).filter(k=>k.startsWith('sk:'));
+/* n questions out of a pool, up to half of them from your misses */
+function pickRounds(id,pool,n){const mine=shuffle(pool.filter(x=>rvHas(rvKey(id,x.t||id==='fleet'||id==='hosp'?x:{t:x})))).slice(0,Math.ceil(n/2)),rest=shuffle(pool.filter(x=>!mine.includes(x))).slice(0,n-mine.length);return shuffle([...mine,...rest])}
+function mkRound(id,x,i=0){return id==='pin'||id==='find'?{t:x}:id==='name'?{t:x,choices:shuffle([x,...near3(x,ST)])}:id==='numbers'?{t:x,dir:i%2?'name':'num',choices:shuffle([x,...near3(x,ST)])}
+ :id==='fleet'?{...x,sel:new Set()}:id==='area'?{...x,choices:shuffle([x.t,...shuffle(DI.towns.filter(o=>o!==x.t)).slice(0,3)])}:x}
+const spanD=pool=>{const xs=pool.map(p=>p.lon),ys=pool.map(p=>p.lat);return Math.max(5,miles({lat:Math.min(...ys),lon:Math.min(...xs)},{lat:Math.max(...ys),lon:Math.max(...xs)}))};
+function hospWhich(k,t){const H=PL.hospitals,no=H.filter(h=>!h.des.includes(k));return t&&t.des&&t.des.includes(k)&&no.length>=3?{kind:'which',k,t,choices:shuffle([t,...shuffle([...no]).slice(0,3)])}:null}
+function hospCount(k){if(!PLURAL[k])return null;const n=PL.hospitals.filter(h=>h.des.includes(k)).length,o=new Set([n]);for(const d of [1,-1,2,3,-2,4])if(o.size<4&&n+d>=1)o.add(n+d);return{kind:'count',k,n,choices:shuffle([...o])}}
 function hospQs(){const H=PL.hospitals,qs=[];
  for(const k of ['trauma','trauma-peds','burn','stroke-comp','stemi','peds-adv','vad','safe']){const yes=H.filter(h=>h.des.includes(k)),no=H.filter(h=>!h.des.includes(k));if(!yes.length||no.length<3)continue;
-  for(const t of shuffle([...yes]).slice(0,k==='burn'?1:2))qs.push({kind:'which',k,t,choices:shuffle([t,...shuffle([...no]).slice(0,3)])})}
- for(const k of ['trauma','trauma-peds','stroke-comp','stemi','stroke','burn']){const n=H.filter(h=>h.des.includes(k)).length,o=new Set([n]);for(const d of [1,-1,2,3,-2,4])if(o.size<4&&n+d>=1)o.add(n+d);qs.push({kind:'count',k,n,choices:shuffle([...o])})}
+  for(const t of shuffle([...yes]).slice(0,k==='burn'?1:2))qs.push(hospWhich(k,t))}
+ for(const k of ['trauma','trauma-peds','stroke-comp','stemi','stroke','burn'])qs.push(hospCount(k));
  return shuffle(qs)}
 const GAMES=[
  {id:'pin',title:'Drop the pin',blurb:'We call a station. You drop the pin. Closer is better.',how:['We show a station number, plus its name if you want it.','Tap the map where you think the station is.','Scored like GeoGuessr: up to 5,000 a round. The closer you are, the more you get.'],pool:()=>ST.filter(inBat),opt:'names',pts:true,area:true},
  {id:'name',title:'Name that station',blurb:'One station is pinging. Which one is it?',how:['One station pulses on the map.','Pick its number and name from four choices.','The wrong answers are its nearest neighbors, so look closely.'],pool:()=>ST.filter(inBat),area:true},
  {id:'numbers',title:'Numbers & names',blurb:'72 is…? Seven Springs is…? Lock in the numbers.',how:['Half the questions give you a number, half give you a name.','Pick the match. The station lights up on the map as you go, so you build the picture while you drill.'],pool:()=>ST.filter(inBat),area:true},
  {id:'fleet',title:"Where's the fleet?",blurb:'Where are all the trucks? Tap every station that has one.',how:['We call a type of rig: trucks, rescues, Type 3s, tenders, chiefs and more.','Tap every station that houses one, then hit Check. Tap a station again to take it back.','We don\'t tell you how many there are. Miss one or tap an extra and you lose credit.','Reserve units don\'t count either way.'],pool:fleetPool,area:true},
- {id:'area',title:'Whose area is this?',blurb:'A hazard, landmark or bit of history. Name the town.',how:['We give you a clue about one of the towns we protect: a hazard, a landmark or a bit of history.','Pick the town from four choices.','Every clue comes from the town pages under Learn.'],pool:()=>DI.towns.flatMap(t=>t.clues.map(clue=>({t,clue})))},
+ {id:'area',title:'Whose area is this?',blurb:'A hazard, landmark or bit of history. Name the town.',how:['We give you a clue about one of the towns we protect: a hazard, a landmark or a bit of history.','Pick the town from four choices.','Every clue comes from the town pages under Learn.'],pool:areaClues},
  {id:'find',title:'Find it on the map',blurb:'Hospitals, schools, parks and peaks. Pin it.',how:['We name a place: a hospital, high school, park, peak or landmark.','Tap the map where it is. Scored the same way as Drop the pin.'],pool:()=>findPool(setup.cat),opt:'cat',pts:true},
  {id:'hosp',title:'Hospital designations',blurb:'Trauma, burn, stroke, STEMI. Who has what?',how:['Questions like "Which of these is a burn center?" or "How many STEMI centers are in the county?"'],pool:hospQs}];
 const GI=Object.fromEntries(GAMES.map(g=>[g.id,g]));
@@ -1529,7 +1590,7 @@ function renderStudy(){setup.id=null;state.town=null;
   <h3>The towns we protect</h3><div class="cards">${DI.towns.map(chapCard).join('')}</div>
   <h3>Station areas</h3><div class="cards"><button class="game chap" data-act="risk"><span class="ill">${illus('risk')}</span><span class="ch">Reference</span><strong>Risk ratings</strong><span class="bl">Stations 71–85, seven call types</span></button></div>
   <p class="sub" style="margin-top:14px">South County (Stations 67–70) isn't in here yet.</p>`);sched();return}
- enter(`<p class="dept">Study</p><h1>Test yourself</h1><p class="area">Pick what you want to check, choose how many, go.</p>${segHTML()}
+ enter(`<p class="dept">Study</p><h1>Test yourself</h1><p class="area">Pick what you want to check, choose how many, go.</p>${segHTML()}${reviewCard()}
  ${QGROUPS.map(([lab,sub,ids])=>`<div class="qgrp"><h2>${esc(lab)}</h2><p>${esc(sub)}</p></div>${ids.map(qRow).join('')}`).join('')}`);sched()}
 /* Learn: towns and station risk */
 let DI={towns:[],risk:{},riskCats:[],riskLevels:[]},TOWN={},townOf={};
@@ -1572,17 +1633,13 @@ function renderSetup(){const G=GI[setup.id],n=G.pool().length;if(G.counts&&!G.co
  ${G.area?`<p class="sub" style="margin-top:14px">Area: ${state.bat?esc(BAT[state.bat].name):'all 19 stations'}. Change it with the battalion buttons at the top.</p>`:''}
  <button class="next" data-act="start">Start</button>${b?`<p class="sub" style="text-align:center;margin-top:10px">Your best here: ${b}%</p>`:''}`)}
 function startGame(){const G=GI[setup.id],pool=G.pool(),n=setup.count==='all'?pool.length:Math.min(setup.count,pool.length);if(!n)return;track('game_started',{game:G.id,game_title:G.title,questions:n});
- const picked=shuffle([...pool]).slice(0,n);let rounds;
- if(G.id==='pin'||G.id==='find')rounds=picked.map(t=>({t}));
- else if(G.id==='name')rounds=picked.map(t=>({t,choices:shuffle([t,...near3(t,ST)])}));
- else if(G.id==='numbers')rounds=picked.map((t,i)=>({t,dir:i%2?'name':'num',choices:shuffle([t,...near3(t,ST)])}));
- else if(G.id==='fleet')rounds=picked.map(r=>({...r,sel:new Set()}));
- else if(G.id==='area')rounds=picked.map(r=>({...r,choices:shuffle([r.t,...shuffle(DI.towns.filter(o=>o!==r.t)).slice(0,3)])}));
- else rounds=picked;
  if(G.id==='fleet')track('fleet_labels',{labels:fleetLab});
- let Dm=5;if(G.pts){const xs=pool.map(p=>p.lon),ys=pool.map(p=>p.lat);Dm=Math.max(5,miles({lat:Math.min(...ys),lon:Math.min(...xs)},{lat:Math.max(...ys),lon:Math.max(...xs)}))}
- state.sel=null;state.place=null;state.game={id:G.id,rounds,i:0,score:0,perf:0,log:[],D:Dm,streak:0,lab:fleetLab};askRound()}
-function askRound(){const g=state.game;g.cur=g.rounds[g.i];g.phase='ask';renderGame();if(isMob()){setSheet(g.cur.choices?370:240);setTimeout(()=>{if(state.game===g&&g.phase==='ask')frameRound(g)},320)}else frameRound(g)}
+ const rounds=pickRounds(G.id,pool,n).map((x,i)=>mkRound(G.id,x,i)),Dm=G.pts?spanD(pool):5;
+ state.sel=null;state.place=null;state.game={id:G.id,rounds,i:0,score:0,perf:0,log:[],D:Dm,streak:0,lab:fleetLab,add:0};askRound()}
+function startReview(){const ks=shuffle(rvList()).sort((a,b)=>RV[a].r-RV[b].r).slice(0,10);if(!ks.length)return renderStudy();
+ if(state.bat){state.bat=null;segSync()}setup.cat='all';setup.id='review';const D=spanD(ST),rounds=shuffle(ks.map(rvRound));track('review_started',{questions:rounds.length});
+ state.sel=null;state.place=null;state.game={review:true,id:rounds[0].gid,rounds,i:0,score:0,perf:0,log:[],D,streak:0,lab:fleetLab,add:0,clear:0};askRound()}
+function askRound(){const g=state.game;g.cur=g.rounds[g.i];if(g.review)g.id=g.cur.gid;g.phase='ask';renderGame();if(isMob()){setSheet(g.cur.choices?370:240);setTimeout(()=>{if(state.game===g&&g.phase==='ask')frameRound(g)},320)}else frameRound(g)}
 function frameRound(g){if(g.id==='hosp'){const t=boundsView(PL.hospitals.map(h=>[h.x,h.y]),isMob()?40:70);flyTo(t)}else if(g.id==='find')flyTo(boundsView(GI.find.pool().map(p=>[p.x,p.y]),isMob()?40:70));else if(g.cur.choices&&g.cur.t&&g.cur.t.num){const pts=[g.cur.t,...near3(g.cur.t,ST.filter(inBat)).slice(0,4)].map(o=>[o.x,o.y]),t=boundsView(pts,isMob()?70:110);t.k=Math.min(t.k,fitK*6);flyTo(t)}else fitShown()}
 function gameTap(e){const g=state.game;if(!g||g.phase!=='ask')return;
  if(g.id==='pin'||g.id==='find'){const r=svg.getBoundingClientRect(),t=T(),wx=(e.clientX-r.left-t.tx)/t.k,wy=(e.clientY-r.top-t.ty)/t.k;g.cur.guess={x:wx,y:wy,lon:wx/CX+LON0,lat:LAT0-wy/1000};reveal()}
@@ -1592,10 +1649,12 @@ function reveal(){const g=state.game,c=g.cur;g.phase='reveal';c.t0=performance.n
  else if(g.id==='fleet'){const tn=new Set(c.T.map(s=>s.num));c.hit=[...c.sel].filter(n=>tn.has(n));c.miss=c.T.filter(s=>!c.sel.has(s.num));c.bad=[...c.sel].filter(n=>!tn.has(n)&&!fleetRes(byNum[n],c.id)).map(n=>byNum[n]);c.neu=[...c.sel].filter(n=>fleetRes(byNum[n],c.id)).map(n=>byNum[n]);
   c.ok=!c.miss.length&&!c.bad.length;g.score+=Math.max(0,(c.hit.length-c.bad.length)/c.T.length);if(c.ok)g.perf++;g.streak=c.ok?g.streak+1:0;g.log.push({c,ok:c.ok})}
  else{c.ok=c.kind==='count'?c.pick===c.n:c.pick===c.t;if(c.ok)g.score++;g.streak=c.ok?g.streak+1:0;g.log.push({c,ok:c.ok})}
+ {const good=c.d!=null?c.d<RV_MI:!!c.ok,m=rvMark(rvKey(g.id,c),good);g.log[g.log.length-1].good=good;g.log[g.log.length-1].id=g.id;if(m==='add')g.add++;if(m==='clear')g.clear=(g.clear||0)+1}
  if(g.id==='area')fitTown(c.t);
  renderGame();if(isMob())setSheet(c.choices||g.id==='fleet'?440:330);sched()}
 function nextRound(){const g=state.game;if(!g)return;g.i++;if(g.i<g.rounds.length)return askRound();
- g.phase='done';const n=g.rounds.length,G=GI[g.id];g.pct=Math.round(100*(G.pts?g.score/(5000*n):g.score/n));track('game_finished',{game:G.id,game_title:G.title,questions:n,score_pct:g.pct});const b=best(bestKey());g.newBest=b>0&&g.pct>b&&n>=5;if(g.pct>b&&n>=5)try{localStorage.setItem(bestKey(),g.pct)}catch(e){}
+ g.phase='done';if(g.review){g.good=g.log.filter(x=>x.good).length;track('review_finished',{questions:g.rounds.length,right:g.good,cleared:g.clear});renderGame();fitShown();if(isMob())setSheet(snaps()[1]);sched();return}
+ const n=g.rounds.length,G=GI[g.id];g.pct=Math.round(100*(G.pts?g.score/(5000*n):g.score/n));track('game_finished',{game:G.id,game_title:G.title,questions:n,score_pct:g.pct});const b=best(bestKey());g.newBest=b>0&&g.pct>b&&n>=5;if(g.pct>b&&n>=5)try{localStorage.setItem(bestKey(),g.pct)}catch(e){}
  renderGame();fitShown();if(isMob())setSheet(snaps()[1]);sched()}
 const isRight=(c,o)=>c.kind==='count'?o===c.n:o===c.t;
 function choicesHTML(c,ask,f){return`<div class="choices">${c.choices.map((o,i)=>{const r=isRight(c,o),cls=ask?'':r?'ok':o===c.pick?'bad':'fade';return`<button data-ch="${i}"${ask?'':' disabled'} class="${cls}"><span class="k">${i+1}</span>${f(o)}${!ask&&r?'<i class="ck">✓</i>':''}</button>`}).join('')}</div>`}
@@ -1611,14 +1670,16 @@ function feedback(g,c){const t=c.t;
 function renderGame(){const g=state.game,G=GI[g.id],c=g.cur,n=g.rounds.length,ask=g.phase==='ask';
  let h=`<div class="crumbs bk"><button class="bkb" data-act="studyhome"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 2.5L4 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Study</button><span class="nav prog">${g.phase!=='done'&&g.streak>=3?`<span class="streak">${FLAME}${g.streak} in a row</span>`:''}${g.phase==='done'?'':`${g.i+1} of ${n}`}</span></div>`;
  if(g.phase==='done'){
+  if(g.review){h+=reviewDone(g);enter(h);countUp();return}
   const max=G.pts?5000*n:n;
   h+=`<p class="dept">${esc(G.title)}</p><h1 class="prompt sm">${headline(g.pct)}</h1><div class="final"><b class="count" data-to="${g.id==='fleet'?g.perf:g.score}">0</b><span>${G.pts?`of ${max.toLocaleString()} points`:g.id==='fleet'?`of ${n} perfect`:`of ${n} right`} · ${g.pct}%${g.newBest?' · new best':''}</span></div>`;
   h+=`<div class="strip">${g.log.map(x=>G.pts?`<i style="height:${Math.max(6,x.p/50)}%" title="${x.p}"></i>`:`<i class="${x.ok?'ok':'bad'}"></i>`).join('')}</div>`;
   if(G.pts){const rows=[...g.log].sort((a,b)=>b.d-a.d).slice(0,5);h+=`<h3>Biggest misses</h3>`+rows.map(x=>x.t.num?stationRow(x.t,fmtMi(x.d)+' off'):`<button class="row" data-place="${x.t.id}"><span class="badge">${x.t.des?'H':'·'}</span><span><strong>${esc(x.t.name)}</strong><em>${fmtMi(x.d)} off</em></span><span></span></button>`).join('')}
   else{const miss=g.log.filter(x=>!x.ok);h+=miss.length?`<h3>Review these</h3>`+miss.map(({c:q})=>g.id==='fleet'?`<p class="rv">${esc(FLEET[q.id][1])}: <b>${q.T.map(s=>s.num).join(', ')}</b></p>`:g.id==='area'?townRow(q.t,q.clue):q.t&&q.t.num?stationRow(q.t,'Station '+q.t.num+' · '+q.t.name):q.kind==='count'?`<p class="rv">${esc(PLURAL[q.k][0].toUpperCase()+PLURAL[q.k].slice(1))}: <b>${q.n}</b></p>`:`<button class="row" data-place="${q.t.id}"><span class="badge">H</span><span><strong>${esc(q.t.name)}</strong><em>${esc(PL.designations[q.k].label)}</em></span><span></span></button>`).join(''):`<p class="area" style="margin-top:14px">Clean sweep.</p>`}
-  h+=`<div class="acts"><button class="sv" data-act="again">Play again</button><button data-act="studyhome">Back to Study</button></div>`;
+  const left=rvList().length;if(g.add)h+=`<p class="rvs"><b>${g.add} added to Review my misses.</b> Get each one right twice in a row and it drops off the list.</p>`;
+  h+=left?`<div class="acts two"><button class="sv" data-act="review">Review my misses (${left})</button><button data-act="again">Play again</button><button data-act="studyhome">Back to Study</button></div>`:`<div class="acts"><button class="sv" data-act="again">Play again</button><button data-act="studyhome">Back to Study</button></div>`;
   enter(h);countUp();return}
- h+=`<div class="bar2"><i style="width:${((g.i+(ask?0:1))/n*100).toFixed(1)}%"></i></div><p class="dept">${esc(G.title)}</p>`;
+ h+=`<div class="bar2"><i style="width:${((g.i+(ask?0:1))/n*100).toFixed(1)}%"></i></div><p class="dept">${g.review?'Review · ':''}${esc(G.title)}</p>`;
  const t=c.t;
  if(g.id==='pin')h+=`<h1 class="prompt">Station ${t.num}${showNames||!ask?`<span>${esc(t.name)}</span>`:''}</h1>`;
  if(g.id==='find')h+=`<h1 class="prompt">${esc(t.name)}<span>${t.des?'Hospital':esc(KIND1[t.kind])}${ask?'':' · '+esc(t.city)}</span></h1>`;
@@ -1631,6 +1692,12 @@ function renderGame(){const g=state.game,G=GI[g.id],c=g.cur,n=g.rounds.length,as
  if(ask&&g.id==='fleet')h+=`<p class="hint">Tap every station that has one. Tap again to undo.</p><button class="next" id="fchk" data-act="check">${fleetChk(c)}</button><p class="flabs">Map labels: ${Object.entries(FLAB).map(([k,v])=>`<button data-flab="${k}" aria-pressed="${fleetLab===k}">${esc(k==='none'?'None':k==='num'?'Number':'Name')}</button>`).join('')}</p>`;
  if(!ask)h+=feedback(g,c)+`<button class="next" data-act="next">${g.i+1<n?'Next':'See results'}</button>`;
  enter(h);countUp()}
+function reviewDone(g){const n=g.rounds.length,left=rvList().length,miss=g.log.filter(x=>!x.good);
+ const nm=x=>{const c=x.c||x,t=x.t||c.t;return x.id==='fleet'?FLEET[c.id][1]+': '+c.T.map(s=>s.num).join(', '):x.id==='hosp'&&c.kind==='count'?PLURAL[c.k][0].toUpperCase()+PLURAL[c.k].slice(1)+': '+c.n:x.id==='hosp'?t.name+': '+PL.designations[c.k].label:x.id==='area'?t.name+': '+c.clue:t.num?'Station '+t.num+', '+t.name:t.name+', '+t.city};
+ return`<p class="dept">Review my misses</p><h1 class="prompt sm">${left?miss.length?'Still a few to lock in.':'Clean round.':'List cleared.'}</h1><div class="final"><b class="count" data-to="${g.good}">0</b><span>of ${n} right</span></div><div class="strip">${g.log.map(x=>`<i class="${x.good?'ok':'bad'}"></i>`).join('')}</div>
+ <p class="rvs">${g.clear?`<b>${g.clear} dropped off your list.</b> `:''}${left?`<b>${left} left.</b> Each one needs two right in a row.`:'Nothing left to review. New misses will show up here.'}</p>${miss.length?`<h3>Look these over</h3>${miss.map(x=>`<p class="rv">${esc(nm(x))}</p>`).join('')}`:''}
+ <div class="acts">${left?'<button class="sv" data-act="review">Go again</button>':''}<button data-act="studyhome">Back to Study</button></div>`}
+const reviewCard=()=>{const q=rvList().length,k=rvSteps().length;return q||k?`<div class="rvc"><div class="hd"><b>Review my misses</b><span>What you got wrong, until you get it right twice in a row.</span></div>${q?`<button class="rvb" data-act="review"><span class="n">${q}</span><strong>Quiz questions</strong><em>›</em></button>`:''}${k?`<button class="rvb" data-act="skreview"><span class="n">${k}</span><strong>Skill sheet steps</strong><em>›</em></button>`:''}</div><button class="rvclr" data-act="rvclear">Clear list</button>`:''};
 function countUp(){for(const el of pbody.querySelectorAll('.count[data-to]')){const to=+el.dataset.to;if(reduce||!to){el.textContent=to.toLocaleString();continue}const t0=performance.now(),step=now=>{const p=Math.min(1,(now-t0)/800),e=1-(1-p)**3;el.textContent=Math.round(to*e).toLocaleString();if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}
 pbody.addEventListener('change',e=>{if(e.target.id==='names'){showNames=e.target.checked;try{localStorage.setItem('fa-names',showNames?'1':'0')}catch(x){}}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.mode==='drive'){track('nav_drive');location.href='drive.html';return}if(b&&D&&b.dataset.mode!==state.mode)setMode(b.dataset.mode)});
@@ -1711,6 +1778,9 @@ pbody.addEventListener('click',async e=>{const t=e.target.closest('button');if(!
  if(a==='photo'){setSheet(snaps()[2]);setTimeout(()=>{const ph=pbody.querySelector('.photo');if(ph)pbody.scrollTo({top:ph.offsetTop-12,behavior:reduce?'auto':'smooth'})},360);return}
  if(a==='egg-cad')return showEgg('cad');
  if(a==='egg-st0')return showEgg('st0');
+ if(a==='review'||(a==='again'&&g&&g.review))return startReview();
+ if(a==='rvclear'){if(t.dataset.sure){RV={};rvSave();return renderStudy()}t.dataset.sure=1;t.textContent='Tap again to clear everything';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Clear list'}},4000);return}
+ if(a==='skreview')return skLoad().then(skReviewNext).catch(()=>skGo(null));
  if(a==='start'||a==='again')return startGame();
  if(a==='studyhome'){state.game=null;renderStudy();setHash('study');fitShown();if(isMob())setSheet(snaps()[1]);return}
  if(a==='study')return setMode('study');
@@ -1789,7 +1859,7 @@ addEventListener('popstate',e=>{if(!e.state||!e.state.hubBase)return;backArmed=f
  if(D&&appBack()){track('back_gesture',{mode:state.mode});armBack()}else history.back()});
 
 /* mobile sheet */
-const snaps=()=>[136,Math.round(innerHeight*.46),Math.round(innerHeight*.86)];
+const snaps=()=>[136,Math.round(innerHeight*.46),Math.min(Math.round(innerHeight*.86),$('main').clientHeight-6)]; /* full height stops short of the header so the handle stays grabbable */
 let sheetTgt=null,sheetT=0;
 function setSheet(h){sheet.style.height=h+'px';sheetTgt=h;clearTimeout(sheetT);sheetT=setTimeout(()=>{sheetTgt=null;sched()},380);sched()}
 {const mq=matchMedia('(max-width:760px)'),onMQ=e=>{sheetTgt=null;sheet.classList.remove('dragging');if(e.matches)sheet.style.height=snaps()[1]+'px';else sheet.style.height='';if(D){renderFbar();if(state.mode==='map'){if(state.sel)renderStation(state.sel);else if(state.place)renderPlace(state.place);else if(!state.egg)renderOverview()}setTimeout(()=>{fitK=boundsView(ST.map(s=>[s.x,s.y])).k;if(state.sel)flyTo({cx:state.sel.x,cy:state.sel.y,k:view.k},false);else fitShown()},380)}};mq.addEventListener?mq.addEventListener('change',onMQ):mq.addListener(onMQ)}
@@ -1820,13 +1890,13 @@ pbody.addEventListener('touchmove',e=>{if(sg&&sg.src==='body')sgMove(e.touches[0
 pbody.addEventListener('touchend',()=>{if(sg&&sg.src==='body')sgEnd()});pbody.addEventListener('touchcancel',()=>{if(sg&&sg.src==='body')sgEnd()});
 
 /* boot */
-let lastW=0;new ResizeObserver(()=>{if(!D)return;const w=innerWidth;if(Math.abs(w-lastW)>40&&!state.sel){lastW=w;fitK=boundsView(ST.map(s=>[s.x,s.y])).k;fitTo(state.bat?BAT[state.bat].stations.map(n=>byNum[n]):ST,false)}else sched()}).observe(svg);
+let lastW=0;new ResizeObserver(()=>{if(!D)return;const w=innerWidth;if(Math.abs(w-lastW)>40&&!state.sel){lastW=w;fitK=boundsView(ST.map(s=>[s.x,s.y])).k;fitTo(state.bat?BAT[state.bat].stations.map(n=>byNum[n]):plain()?mainST():ST,false)}else sched()}).observe(svg);
 function init(){
  UT=D.unitTypes;ST=D.stations.map(s=>{const[x,y]=P(s.lon,s.lat);return{...s,x,y}});ST.forEach(s=>byNum[s.num]=s);D.battalions.forEach(b=>BAT[b.id]=b);
  for(const f of D.facilities){if(f.lat)[f.x,f.y]=P(f.lon,f.lat)}
  buildMap();
  initFbar();syncLayers();tabSync();maybeCoach();
- lastW=innerWidth;fitK=boundsView(ST.map(s=>[s.x,s.y])).k;fitTo(ST,false);
+ lastW=innerWidth;fitK=boundsView(ST.map(s=>[s.x,s.y])).k;fitTo(mainST(),false);
  if(location.hash)route();else{renderOverview();sched()}
  addEventListener('click',armBack,true);addEventListener('touchend',armBack,true)}
 
@@ -1868,7 +1938,7 @@ function goHome(){if(!D)return;closeMenu&&closeMenu();if(qIn){qIn.value='';searc
  if(state.egg){state.egg=null;hideCad()}
  hist.length=0;state.game=null;setup.id=null;state.bat=null;state.uf=null;state.sel=null;state.place=null;state.hf=null;state.town=null;
  ptab='stations';try{localStorage.setItem('fa-ptab',ptab)}catch(e){}
- state.mode='map';document.body.dataset.mode='map';tabSync();renderFbar();renderOverview();setHash('');fitTo(ST);if(isMob())setSheet(snaps()[1])}
+ state.mode='map';document.body.dataset.mode='map';tabSync();renderFbar();renderOverview();setHash('');fitTo(mainST());if(isMob())setSheet(snaps()[1])}
 $('#home').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();goHome()});
 /* skill sheets */
 const SK={d:null,p:null,test:'A',key:null,q:'',view:'list',prog:{},drill:null,ds:{n:0,ok:0},keep:false};
@@ -1896,20 +1966,25 @@ const skNorm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 let skCommon=null;
 function skDrillNew(s){if(!skCommon){const c={};for(const o of SK.d.sheets)for(const t of new Set(o.items.filter(i=>!i.h).map(i=>skNorm(i.t))))c[t]=(c[t]||0)+1;skCommon=new Set(Object.keys(c).filter(k=>c[k]>=4))}
  const{rows}=skRows(s),all=rows.filter(r=>!r.it.h),steps=all.filter(r=>!skCommon.has(skNorm(r.it.t)));if(!steps.length){SK.drill=null;return}
- const prevI=SK.drill&&SK.drill.k===s.k?SK.drill.i:null,cand=steps.length>1?steps.filter(r=>r.i!==prevI):steps,r=cand[Math.floor(Math.random()*cand.length)];
+ const prevI=SK.drill&&SK.drill.k===s.k?SK.drill.i:null,cand=steps.length>1?steps.filter(r=>r.i!==prevI):steps,miss=cand.filter(r=>rvHas('sk:'+s.k+'#'+r.i)),from=miss.length&&Math.random()<.5?miss:cand,r=(SK.want!=null&&steps.find(r=>r.i===SK.want))||from[Math.floor(Math.random()*from.length)];SK.want=null;
  const ix=all.indexOf(r),before=all[ix-1]||null,after=all[ix+1]||null,shown=new Set([before,after].filter(Boolean).map(x=>skNorm(x.it.t)));
  const ak=skNorm(r.it.t),same=[...new Set(steps.map(x=>x.it.t))].filter(t=>{const k=skNorm(t);return k!==ak&&!shown.has(k)});
  let wrong=shuffle(same).slice(0,3);
  if(wrong.length<3){const mine=new Set(all.map(x=>skNorm(x.it.t))),seen=new Set(),pool=[];for(const o of SK.d.sheets){if(o===s||o.test!==s.test)continue;for(const i of o.items){if(i.h)continue;const k=skNorm(i.t);if(mine.has(k)||seen.has(k)||skCommon.has(k))continue;seen.add(k);pool.push(i.t)}}
   const L=r.it.t.length;wrong=wrong.concat(shuffle(pool.sort((a,b)=>Math.abs(a.length-L)-Math.abs(b.length-L)).slice(0,12)).slice(0,3-wrong.length))}
  SK.drill={k:s.k,i:r.i,ans:r.it.t,before,after,choices:shuffle([r.it.t,...wrong]),pick:null}}
+/* jump to a step you missed before: least-practiced first, never the same one twice in a row if there's another */
+function skReviewNext(){for(const k of rvSteps()){const[a,i]=k.slice(3).split('#'),s=SK.d.by[a];if(!s||!s.items[+i]||s.items[+i].h){delete RV[k];rvSave()}}
+ const now=SK.drill?'sk:'+SK.drill.k+'#'+SK.drill.i:'',all=rvSteps(),ks=shuffle(all.filter(k=>k!==now)).sort((a,b)=>RV[a].r-RV[b].r),k=ks[0]||all[0];if(!k)return skGo(null);
+ const[a,i]=k.slice(3).split('#'),s=SK.d.by[a];if(s.alt&&RV[k].m)skRec(a).m=RV[k].m;SK.want=+i;SK.keep=true;
+ if(SK.key===a&&state.mode==='skills'){SK.keep=false;SK.view='drill';skDrillNew(s);skRender(true)}else{if(SK.key===a){SK.view='drill';SK.drill=null}skGo(a);SK.keep=false}}
 function skDrillHTML(s){const D=SK.drill,{rows}=skRows(s),done=D.pick!=null,ok=done&&D.choices[D.pick]===D.ans,hid=rows.find(r=>r.i===D.i);
  const ctx=r=>`<li class="skst ro"><span class="nn">${r.it.n}</span><div class="sktx">${skFmt(r.it.t)}</div></li>`;
  let h=`<p class="skdq">What's step ${hid.it.n}?</p>`;
  if(!done){h+=`<ol class="sksteps skdl">${D.before?ctx(D.before):'<li class="skst ro sked"><span class="nn"></span><div class="sktx">Start of the sheet</div></li>'}<li class="skst gap"><span class="nn">${hid.it.n}</span><div class="sktx"><span class="skgap">?</span></div></li>${D.after?ctx(D.after):'<li class="skst ro sked"><span class="nn"></span><div class="sktx">End of the sheet</div></li>'}</ol>`}
  h+=`<div class="skch">${D.choices.map((c,i)=>`<button data-skd="${i}"${done?' disabled':''} class="${done?(c===D.ans?'ok':i===D.pick?'bad':'fade'):''}">${skFmt(c)}</button>`).join('')}</div>`;
  if(done){h+=`<div class="fb ${ok?'ok':'bad'}"><span class="ic">${ok?'✓':'✕'}</span><div><b>${ok?'Got it':'Not that one'}</b><span>${ok?'Here it is in the full sheet.':'Here\'s the full sheet, with the right answer in green.'}</span></div></div>`;
-  h+=`<div class="skdacts"><button class="next" data-sk="dnext">Another step, same sheet</button><button class="lnk" data-sk="drand">Random sheet ›</button></div><ol class="sksteps skdl">`;
+  h+=`<div class="skdacts"><button class="next" data-sk="dnext">Another step, same sheet</button>${rvSteps().length?`<button class="lnk" data-sk="drev">Review my missed steps (${rvSteps().length}) ›</button>`:''}<button class="lnk" data-sk="drand">Random sheet ›</button></div><ol class="sksteps skdl">`;
   const pk=D.choices[D.pick];for(const r of rows){if(r.it.h){h+=`<li class="sksec">${skFmt(r.it.h)}</li>`;continue}const isA=r.i===D.i,isP=!ok&&r.it.t===pk;h+=`<li class="skst ro${isA?' gap ok':isP?' gap bad':''}"><span class="nn">${r.it.n}</span><div class="sktx">${skFmt(r.it.t)}</div></li>`}
   h+='</ol>'}
  else h+=`<div class="skdacts"><button class="lnk" data-sk="drand">Random sheet ›</button></div>`;
@@ -1985,8 +2060,9 @@ skEl.addEventListener('click',e=>{const t=e.target.closest('[data-skk],[data-skt
  if(t.dataset.skt){SK.test=t.dataset.skt;SK.q='';const qi=$('#skq');if(qi)qi.value='';try{localStorage.setItem('fa-sk-test',SK.test)}catch(e){}if(!isMob()&&SK.key&&SK.d.by[SK.key].test!==SK.test){const f=skOrder(SK.test)[0];return skGo(f.k)}skList();if(!isMob())skRender();$('#skitems').scrollTop=0;return}
  const s=SK.key&&SK.d.by[SK.key]||(!isMob()&&skOrder(SK.test)[0]);if(!s&&t.dataset.sk!=='back')return;
  if(t.dataset.skv){SK.view=t.dataset.skv;skRender();return}
- if(t.dataset.skd!=null){const D=SK.drill;if(!D||D.pick!=null)return;D.pick=+t.dataset.skd;SK.ds.n++;if(D.choices[D.pick]===D.ans)SK.ds.ok++;track('skill_drill',{sheet:s.k,correct:D.choices[D.pick]===D.ans});skRender();const g=skEl.querySelector('.fb');if(g)g.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});return}
+ if(t.dataset.skd!=null){const D=SK.drill;if(!D||D.pick!=null)return;D.pick=+t.dataset.skd;SK.ds.n++;if(D.choices[D.pick]===D.ans)SK.ds.ok++;rvMark('sk:'+s.k+'#'+D.i,D.choices[D.pick]===D.ans,s.alt?{m:skRows(s).m}:null);track('skill_drill',{sheet:s.k,correct:D.choices[D.pick]===D.ans});skRender();const g=skEl.querySelector('.fb');if(g)g.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});return}
  if(t.dataset.sk==='dnext'){skDrillNew(s);skRender();const q=skEl.querySelector('.skdq');if(q)q.scrollIntoView({block:'start'});return}
+ if(t.dataset.sk==='drev')return skReviewNext();
  if(t.dataset.sk==='drand'){const o=SK.d.sheets.filter(x=>x.test===s.test&&x!==s);SK.keep=true;return skGo(o[Math.floor(Math.random()*o.length)].k)}
  if(t.dataset.skm){const r=skRec(s.k);if(r.m!==t.dataset.skm){r.m=t.dataset.skm;r.c=[]}skSave();skRender();return}
  if(t.dataset.sks!=null){const r=skRec(s.k),i=+t.dataset.sks,j=r.c.indexOf(i);j<0?r.c.push(i):r.c.splice(j,1);skSave();skRender();if(navigator.vibrate&&j<0)try{navigator.vibrate(8)}catch(e){}return}
@@ -2004,7 +2080,7 @@ Promise.all(['data/stations.json','data/geo.json','data/places.json','data/distr
  .catch(err=>{pbody.innerHTML=`<p class="err">Couldn't load the atlas data (${esc(err.message)}).</p>`});
 }
 /* saves a copy of the app in the background for fast repeat visits and weak signal (see sw.js) */
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>r.active&&r.active.postMessage('photos'),4000)}).catch(()=>{}));
 </script>
 </body>
 </html>

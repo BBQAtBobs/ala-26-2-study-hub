@@ -44,6 +44,9 @@ materials — verify anything that matters against official sources.
   - *Quiz*, grouped by topic: Stations (Drop the pin, Name that station, Numbers & names),
     Apparatus (Where's the fleet? — with map labels set to number + name, number only, or none for hard mode), Towns & areas (Whose area is this?), Places on the map
     (Find it on the map), and Hospitals (Hospital designations).
+- **Review my misses** (Study → Quiz) — anything you get wrong in a quiz or the Missing step drill goes on a list
+  kept on your device. Right twice in a row and it drops off. Regular quizzes also pull up to half their questions
+  from the list. For the pin games, within 1.5 miles counts as right.
 - **Skills** — all 76 Fire Fighter 1 skill sheets (1A Structure 48, 1B HazMat 10,
   1C Wildland 18), word for word from the official CAL FIRE OSFM State Fire
   Training sheets. Each one is a tap-to-check checklist with spoken lines
@@ -78,6 +81,7 @@ materials — verify anything that matters against official sources.
 | `data/skills.json` | Skill sheet text, required/random flags, and the `scripts` slot for class verbalization scripts (keyed by sheet, e.g. `"8-3"`). |
 | `limit`, `limitNote` in `data/skills.json` | Time limit in seconds from the official sheet. Any sheet with a `limit` gets the stopwatch; times save on that device only (`fa-sk-times`). |
 | `skills/pdf/`, `skills/img/` | Official skill sheet PDFs and page images for the Official PDF view. |
+| `fonts/` | Barlow and Barlow Semi Condensed (SIL Open Font License), served from the site so they work offline. |
 | `build/` | One-off scripts used to geocode, fetch geometry and test. Not needed to run the site. |
 | `build/ui_check.py` | Phone layout check: run before every push (see `CLAUDE.md`). Screenshots land in `build/ui/`. |
 

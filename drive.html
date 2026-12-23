@@ -10,10 +10,8 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#0b0d10">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -32,6 +30,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 a{color:inherit}
 #map{position:fixed;inset:0}
+/* home-screen app: a solid strip at the very top keeps iOS 26 from blurring and fading the town sign and buttons */
+#edge{display:none}
+@media (display-mode:standalone){:root{--safe-t:calc(env(safe-area-inset-top,0px) + 12px)}#edge{display:block;position:fixed;top:0;left:0;right:0;height:var(--safe-t);background-color:var(--bg);z-index:60}#top{padding-top:calc(var(--safe-t) + 6px)!important}}
 .maplibregl-ctrl-attrib{background:rgba(11,13,16,.6)!important;color:var(--faint)!important;font-size:10px}
 .maplibregl-ctrl-attrib a{color:var(--muted)!important}
 .maplibregl-ctrl-bottom-right{bottom:calc(var(--cardH,0px) + 4px)}
@@ -149,6 +150,7 @@ body:not(.driving) .maplibregl-marker{opacity:0!important;pointer-events:none}
 </style>
 </head>
 <body>
+<div id="edge" aria-hidden="true"></div>
 <div id="map"></div>
 <div id="shade"></div>
 
@@ -194,7 +196,7 @@ body:not(.driving) .maplibregl-marker{opacity:0!important;pointer-events:none}
 /* PostHog analytics: its own PostHog organization ("ALA 26-2 Study Hub"), separate from OFDHandbook.com.
    Counts visits and which sections, games and sheets get used. No session recordings, no cookies (localStorage only). */
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset identify setPersonProperties group".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-posthog.init('phc_rsLLiUUaR9XTBdtSyvo9qSTcgFZe7j6zvNGK5CuCKMzj',{api_host:'https://us.i.posthog.com',ui_host:'https://us.posthog.com',defaults:'2026-01-30',capture_pageview:true,capture_pageleave:true,persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:true,autocapture:true,enable_heatmaps:false});
+posthog.init('phc_rsLLiUUaR9XTBdtSyvo9qSTcgFZe7j6zvNGK5CuCKMzj',{api_host:'https://us.i.posthog.com',ui_host:'https://us.posthog.com',defaults:'2026-01-30',capture_pageview:true,capture_pageleave:true,persistence:'localStorage',person_profiles:'identified_only',disable_session_recording:true,autocapture:true,capture_exceptions:true,enable_heatmaps:false});
 posthog.register({site:'ALA 26-2 Study Hub'});
 function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
 </script>

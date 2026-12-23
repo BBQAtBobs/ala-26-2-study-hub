@@ -24,6 +24,16 @@ polished on a phone, not just working. Layout problems he has to spot himself ar
    in the same change. If the check missed a problem a person noticed, teach the
    check to catch it (that's how the header test got added) and then fix it.
 
+4. The check also plays every quiz, Review my misses and the Missing step drill to the end, and opens the app with
+   no signal. New quizzes on the Quiz tab get played automatically; new screens need a `SCREENS` entry.
+
+## Home-screen app on iPhone
+
+iOS 26 blurs and fades the top of home-screen apps unless a fixed, full-width, solid-color element sits at the very
+top. That's `.bar` in `index.html` and `#edge` in `drive.html`. Don't make them see-through, narrower, non-fixed, or
+give them a `backdrop-filter`, and don't set the status bar style to `black-translucent`. No desktop browser shows
+the fade, so a change here needs a look on a real iPhone.
+
 ## Common-sense polish checklist (phone first)
 
 - Nothing wraps that should be one line: tab labels, buttons, chips, titles in the header.
