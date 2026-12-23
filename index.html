@@ -1577,9 +1577,9 @@ function startGame(){const G=GI[setup.id],pool=G.pool(),n=setup.count==='all'?po
  else if(G.id==='name')rounds=picked.map(t=>({t,choices:shuffle([t,...near3(t,ST)])}));
  else if(G.id==='numbers')rounds=picked.map((t,i)=>({t,dir:i%2?'name':'num',choices:shuffle([t,...near3(t,ST)])}));
  else if(G.id==='fleet')rounds=picked.map(r=>({...r,sel:new Set()}));
- if(G.id==='fleet')track('fleet_labels',{labels:fleetLab});
  else if(G.id==='area')rounds=picked.map(r=>({...r,choices:shuffle([r.t,...shuffle(DI.towns.filter(o=>o!==r.t)).slice(0,3)])}));
  else rounds=picked;
+ if(G.id==='fleet')track('fleet_labels',{labels:fleetLab});
  let Dm=5;if(G.pts){const xs=pool.map(p=>p.lon),ys=pool.map(p=>p.lat);Dm=Math.max(5,miles({lat:Math.min(...ys),lon:Math.min(...xs)},{lat:Math.max(...ys),lon:Math.max(...xs)}))}
  state.sel=null;state.place=null;state.game={id:G.id,rounds,i:0,score:0,perf:0,log:[],D:Dm,streak:0,lab:fleetLab};askRound()}
 function askRound(){const g=state.game;g.cur=g.rounds[g.i];g.phase='ask';renderGame();if(isMob()){setSheet(g.cur.choices?370:240);setTimeout(()=>{if(state.game===g&&g.phase==='ask')frameRound(g)},320)}else frameRound(g)}
