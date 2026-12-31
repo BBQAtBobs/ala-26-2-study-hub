@@ -3,7 +3,7 @@
    Pages and data are fetched fresh whenever the network answers, so edits show up right away.
    Map tiles are left to the browser's normal cache. */
 const CACHE = 'hub-v1';
-const CORE = ['./', 'index.html', 'data/stations.json', 'data/places.json', 'data/geo.json', 'data/district.json', 'data/skills.json',
+const CORE = ['./', 'index.html', 'data/stations.json', 'data/places.json', 'data/geo.json', 'data/district.json', 'data/skills.json', 'data/files.json',
   'manifest.webmanifest', 'fonts/fonts.css', 'icons/favicon.svg',
   ...['barlow-400', 'barlow-500', 'barlow-600', 'barlow-semi-condensed-500', 'barlow-semi-condensed-600', 'barlow-semi-condensed-700'].map(f => `fonts/${f}.woff2`)];
 

@@ -28,6 +28,9 @@ materials — verify anything that matters against official sources.
 - **Station cards** — address, on-duty staffing, every unit, nearest stations,
   building details, photo, and Street View. Every address (stations, Old HQ, hospitals)
   is tappable and opens turn-by-turn directions in Google Maps.
+- **Files** — class handouts, slides and videos, listed from `data/files.json`. The files live in Bob's
+  SCCFD Google Drive ("ALA 26-2 Class Files"), never in this public repo. To add one: put it in the
+  Drive folder, then add a line to `data/files.json`. `#files`.
 - **Directory** — one page with all 19 stations, the SCCFD sites (Admin HQ with its main
   line, McCormack Training Center, Old HQ) and the 11 hospitals: address, directions, and a
   tap on the name to jump to it on the map. Filter by name, number or town. `#directory`.

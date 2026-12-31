@@ -901,6 +901,27 @@ button.dname:hover{text-decoration:underline;text-underline-offset:3px;text-deco
  .dbtn{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
  .dbtn span{display:none}
 }
+/* files: class handouts. The files sit in the county Google Drive; this page only links to them */
+#files{display:none}
+body[data-mode=files] main{grid-template-columns:minmax(0,1fr)}
+body[data-mode=files] #map,body[data-mode=files] #panel{display:none}
+body[data-mode=files] #files{display:block;min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--panel)}
+body[data-mode=files] .bar .search{visibility:hidden}
+.fsec{margin-top:26px}
+.fsec:first-of-type{margin-top:18px}
+.fshd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.fshd h2{margin:0;font:700 22px/1.15 "Barlow Semi Condensed",sans-serif}
+.fshd .dbtn{width:auto;height:40px;padding:0 13px;border-radius:9px}.fshd .dbtn span{display:inline}
+.fsec h3{margin:16px 0 6px;padding:0;border:0;font:700 13px "Barlow Semi Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.frow{display:flex;align-items:center;gap:13px;min-height:58px;padding:9px 0;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.frow:last-child{border-bottom:1px solid var(--rule)}
+.frow .ic{flex:none;width:36px;height:36px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--rule2);background:var(--panel2);color:var(--red)}
+.frow .tx{flex:1;min-width:0}
+.frow b{display:block;font:600 17px/1.2 "Barlow Semi Condensed",sans-serif}
+.frow small{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--muted)}
+.frow .go{flex:none;color:var(--faint)}
+.frow:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule2)}
+@media (max-width:760px){body[data-mode=files] .bar .search{display:none}}
 /* back: one look everywhere, pinned to the top of the panel while you scroll */
 .backbar,.crumbs .bkb{display:inline-flex;align-items:center;gap:6px;height:34px;min-height:0;padding:0 13px 0 9px;border:1px solid var(--rule2);border-radius:999px;background:var(--panel2);color:var(--ink);font:600 14.5px "Barlow Semi Condensed",sans-serif;letter-spacing:.01em}
 .backbar:hover,.crumbs .bkb:hover{border-color:var(--mkline);background:var(--hover);color:var(--ink)}
@@ -924,7 +945,7 @@ button.dname:hover{text-decoration:underline;text-underline-offset:3px;text-deco
 .tabs{flex:none}
 @media (max-width:760px){
  .bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'brand tools' 'tabs tabs' 'search search';gap:8px 10px;padding:8px 12px 10px}
- body[data-mode=skills] .bar,body[data-mode=dir] .bar{grid-template-areas:'brand tools' 'tabs tabs'}
+ body[data-mode=skills] .bar,body[data-mode=dir] .bar,body[data-mode=files] .bar{grid-template-areas:'brand tools' 'tabs tabs'}
  .brand{gap:9px;min-width:0}
  .brand .home,#home{display:flex;align-items:center;gap:9px;min-width:0;text-decoration:none;color:inherit}
  .brand b{display:block!important;width:auto;font:600 18px/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
@@ -984,7 +1005,7 @@ function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
   <a class="home" id="home" href="./" aria-label="ALA 26-2 Study Hub home" title="Home"><svg class="logo" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="var(--red)"><path id="lgarm" d="M12 12L6.3 1.4L12 4.6L17.7 1.4Z"/><use href="#lgarm" transform="rotate(90 12 12)"/><use href="#lgarm" transform="rotate(180 12 12)"/><use href="#lgarm" transform="rotate(270 12 12)"/></g><circle cx="12" cy="12" r="2.6" fill="var(--panel)"/></svg>
   <b>ALA 26-2 Study Hub</b><span>SCCFD</span></a>
  </div>
- <nav class="tabs" id="tabs" aria-label="Sections"><button data-mode="map" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 3.5l4-1.5 5 2 4-1.5v10l-4 1.5-5-2-4 1.5z"/><path d="M5.5 2v10M10.5 4v10"/></svg>Map</button><button data-mode="study" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><circle cx="8" cy="8" r="2.8"/></svg>Study</button><button data-mode="skills" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="2.5" width="10" height="12" rx="1.6"/><path d="M6 1.5h4v2H6zM5.6 8.4l1.6 1.6 3.2-3.4"/></svg>Skills</button><button data-mode="dir" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 3.5h1M6 3.5h7.5M2.5 8h1M6 8h7.5M2.5 12.5h1M6 12.5h7.5"/></svg>Directory</button><button data-mode="drive" aria-pressed="false" title="Drive mode: station and town callouts in the car"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 1.5l5 12.5-5-2.8-5 2.8z"/></svg>Drive</button></nav>
+ <nav class="tabs" id="tabs" aria-label="Sections"><button data-mode="map" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 3.5l4-1.5 5 2 4-1.5v10l-4 1.5-5-2-4 1.5z"/><path d="M5.5 2v10M10.5 4v10"/></svg>Map</button><button data-mode="study" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><circle cx="8" cy="8" r="2.8"/></svg>Study</button><button data-mode="skills" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="2.5" width="10" height="12" rx="1.6"/><path d="M6 1.5h4v2H6zM5.6 8.4l1.6 1.6 3.2-3.4"/></svg>Skills</button><button data-mode="dir" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 3.5h1M6 3.5h7.5M2.5 8h1M6 8h7.5M2.5 12.5h1M6 12.5h7.5"/></svg>Directory</button><button data-mode="files" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M1.8 13V3.2h4.4l1.6 2h6.4V13z"/></svg>Files</button><button data-mode="drive" aria-pressed="false" title="Drive mode: station and town callouts in the car"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 1.5l5 12.5-5-2.8-5 2.8z"/></svg>Drive</button></nav>
  <div class="search" role="search">
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.6 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
   <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a station, unit, “rescues”, or a hospital" aria-label="Search stations and units" aria-controls="results">
@@ -1033,6 +1054,7 @@ function track(e,p){try{window.posthog&&posthog.capture(e,p)}catch(x){}}
  </aside>
  <section id="skills" aria-label="Skill sheets"></section>
  <section id="dir" aria-label="Directory"></section>
+ <section id="files" aria-label="Class files"></section>
 </main>
 <script>
 {
@@ -1494,7 +1516,7 @@ function ufSync(){renderFbar()}
 function fitTo(ss,animate=true){flyTo(boundsView(ss.map(s=>[s.x,s.y]),innerWidth<=760?40:70),animate)}
 function segSync(){renderFbar()}
 function step(d){const l=navList();if(!l.length)return;const i=state.sel?l.indexOf(state.sel):-1;select(l[(i+d+l.length)%l.length].num)}
-function route(){const h0=location.hash.slice(1).toLowerCase();if(h0==='skills'||h0.startsWith('skills/'))return skOpen(h0.slice(7)||null);if(h0==='directory')return dirOpen();if(state.mode==='skills'||state.mode==='dir'){state.mode='map';document.body.dataset.mode='map';tabSync()}const h=h0,m=h.match(/^station-(\d+)$/);if(m&&byNum[m[1]])return select(+m[1]);const u=h.match(/^units-([a-z0-9+]+)$/);if(u){const ids=u[1].split('+').filter(i=>UFI[i]);if(ids.length)return setUF(ids)}if(h==='study')return setMode('study');const tm=h.match(/^town-(.+)$/);if(tm&&TOWN[tm[1]])return openTown(tm[1]);if(h==='risk')return openRisk();if(h==='hospitals')return openHospitals();const pm=h.match(/^place-(.+)$/);if(pm){const id=Object.keys(PI).find(k=>k.toLowerCase()===pm[1]);if(id)return selectPlace(id)}const b=D.battalions.find(b=>b.id.toLowerCase()===h);if(b)return setBat(b.id);state.sel=null;renderOverview();sched()}
+function route(){const h0=location.hash.slice(1).toLowerCase();if(h0==='skills'||h0.startsWith('skills/'))return skOpen(h0.slice(7)||null);if(h0==='directory')return dirOpen();if(h0==='files')return filesOpen();if(state.mode==='skills'||state.mode==='dir'||state.mode==='files'){state.mode='map';document.body.dataset.mode='map';tabSync()}const h=h0,m=h.match(/^station-(\d+)$/);if(m&&byNum[m[1]])return select(+m[1]);const u=h.match(/^units-([a-z0-9+]+)$/);if(u){const ids=u[1].split('+').filter(i=>UFI[i]);if(ids.length)return setUF(ids)}if(h==='study')return setMode('study');const tm=h.match(/^town-(.+)$/);if(tm&&TOWN[tm[1]])return openTown(tm[1]);if(h==='risk')return openRisk();if(h==='hospitals')return openHospitals();const pm=h.match(/^place-(.+)$/);if(pm){const id=Object.keys(PI).find(k=>k.toLowerCase()===pm[1]);if(id)return selectPlace(id)}const b=D.battalions.find(b=>b.id.toLowerCase()===h);if(b)return setBat(b.id);state.sel=null;renderOverview();sched()}
 
 /* study */
 const isMob=()=>innerWidth<=760;
@@ -1572,7 +1594,7 @@ const tier=d=>d<0.05?'Bullseye!':d<0.25?'Right on top of it':d<0.75?'Close. Real
 const headline=p=>p>=90?'Dispatch-ready.':p>=75?'First-due material.':p>=50?'Getting your bearings.':p>=25?'Keep the map book handy.':'Rookie run. Go again.';
 const FLAME='<svg width="13" height="13"><use href="#g-flame"/></svg>';
 function tabSync(){if(state.mode==='study')try{localStorage.setItem('fa-seen-study','1')}catch(e){}let seen=false;try{seen=!!localStorage.getItem('fa-seen-study')}catch(e){}$('#tabs [data-mode=study]').classList.toggle('new',!seen);for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode))}
-function setMode(m){if(m==='skills')return skOpen(SK.key);if(m==='dir')return dirOpen();state.mode=m;document.body.dataset.mode=m;tabSync();state.sel=null;state.place=null;state.hf=null;state.game=null;setup.id=null;
+function setMode(m){if(m==='skills')return skOpen(SK.key);if(m==='dir')return dirOpen();if(m==='files')return filesOpen();state.mode=m;document.body.dataset.mode=m;tabSync();state.sel=null;state.place=null;state.hf=null;state.game=null;setup.id=null;
  if(m==='study'){state.uf=null;ufSync();renderStudy();setHash('study');fitShown();if(isMob())setSheet(snaps()[1])}else{renderOverview();setHash(state.bat?state.bat.toLowerCase():'');fitShown()}}
 const QGROUPS=[['Stations','Where they are and what they\'re called',['pin','name','numbers']],['Apparatus','Which stations house what',['fleet']],['Towns & areas','What each town is known for',['area']],['Skill sheets','Every step, in order',['skdrill']],['Places on the map','Hospitals, schools, parks and landmarks',['find']],['Hospitals','Trauma, burn, stroke and STEMI',['hosp']]];
 let stab='learn';try{stab=localStorage.getItem('fa-stab')||'learn'}catch(e){}
@@ -1850,7 +1872,7 @@ function appBack(){
  if(openMenu){closeMenu();return true}
  if(resBox.classList.contains('on')){qIn.value='';search('');qIn.blur();return true}
  if(state.mode==='skills'){const b=skEl.querySelector('[data-sk=back]');if(b&&b.offsetParent){b.click();return true}setMode('map');return true}
- if(state.mode==='dir'){goHome();return true}
+ if(state.mode==='dir'||state.mode==='files'){goHome();return true}
  if(state.mode==='study'){const b=pbody.querySelector('[data-act=learnhome],[data-act=studyhome]');if(b){b.click();return true}setMode('map');return true}
  const b=pbody.querySelector('.backbar');if(b){goBack();return true}
  if(state.bat||ufOn()){goHome();return true}
@@ -1933,6 +1955,16 @@ dirEl.addEventListener('click',e=>{const t=e.target.closest('[data-dirf],[data-d
  if(t.dataset.dirf){dirF=t.dataset.dirf;try{localStorage.setItem('fa-dirf',dirF)}catch(x){}for(const b of dirEl.querySelectorAll('[data-dirf]'))b.setAttribute('aria-pressed',String(b.dataset.dirf===dirF));$('#dirlist').innerHTML=dirList();return}
  if(t.dataset.dmap){hist.length=0;hist.push({v:'dir'});try{history.replaceState(history.state,'','#'+t.dataset.dmap)}catch(x){}route()}});
 dirEl.addEventListener('input',e=>{if(e.target.id==='dirq'){dirQ=e.target.value;$('#dirlist').innerHTML=dirList()}});
+/* files: list comes from data/files.json. Files stay in Google Drive so only people it's shared with can open them */
+const filesEl=$('#files');let FD=null;
+const FT={slides:['Slides','<rect x="1.8" y="2.6" width="12.4" height="8.6" rx="1"/><path d="M8 11.2v2.6M5.2 13.8h5.6"/>'],pdf:['Manuals','<path d="M3.2 1.8h6l3.6 3.6v8.8H3.2z"/><path d="M9 1.8v3.8h3.8"/>'],doc:['Notes','<path d="M3.2 1.8h9.6v12.4H3.2z"/><path d="M5.8 5.2h4.4M5.8 8h4.4M5.8 10.8h2.6"/>'],video:['Videos','<circle cx="8" cy="8" r="6.2"/><path d="M6.6 5.4L10.6 8l-4 2.6z" fill="currentColor"/>']};
+const fIco=t=>`<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${FT[t][1]}</svg>`;
+const fRow=(i,s)=>`<a class="frow" href="${esc(i.url||s.folder)}" target="_blank" rel="noopener" data-file="${esc(i.title)}"><span class="ic">${fIco(i.type)}</span><span class="tx"><b>${esc(i.title)}</b>${i.note?`<small>${esc(i.note)}</small>`:''}</span><svg class="go" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l6-6M5 4h5v5"/></svg></a>`;
+function filesRender(){filesEl.innerHTML=`<div class="dirin"><header class="dirhead"><h1>Files</h1><p>Class handouts, slides and videos. They open in Google Drive. Sign in with your SCCFD account.</p></header>${FD.sections.map(s=>`<section class="fsec"><div class="fshd"><h2>${esc(s.name)}</h2><a class="dbtn" href="${esc(s.folder)}" target="_blank" rel="noopener" data-file="${esc(s.name)} folder"><span>Open folder</span></a></div>${Object.keys(FT).map(t=>{const l=s.items.filter(i=>i.type===t);return l.length?`<h3>${FT[t][0]}</h3><div>${l.map(i=>fRow(i,s)).join('')}</div>`:''}).join('')}</section>`).join('')}</div>`}
+function filesOpen(){state.mode='files';document.body.dataset.mode='files';tabSync();closeMenu&&closeMenu();state.game=null;setup.id=null;setHash('files');
+ if(FD){filesRender();filesEl.scrollTop=0;return}
+ filesEl.innerHTML='<p class="skempty">Loading files…</p>';fetch('data/files.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{FD=d;filesRender()}).catch(()=>{filesEl.innerHTML='<p class="skempty">Couldn’t load the file list. Check your connection and reload.</p>'})}
+filesEl.addEventListener('click',e=>{const a=e.target.closest('[data-file]');if(a)track('file_open',{file:a.dataset.file})});
 /* home: the logo and name reset everything to the opening map */
 function goHome(){if(!D)return;closeMenu&&closeMenu();if(qIn){qIn.value='';search('')}
  if(state.egg){state.egg=null;hideCad()}

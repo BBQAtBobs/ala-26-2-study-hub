@@ -1,0 +1,24 @@
+{
+  "_readme": "Files tab. The files themselves live in Bob's SCCFD Google Drive (folder 'ALA 26-2 Class Files'), NOT in this public repo. Each section is one Drive folder. An item needs title, type (slides, pdf, video, doc), url. Leave url out and the row opens the section's folder instead.",
+  "folder": "https://drive.google.com/drive/folders/1y9inDn6jxk1QTicbps5RDb5Ft0lOK0IC",
+  "sections": [
+    {
+      "id": "ventilation",
+      "name": "Ventilation",
+      "folder": "https://drive.google.com/drive/folders/1IVZMwUijBN8u1tW9punYSWHe-fEE4KgN",
+      "items": [
+        {"title": "Ventilation", "type": "slides", "note": "81 slides, revised Dec 2022"},
+        {"title": "Commercial Ventilation", "type": "slides", "note": "35 slides, revised Dec 2022"},
+        {"title": "SDFD Ch. 20: Ventilation", "type": "pdf", "note": "San Diego Fire drill manual, 55 pages"},
+        {"title": "SDFD Ch. 8: Building Construction", "type": "pdf", "note": "San Diego Fire drill manual, 41 pages", "url": "https://drive.google.com/file/d/1wMAtkqEOx010_iKPd5MNwtHq87JJ1QY-/view"},
+        {"title": "LAFD Book 29: Ventilation Techniques", "type": "pdf", "note": "LAFD truck manual, 256 pages", "url": "https://drive.google.com/file/d/1YI2vlGd80Qon5OoZFqIXtzoFZeFKhGtJ/view"},
+        {"title": "Offensive Louver", "type": "video", "note": "1:27", "url": "https://drive.google.com/file/d/1ueermJxU4qlLo5UzLr4SzvVDp7zqKeeH/view"},
+        {"title": "Louver Off Main Beam", "type": "video", "note": "1:27", "url": "https://drive.google.com/file/d/18FcMJc6h1i6yftXGAPb0FnN14oL21NvH/view"},
+        {"title": "Louver Off Purlin", "type": "video", "note": "1:50", "url": "https://drive.google.com/file/d/1fP3LORN_tTT3tFj__zBpo0DbrWN15cKd/view"},
+        {"title": "Pullback Method, Panelized Roof", "type": "video", "note": "2:24"},
+        {"title": "Old and New Building Construction", "type": "video", "note": "2:16"},
+        {"title": "LAFD Truck Work: Ring of Fire", "type": "video", "note": "5:00"}
+      ]
+    }
+  ]
+}
